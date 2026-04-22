@@ -1,0 +1,78 @@
+{
+  "video_id": "test_007",
+  "duration": 1364.96,
+  "n_gt": 4,
+  "n_pred": 4,
+  "tp": 4,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "iou_threshold": 0.3,
+  "matches": [
+    {
+      "gt": [
+        241.1,
+        256.169
+      ],
+      "pred": [
+        242.0,
+        256.3
+      ],
+      "iou": 0.932,
+      "delta_start": 0.9,
+      "delta_end": 0.13,
+      "brand_hint": "McDonald's fries logo overlaid on flood footage"
+    },
+    {
+      "gt": [
+        431.169,
+        461.308
+      ],
+      "pred": [
+        430.1,
+        461.2
+      ],
+      "iou": 0.962,
+      "delta_start": -1.07,
+      "delta_end": -0.11,
+      "brand_hint": ""
+    },
+    {
+      "gt": [
+        805.541,
+        850.611
+      ],
+      "pred": [
+        806.2,
+        850.6
+      ],
+      "iou": 0.985,
+      "delta_start": 0.66,
+      "delta_end": -0.01,
+      "brand_hint": ""
+    },
+    {
+      "gt": [
+        1167.611,
+        1197.704
+      ],
+      "pred": [
+        1168.2,
+        1197.8
+      ],
+      "iou": 0.977,
+      "delta_start": 0.59,
+      "delta_end": 0.1,
+      "brand_hint": ""
+    }
+  ],
+  "false_positives": [],
+  "iou_mean": 0.964,
+  "iou_median": 0.97,
+  "delta_end_median": 0.04,
+  "delta_start_median": 0.62,
+  "ad_skip": 0.981,
+  "core_preservation": 0.999
+}

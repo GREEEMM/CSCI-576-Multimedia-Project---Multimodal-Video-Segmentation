@@ -1,0 +1,23 @@
+[
+  {
+    "start": 277.4,
+    "end": 327.7,
+    "brand_hint": "Starbucks logo and coffee shop interior",
+    "confidence": 0.95,
+    "reason": "The clip features a Starbucks logo and coffee shop setting with promotional text, which is unrelated to the host video's topic of the Artemis II lunar mission."
+  },
+  {
+    "start": 679.9,
+    "end": 708.0,
+    "brand_hint": "Pepsi soda can with logo",
+    "confidence": 0.95,
+    "reason": "The clip features a Pepsi soda can prominently displayed against a space-themed background, which is unrelated to the host video's topic of the Artemis II lunar mission."
+  },
+  {
+    "start": 1125.9,
+    "end": 1171.7,
+    "brand_hint": "Dove Body Confident Sport program logo and text",
+    "confidence": 0.98,
+    "reason": "The clip features a commercial for Dove's 'Body Confident Sport' program, which is unrelated to the host video's topic of the Artemis II lunar mission."
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "video_type": "animated film",
+  "main_topic": "A comedic heist plot involving Gru and his Minions, with a subplot involving a fairy princess and a chaotic chase scene.",
+  "main_speakers": "Gru, his Minions, and a fairy princess (likely a character from 'Frozen'), with dialogue and action sequences.",
+  "visual_style": "Animated, colorful, fast-paced action with comedic elements and exaggerated expressions.",
+  "expected_non_content": [
+    "music/silence gaps",
+    "hallucination_only segments",
+    "no_speech segments"
+  ],
+  "topic_keywords": [
+    "Gru",
+    "Minions",
+    "heist",
+    "fairy princess",
+    "chase scene",
+    "comedy",
+    "animation",
+    "action",
+    "stealing",
+    "chaos"
+  ]
+}

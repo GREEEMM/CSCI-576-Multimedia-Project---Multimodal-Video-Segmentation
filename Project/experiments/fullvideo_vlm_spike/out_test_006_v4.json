@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "video": "../../../Project Material/videos_with_ads/test_006.mp4",
+    "duration": 1188.15356,
+    "sample_every": 10.0,
+    "max_pixels": 129600,
+    "chunk_len": 600.0,
+    "overlap": 150.0,
+    "merge_gap": 15.0,
+    "chunks": [
+      [
+        0.0,
+        600.0
+      ],
+      [
+        450.0,
+        1050.0
+      ],
+      [
+        900.0,
+        1188.15
+      ]
+    ],
+    "total_tokens_in": 12656,
+    "total_gen_sec": 15.2
+  },
+  "chunk_results": [
+    {
+      "chunk": [
+        0.0,
+        600.0
+      ],
+      "raw": "{\"ads\":[{\"start_sec\":195.0,\"end_sec\":195.0,\"brand\":\"McDonald's\",\"confidence\":0.99}]}",
+      "parsed": {
+        "ads": [
+          {
+            "start_sec": 195.0,
+            "end_sec": 195.0,
+            "brand": "McDonald's",
+            "confidence": 0.99
+          }
+        ]
+      },
+      "tokens_in": 4999,
+      "gen_sec": 6.5
+    },
+    {
+      "chunk": [
+        450.0,
+        1050.0
+      ],
+      "raw": "{\"ads\":[]}",
+      "parsed": {
+        "ads": []
+      },
+      "tokens_in": 5015,
+      "gen_sec": 5.7
+    },
+    {
+      "chunk": [
+        900.0,
+        1188.15
+      ],
+      "raw": "{\"ads\":[]}",
+      "parsed": {
+        "ads": []
+      },
+      "tokens_in": 2642,
+      "gen_sec": 3.0
+    }
+  ],
+  "raw_ads": [
+    {
+      "start_sec": 195.0,
+      "end_sec": 195.0,
+      "brand": "McDonald's",
+      "confidence": 0.99
+    }
+  ],
+  "ads": [],
+  "evaluation": {
+    "gt": 3,
+    "pred": 0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 3,
+    "P": 0.0,
+    "R": 0.0,
+    "F1": 0,
+    "matches": [
+      {
+        "gt": {
+          "start": 98.867,
+          "end": 177.931
+        },
+        "pred": null,
+        "iou": 0
+      },
+      {
+        "gt": {
+          "start": 289.364,
+          "end": 304.433
+        },
+        "pred": null,
+        "iou": 0
+      },
+      {
+        "gt": {
+          "start": 766.566,
+          "end": 908.904
+        },
+        "pred": null,
+        "iou": 0
+      }
+    ],
+    "false_positives": []
+  }
+}

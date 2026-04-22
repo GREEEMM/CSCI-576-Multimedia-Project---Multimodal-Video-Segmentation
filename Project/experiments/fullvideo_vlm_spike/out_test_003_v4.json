@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "video": "../../../Project Material/videos_with_ads/test_003.mp4",
+    "duration": 1826.657007,
+    "sample_every": 10.0,
+    "max_pixels": 129600,
+    "chunk_len": 600.0,
+    "overlap": 150.0,
+    "merge_gap": 15.0,
+    "chunks": [
+      [
+        0.0,
+        600.0
+      ],
+      [
+        450.0,
+        1050.0
+      ],
+      [
+        900.0,
+        1500.0
+      ],
+      [
+        1350.0,
+        1826.66
+      ]
+    ],
+    "total_tokens_in": 19208,
+    "total_gen_sec": 24.2
+  },
+  "chunk_results": [
+    {
+      "chunk": [
+        0.0,
+        600.0
+      ],
+      "raw": "{\"ads\":[]}",
+      "parsed": {
+        "ads": []
+      },
+      "tokens_in": 4999,
+      "gen_sec": 5.5
+    },
+    {
+      "chunk": [
+        450.0,
+        1050.0
+      ],
+      "raw": "{\"ads\":[]}",
+      "parsed": {
+        "ads": []
+      },
+      "tokens_in": 5015,
+      "gen_sec": 5.7
+    },
+    {
+      "chunk": [
+        900.0,
+        1500.0
+      ],
+      "raw": "{\"ads\":[{\"start_sec\":1145.0,\"end_sec\":1145.0,\"brand\":\"Doritos\",\"confidence\":1.0}]}",
+      "parsed": {
+        "ads": [
+          {
+            "start_sec": 1145.0,
+            "end_sec": 1145.0,
+            "brand": "Doritos",
+            "confidence": 1.0
+          }
+        ]
+      },
+      "tokens_in": 5060,
+      "gen_sec": 7.0
+    },
+    {
+      "chunk": [
+        1350.0,
+        1826.66
+      ],
+      "raw": "{\"ads\":[{\"start_sec\":1475.0,\"end_sec\":1475.0,\"brand\":\"Doritos\",\"confidence\":1.0}]}",
+      "parsed": {
+        "ads": [
+          {
+            "start_sec": 1475.0,
+            "end_sec": 1475.0,
+            "brand": "Doritos",
+            "confidence": 1.0
+          }
+        ]
+      },
+      "tokens_in": 4134,
+      "gen_sec": 5.9
+    }
+  ],
+  "raw_ads": [
+    {
+      "start_sec": 1145.0,
+      "end_sec": 1145.0,
+      "brand": "Doritos",
+      "confidence": 1.0
+    },
+    {
+      "start_sec": 1475.0,
+      "end_sec": 1475.0,
+      "brand": "Doritos",
+      "confidence": 1.0
+    }
+  ],
+  "ads": [],
+  "evaluation": {
+    "gt": 3,
+    "pred": 0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 3,
+    "P": 0.0,
+    "R": 0.0,
+    "F1": 0,
+    "matches": [
+      {
+        "gt": {
+          "start": 410.701,
+          "end": 470.864
+        },
+        "pred": null,
+        "iou": 0
+      },
+      {
+        "gt": {
+          "start": 847.468,
+          "end": 943.157
+        },
+        "pred": null,
+        "iou": 0
+      },
+      {
+        "gt": {
+          "start": 1447.523,
+          "end": 1477.662
+        },
+        "pred": null,
+        "iou": 0
+      }
+    ],
+    "false_positives": []
+  }
+}

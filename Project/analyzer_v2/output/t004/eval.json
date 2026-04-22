@@ -1,0 +1,70 @@
+{
+  "video_id": "test_004",
+  "duration": 1935.97,
+  "n_gt": 3,
+  "n_pred": 4,
+  "tp": 3,
+  "fp": 1,
+  "fn": 0,
+  "precision": 0.75,
+  "recall": 1.0,
+  "f1": 0.857,
+  "iou_threshold": 0.3,
+  "matches": [
+    {
+      "gt": [
+        260.19,
+        290.352
+      ],
+      "pred": [
+        265.6,
+        288.4
+      ],
+      "iou": 0.756,
+      "delta_start": 5.41,
+      "delta_end": -1.95,
+      "brand_hint": "McDonald's logo and 'i'm lovin' it' slogan"
+    },
+    {
+      "gt": [
+        1096.366,
+        1142.016
+      ],
+      "pred": [
+        1106.2,
+        1141.9
+      ],
+      "iou": 0.782,
+      "delta_start": 9.83,
+      "delta_end": -0.12,
+      "brand_hint": "Nike logo visible on screen"
+    },
+    {
+      "gt": [
+        1632.303,
+        1692.419
+      ],
+      "pred": [
+        1635.4,
+        1691.0
+      ],
+      "iou": 0.925,
+      "delta_start": 3.1,
+      "delta_end": -1.42,
+      "brand_hint": "All New Vanilla Pro"
+    }
+  ],
+  "false_positives": [
+    {
+      "start": 503.2,
+      "end": 519.0,
+      "brand_hint": ""
+    }
+  ],
+  "iou_mean": 0.821,
+  "iou_median": 0.782,
+  "delta_end_median": -1.42,
+  "delta_start_median": 5.41,
+  "ad_skip": 0.839,
+  "core_preservation": 0.991
+}

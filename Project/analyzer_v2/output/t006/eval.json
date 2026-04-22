@@ -1,0 +1,70 @@
+{
+  "video_id": "test_006",
+  "duration": 1188.15,
+  "n_gt": 3,
+  "n_pred": 4,
+  "tp": 3,
+  "fp": 1,
+  "fn": 0,
+  "precision": 0.75,
+  "recall": 1.0,
+  "f1": 0.857,
+  "iou_threshold": 0.3,
+  "matches": [
+    {
+      "gt": [
+        98.867,
+        177.931
+      ],
+      "pred": [
+        100.0,
+        178.0
+      ],
+      "iou": 0.985,
+      "delta_start": 1.13,
+      "delta_end": 0.07,
+      "brand_hint": "Heinz ketchup bottle"
+    },
+    {
+      "gt": [
+        289.364,
+        304.433
+      ],
+      "pred": [
+        290.0,
+        304.5
+      ],
+      "iou": 0.954,
+      "delta_start": 0.64,
+      "delta_end": 0.07,
+      "brand_hint": "McDonald's fries and logo"
+    },
+    {
+      "gt": [
+        766.566,
+        908.904
+      ],
+      "pred": [
+        768.1,
+        909.2
+      ],
+      "iou": 0.987,
+      "delta_start": 1.53,
+      "delta_end": 0.3,
+      "brand_hint": ""
+    }
+  ],
+  "false_positives": [
+    {
+      "start": 0.0,
+      "end": 6.0,
+      "brand_hint": ""
+    }
+  ],
+  "iou_mean": 0.975,
+  "iou_median": 0.985,
+  "delta_end_median": 0.07,
+  "delta_start_median": 1.13,
+  "ad_skip": 0.986,
+  "core_preservation": 0.993
+}

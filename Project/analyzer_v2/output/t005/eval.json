@@ -1,0 +1,64 @@
+{
+  "video_id": "test_005",
+  "duration": 1419.82,
+  "n_gt": 3,
+  "n_pred": 3,
+  "tp": 3,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "iou_threshold": 0.3,
+  "matches": [
+    {
+      "gt": [
+        151.061,
+        196.131
+      ],
+      "pred": [
+        140.2,
+        244.0
+      ],
+      "iou": 0.434,
+      "delta_start": -10.86,
+      "delta_end": 47.87,
+      "brand_hint": ""
+    },
+    {
+      "gt": [
+        676.914,
+        707.007
+      ],
+      "pred": [
+        674.8,
+        744.0
+      ],
+      "iou": 0.435,
+      "delta_start": -2.11,
+      "delta_end": 36.99,
+      "brand_hint": "restaurant logo 'Arby's' and 'Enjoy' text overlay"
+    },
+    {
+      "gt": [
+        1053.804,
+        1083.874
+      ],
+      "pred": [
+        1051.2,
+        1086.0
+      ],
+      "iou": 0.864,
+      "delta_start": -2.6,
+      "delta_end": 2.13,
+      "brand_hint": "abstract visual effects with floating particles and surreal transitions"
+    }
+  ],
+  "false_positives": [],
+  "iou_mean": 0.578,
+  "iou_median": 0.435,
+  "delta_end_median": 36.99,
+  "delta_start_median": -2.6,
+  "ad_skip": 1.0,
+  "core_preservation": 0.922
+}

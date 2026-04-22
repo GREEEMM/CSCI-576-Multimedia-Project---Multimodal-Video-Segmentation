@@ -1,0 +1,30 @@
+[
+  {
+    "start": 0.0,
+    "end": 6.0,
+    "brand_hint": "",
+    "confidence": 0.0,
+    "reason": "The clip shows a speaker on stage with a TED logo, matching the host video's lecture format and topic, not an advertisement."
+  },
+  {
+    "start": 100.0,
+    "end": 178.0,
+    "brand_hint": "Heinz ketchup bottle",
+    "confidence": 0.95,
+    "reason": "The clip visually features a Heinz ketchup bottle as the central product, matching the transcript's reference to a ketchup commercial, which is off-topic for the host video's AI workforce discussion."
+  },
+  {
+    "start": 290.0,
+    "end": 304.5,
+    "brand_hint": "McDonald's fries and logo",
+    "confidence": 0.95,
+    "reason": "The clip visually features McDonald's branding and product (fries) with a commercial-style narration, which is off-topic for the host video's AI workforce policy discussion."
+  },
+  {
+    "start": 768.1,
+    "end": 909.2,
+    "brand_hint": "",
+    "confidence": 0.0,
+    "reason": "The clip shows a speaker on stage delivering a lecture, consistent with the host video's visual style and topic about AI's impact on the workforce."
+  }
+]

@@ -1,0 +1,133 @@
+[
+  {
+    "candidate": {
+      "start": 264.1,
+      "end": 294.3,
+      "duration": 30.2,
+      "fused": 0.4446,
+      "margin": 0.0031,
+      "prog": 0.2566,
+      "combined": 0.0475,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.5138888955116272,
+        "audio_loudness": 0.4275505244731903,
+        "black_frames": 0.0,
+        "repetition": 0.07407407462596893,
+        "speech_music": 0.3085012137889862,
+        "encoding_discontinuity": 0.18528693914413452,
+        "clap_audio": 0.8420729637145996
+      },
+      "snapped": {
+        "start": 264.1,
+        "end": 294.3,
+        "ds": 0.0,
+        "de": 0.0
+      }
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The clip shows Peppa Pig's family celebrating a birthday with cake and decorations, matching the host video's topic of family bonding and lunchtime.",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The clip shows Peppa Pig's family celebrating a birthday with cake and decorations, matching the host video's topic of family bonding and lunchtime.\"\n}",
+    "gen_seconds": 2.66
+  },
+  {
+    "candidate": {
+      "start": 422.1,
+      "end": 552.0,
+      "duration": 129.9,
+      "fused": 0.4061,
+      "margin": -0.0093,
+      "prog": 0.2572,
+      "combined": 0.0313,
+      "layer2_label": "uncertain",
+      "decision": "sub",
+      "contributions": {
+        "scene_cuts": 0.8654580116271973,
+        "audio_loudness": 0.6261917948722839,
+        "black_frames": 0.04580152779817581,
+        "repetition": 0.007633587811142206,
+        "speech_music": 0.03384753316640854,
+        "encoding_discontinuity": 0.26614898443222046,
+        "clap_audio": 0.3692592680454254
+      },
+      "snapped": null
+    },
+    "is_ad": true,
+    "ad_confidence": 0.98,
+    "brand_hint": "IKEA logo",
+    "reason": "The clip prominently displays the IKEA logo and features off-topic narration about furniture and sustainability, which contradicts the host video's children's animation theme.",
+    "raw": "{\n  \"is_ad\": true,\n  \"ad_confidence\": 0.98,\n  \"brand_hint\": \"IKEA logo\",\n  \"reason\": \"The clip prominently displays the IKEA logo and features off-topic narration about furniture and sustainability, which contradicts the host video's children's animation theme.\"\n}",
+    "gen_seconds": 3.68
+  },
+  {
+    "candidate": {
+      "start": 620.1,
+      "end": 647.5,
+      "duration": 27.4,
+      "fused": 0.485,
+      "margin": 0.0163,
+      "prog": 0.2318,
+      "combined": 0.0648,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.8836206793785095,
+        "audio_loudness": 0.38563254475593567,
+        "black_frames": 0.09195402264595032,
+        "repetition": 0.017241379246115685,
+        "speech_music": 0.3414956331253052,
+        "encoding_discontinuity": 0.23533734679222107,
+        "clap_audio": 0.6003088355064392
+      },
+      "snapped": {
+        "start": 620.1,
+        "end": 647.5,
+        "ds": 0.0,
+        "de": -0.0
+      }
+    },
+    "is_ad": true,
+    "ad_confidence": 0.92,
+    "brand_hint": "Doritos snack bag",
+    "reason": "The clip features a real-world person holding a Doritos bag, which is an off-topic product not related to the Peppa Pig family shopping theme, and the transcript confirms a Doritos promotion.",
+    "raw": "{\n  \"is_ad\": true,\n  \"ad_confidence\": 0.92,\n  \"brand_hint\": \"Doritos snack bag\",\n  \"reason\": \"The clip features a real-world person holding a Doritos bag, which is an off-topic product not related to the Peppa Pig family shopping theme, and the transcript confirms a Doritos promotion.\"\n}",
+    "gen_seconds": 3.0
+  },
+  {
+    "candidate": {
+      "start": 760.2,
+      "end": 803.8,
+      "duration": 43.6,
+      "fused": 0.4469,
+      "margin": 0.0157,
+      "prog": 0.2415,
+      "combined": 0.0604,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.5173611044883728,
+        "audio_loudness": 0.5806105136871338,
+        "black_frames": 0.0,
+        "repetition": 0.0416666679084301,
+        "speech_music": 0.4596188962459564,
+        "encoding_discontinuity": 0.21002547442913055,
+        "clap_audio": 0.7716390490531921
+      },
+      "snapped": {
+        "start": 760.2,
+        "end": 803.8,
+        "ds": 0.0,
+        "de": 0.0
+      }
+    },
+    "is_ad": true,
+    "ad_confidence": 0.92,
+    "brand_hint": "supermarket shopping basket with groceries",
+    "reason": "The clip features a commercial-style product shot of a shopping basket with groceries, which is visually inconsistent with the host video's animated children's show style and topic.",
+    "raw": "{\n  \"is_ad\": true,\n  \"ad_confidence\": 0.92,\n  \"brand_hint\": \"supermarket shopping basket with groceries\",\n  \"reason\": \"The clip features a commercial-style product shot of a shopping basket with groceries, which is visually inconsistent with the host video's animated children's show style and topic.\"\n}",
+    "gen_seconds": 2.91
+  }
+]

@@ -1,0 +1,78 @@
+{
+  "video_id": "test_008",
+  "duration": 1321.85,
+  "n_gt": 4,
+  "n_pred": 4,
+  "tp": 4,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "iou_threshold": 0.3,
+  "matches": [
+    {
+      "gt": [
+        263.2,
+        293.293
+      ],
+      "pred": [
+        264.1,
+        294.3
+      ],
+      "iou": 0.939,
+      "delta_start": 0.9,
+      "delta_end": 1.01,
+      "brand_hint": ""
+    },
+    {
+      "gt": [
+        412.46,
+        554.798
+      ],
+      "pred": [
+        422.1,
+        552.0
+      ],
+      "iou": 0.913,
+      "delta_start": 9.64,
+      "delta_end": -2.8,
+      "brand_hint": "IKEA logo"
+    },
+    {
+      "gt": [
+        617.431,
+        647.57
+      ],
+      "pred": [
+        620.1,
+        647.5
+      ],
+      "iou": 0.909,
+      "delta_start": 2.67,
+      "delta_end": -0.07,
+      "brand_hint": "Doritos snack bag"
+    },
+    {
+      "gt": [
+        758.637,
+        803.707
+      ],
+      "pred": [
+        760.2,
+        803.8
+      ],
+      "iou": 0.963,
+      "delta_start": 1.56,
+      "delta_end": 0.09,
+      "brand_hint": "supermarket shopping basket with groceries"
+    }
+  ],
+  "false_positives": [],
+  "iou_mean": 0.931,
+  "iou_median": 0.926,
+  "delta_end_median": 0.01,
+  "delta_start_median": 2.12,
+  "ad_skip": 0.929,
+  "core_preservation": 0.999
+}

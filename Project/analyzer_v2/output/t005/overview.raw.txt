@@ -1,0 +1,24 @@
+{
+  "video_type": "documentary",
+  "main_topic": "A conservation scientist, Julian Baylis, leads an expedition to a remote, untouched forest to study its biodiversity and document potential new species, while also sharing personal moments with his daughter Poppy.",
+  "main_speakers": "Julian Baylis, a conservation scientist and ecologist, and his daughter Poppy, who accompanies him on the expedition.",
+  "visual_style": "Narrator over b-roll footage of forest exploration, wildlife, and scientific fieldwork, with personal moments between the scientist and his daughter.",
+  "expected_non_content": [
+    "channel intro card",
+    "copyright and production credits",
+    "transition wipes",
+    "music/silence segments"
+  ],
+  "topic_keywords": [
+    "conservation",
+    "ecology",
+    "biodiversity",
+    "expedition",
+    "forest",
+    "new species",
+    "scientific research",
+    "family",
+    "wildlife",
+    "documentary"
+  ]
+}

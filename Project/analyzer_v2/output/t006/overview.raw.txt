@@ -1,0 +1,23 @@
+{
+  "video_type": "lecture",
+  "main_topic": "The impact of AI on the American workforce and the need for policy innovation to prevent economic and social decline.",
+  "main_speakers": "A single speaker, likely a policy expert or public intellectual, delivering a talk on AI's societal consequences.",
+  "visual_style": "Speaker on stage with occasional b-roll or split-screen visuals, including a brief humorous interlude with a ketchup commercial reference.",
+  "expected_non_content": [
+    "b-roll inserts",
+    "humorous interlude",
+    "silence/music gaps"
+  ],
+  "topic_keywords": [
+    "AI",
+    "workforce displacement",
+    "economic policy",
+    "automation",
+    "recession",
+    "China competition",
+    "labor market",
+    "education reform",
+    "income support",
+    "future of work"
+  ]
+}

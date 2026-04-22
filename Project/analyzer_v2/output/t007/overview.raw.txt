@@ -1,0 +1,25 @@
+{
+  "video_type": "news broadcast",
+  "main_topic": "A comprehensive evening news report covering severe weather events, international relations (Iran and Strait of Hormuz), financial markets, a celebrity arrest, and a feature on Michael Phelps as a 'Great American'.",
+  "main_speakers": "NBC Nightly News anchor Tom Llamas, with on-the-ground reporters and expert interviews covering various breaking stories.",
+  "visual_style": "Anchor at desk with dynamic graphics and b-roll footage of weather events, news events, and interviews.",
+  "expected_non_content": [
+    "channel intro card",
+    "transition wipes",
+    "breaking news alerts",
+    "lower third graphics",
+    "on-screen text overlays"
+  ],
+  "topic_keywords": [
+    "severe weather",
+    "tornadoes",
+    "floods",
+    "Iran",
+    "Strait of Hormuz",
+    "stock market",
+    "oil prices",
+    "celebrity arrest",
+    "Michael Phelps",
+    "Great Americans"
+  ]
+}

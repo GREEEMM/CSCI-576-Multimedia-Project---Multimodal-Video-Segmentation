@@ -1,0 +1,64 @@
+{
+  "video_id": "test_002",
+  "duration": 1350.64,
+  "n_gt": 3,
+  "n_pred": 3,
+  "tp": 3,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "iou_threshold": 0.3,
+  "matches": [
+    {
+      "gt": [
+        270.686,
+        330.733
+      ],
+      "pred": [
+        277.4,
+        327.7
+      ],
+      "iou": 0.838,
+      "delta_start": 6.71,
+      "delta_end": -3.03,
+      "brand_hint": "Starbucks logo and coffee shop interior"
+    },
+    {
+      "gt": [
+        678.603,
+        708.696
+      ],
+      "pred": [
+        679.9,
+        708.0
+      ],
+      "iou": 0.934,
+      "delta_start": 1.3,
+      "delta_end": -0.7,
+      "brand_hint": "Pepsi soda can with logo"
+    },
+    {
+      "gt": [
+        1115.249,
+        1175.365
+      ],
+      "pred": [
+        1125.9,
+        1171.7
+      ],
+      "iou": 0.762,
+      "delta_start": 10.65,
+      "delta_end": -3.66,
+      "brand_hint": "Dove Body Confident Sport program logo and text"
+    }
+  ],
+  "false_positives": [],
+  "iou_mean": 0.844,
+  "iou_median": 0.838,
+  "delta_end_median": -3.03,
+  "delta_start_median": 6.71,
+  "ad_skip": 0.827,
+  "core_preservation": 1.0
+}

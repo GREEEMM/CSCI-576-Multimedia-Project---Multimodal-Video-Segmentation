@@ -1,0 +1,30 @@
+[
+  {
+    "start": 264.1,
+    "end": 294.3,
+    "brand_hint": "",
+    "confidence": 0.0,
+    "reason": "The clip shows Peppa Pig's family celebrating a birthday with cake and decorations, matching the host video's topic of family bonding and lunchtime."
+  },
+  {
+    "start": 422.1,
+    "end": 552.0,
+    "brand_hint": "IKEA logo",
+    "confidence": 0.98,
+    "reason": "The clip prominently displays the IKEA logo and features off-topic narration about furniture and sustainability, which contradicts the host video's children's animation theme."
+  },
+  {
+    "start": 620.1,
+    "end": 647.5,
+    "brand_hint": "Doritos snack bag",
+    "confidence": 0.92,
+    "reason": "The clip features a real-world person holding a Doritos bag, which is an off-topic product not related to the Peppa Pig family shopping theme, and the transcript confirms a Doritos promotion."
+  },
+  {
+    "start": 760.2,
+    "end": 803.8,
+    "brand_hint": "supermarket shopping basket with groceries",
+    "confidence": 0.92,
+    "reason": "The clip features a commercial-style product shot of a shopping basket with groceries, which is visually inconsistent with the host video's animated children's show style and topic."
+  }
+]

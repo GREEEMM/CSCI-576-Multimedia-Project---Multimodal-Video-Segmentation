@@ -1,0 +1,23 @@
+[
+  {
+    "start": 140.2,
+    "end": 244.0,
+    "brand_hint": "",
+    "confidence": 0.0,
+    "reason": "The clip shows a woman in a patterned shirt holding daisies, with a city street and bus visible in the background — this aligns with the host video's documentary style and topic of nature and explorat"
+  },
+  {
+    "start": 674.8,
+    "end": 744.0,
+    "brand_hint": "restaurant logo 'Arby's' and 'Enjoy' text overlay",
+    "confidence": 0.98,
+    "reason": "The clip features a restaurant logo and food branding overlaid on a forest scene, which is inconsistent with the documentary's conservation theme and visual style."
+  },
+  {
+    "start": 1051.2,
+    "end": 1086.0,
+    "brand_hint": "abstract visual effects with floating particles and surreal transitions",
+    "confidence": 0.92,
+    "reason": "The clip features surreal, non-naturalistic visual effects and transitions that contradict the documentary's visual style and topic, strongly indicating an inserted advertisement."
+  }
+]

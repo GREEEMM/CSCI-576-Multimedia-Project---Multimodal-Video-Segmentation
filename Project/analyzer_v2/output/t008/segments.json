@@ -1,0 +1,74 @@
+[
+  {
+    "start": 0.0,
+    "end": 264.1,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  },
+  {
+    "start": 264.1,
+    "end": 294.3,
+    "category": "non-content",
+    "type": "sponsorship",
+    "title": "Ad",
+    "confidence": 0.0
+  },
+  {
+    "start": 294.3,
+    "end": 422.1,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  },
+  {
+    "start": 422.1,
+    "end": 552.0,
+    "category": "non-content",
+    "type": "sponsorship",
+    "title": "Ad: IKEA logo",
+    "confidence": 0.98
+  },
+  {
+    "start": 552.0,
+    "end": 620.1,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  },
+  {
+    "start": 620.1,
+    "end": 647.5,
+    "category": "non-content",
+    "type": "sponsorship",
+    "title": "Ad: Doritos snack bag",
+    "confidence": 0.92
+  },
+  {
+    "start": 647.5,
+    "end": 760.2,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  },
+  {
+    "start": 760.2,
+    "end": 803.8,
+    "category": "non-content",
+    "type": "sponsorship",
+    "title": "Ad: supermarket shopping basket with groceries",
+    "confidence": 0.92
+  },
+  {
+    "start": 803.8,
+    "end": 1321.85,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  }
+]

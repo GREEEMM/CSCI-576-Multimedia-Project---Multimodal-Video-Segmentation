@@ -1,0 +1,41 @@
+"""TS-signal-extraction knobs. Kept separate from analyzer_v2/config.py so
+that the signal extractors remain a self-contained subsystem."""
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Config:
+    # Timeline resolution. Every signal resamples to this hop.
+    hop_seconds: float = 1.0
+
+    scene_cuts_window_s: float = 10.0
+    loudness_window_s: float = 3.0
+    silence_min_s: float = 0.2
+    black_pixel_thresh: float = 0.1
+    black_min_duration_s: float = 0.05
+    repetition_phash_size: int = 16
+    repetition_keyframe_hop_s: float = 2.0
+    speech_music_vad_aggressiveness: int = 2
+
+    weights: dict = field(default_factory=lambda: {
+        "scene_cuts": 0.20,
+        "audio_loudness": 0.05,
+        "black_frames": 0.15,
+        "repetition": 0.00,
+        "speech_music": 0.05,
+        "encoding_discontinuity": 0.15,
+        "clap_audio": 0.25,
+    })
+    fuse_threshold: float = 0.30
+    min_segment_s: float = 5.0
+    merge_gap_s: float = 10.0
+
+    # frame_match integration (Layer 1.5 boundary refine). Algorithm:
+    # for each segment, pick the frame_match event with max IoU with it
+    # (overlap, not containment). If IoU ≥ min_iou, replace the segment
+    # boundaries with the intersection of segment × FM event. Refine only
+    # TIGHTENS (never extends beyond the original fused span).
+    frame_match_mode: str = "refine"      # "refine" | "boost" | "off"
+    frame_match_boost: float = 0.0        # used only if mode == "boost"
+    frame_match_min_iou: float = 0.50
+    frame_match_min_dur_ratio: float = 0.40

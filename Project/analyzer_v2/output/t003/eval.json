@@ -1,0 +1,64 @@
+{
+  "video_id": "test_003",
+  "duration": 1826.66,
+  "n_gt": 3,
+  "n_pred": 2,
+  "tp": 0,
+  "fp": 2,
+  "fn": 3,
+  "precision": 0.0,
+  "recall": 0.0,
+  "f1": 0.0,
+  "iou_threshold": 0.3,
+  "matches": [
+    {
+      "gt": [
+        410.701,
+        470.864
+      ],
+      "pred": null,
+      "iou": 0.0,
+      "delta_start": 0.0,
+      "delta_end": 0.0,
+      "brand_hint": ""
+    },
+    {
+      "gt": [
+        847.468,
+        943.157
+      ],
+      "pred": null,
+      "iou": 0.0,
+      "delta_start": 0.0,
+      "delta_end": 0.0,
+      "brand_hint": ""
+    },
+    {
+      "gt": [
+        1447.523,
+        1477.662
+      ],
+      "pred": [
+        1384.4,
+        1447.7
+      ],
+      "iou": 0.002,
+      "delta_start": -63.12,
+      "delta_end": -29.96,
+      "brand_hint": "Doritos bag held by a child"
+    }
+  ],
+  "false_positives": [
+    {
+      "start": 946.9,
+      "end": 962.2,
+      "brand_hint": ""
+    }
+  ],
+  "iou_mean": 0.002,
+  "iou_median": 0.002,
+  "delta_end_median": -29.96,
+  "delta_start_median": -63.12,
+  "ad_skip": 0.001,
+  "core_preservation": 0.952
+}

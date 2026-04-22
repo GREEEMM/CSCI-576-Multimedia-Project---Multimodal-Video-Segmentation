@@ -1,0 +1,23 @@
+{
+  "video_type": "lecture",
+  "main_topic": "Advanced techniques for enhancing large language model (LLM) applications, including prompt engineering, RAG (Retrieval-Augmented Generation), and practical deployment considerations for agentic AI systems.",
+  "main_speakers": "A professor or instructor from Stanford University, presenting a lecture in a classroom or lecture hall setting.",
+  "visual_style": "Speaker on stage with presentation slides visible behind them, showing technical content about prompt engineering and RAG systems.",
+  "expected_non_content": [
+    "Stanford watermark",
+    "Slide transitions",
+    "ASR gaps (silence/music)"
+  ],
+  "topic_keywords": [
+    "LLM",
+    "prompt engineering",
+    "RAG",
+    "few-shot prompting",
+    "agentic AI",
+    "context windows",
+    "CS230",
+    "Stanford",
+    "deep learning",
+    "AI startups"
+  ]
+}

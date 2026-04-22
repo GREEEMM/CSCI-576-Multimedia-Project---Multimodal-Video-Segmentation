@@ -1,0 +1,47 @@
+# ─── OS / editors ────────────────────────────────────────────────────────
+.DS_Store
+.cursor/
+.claude/
+.vscode/
+.idea/
+
+# ─── Python ──────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ─── Source videos (copyrighted, large) ──────────────────────────────────
+Project Material/videos_with_ads/
+*.mp4
+*.mov
+*.mkv
+
+# ─── Regeneratable caches (per-video, large) ─────────────────────────────
+Project/analyzer_v2/cache/
+Project/analyzer_v3/**/cache/
+Project/experiments/**/output/*.npz
+**/shots_cache/
+**/clip_img_emb_*.npz
+**/clap_emb_*.npz
+**/frame_match_hash_*.npz
+
+# ─── Large run outputs (v1 is 3.6G; v2 slices are big) ───────────────────
+Project/analyzer_v1/output/
+Project/analyzer_v2/output/*/slices/
+Project/analyzer_v2/output/*/overview_preview.mp4
+Project/analyzer_v2/output/logs/
+
+# ─── Experiment output heavy dirs (keep summary.md / small json) ─────────
+Project/experiments/fullvideo_vlm_spike/*.log
+Project/experiments/**/output/**/*.npz
+Project/experiments/**/output/**/*.mp4
+
+# ─── Scratch / local ─────────────────────────────────────────────────────
+*.log
+scratch/
+tmp/

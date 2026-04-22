@@ -1,0 +1,23 @@
+{
+  "video_type": "lecture",
+  "main_topic": "A TED Talk exploring human brain evolution, the capacity for manufactured happiness, and the psychological effects of unbounded ambition and fear.",
+  "main_speakers": "A single speaker, likely Leonardo Silva, presenting on a stage with a TED Talks branding overlay.",
+  "visual_style": "Speaker on stage with a large screen background, typical TED Talk setup with minimalistic stage design and professional lighting.",
+  "expected_non_content": [
+    "channel intro card",
+    "transition wipes",
+    "product commercial breaks"
+  ],
+  "topic_keywords": [
+    "brain evolution",
+    "happiness synthesis",
+    "ambition",
+    "fear",
+    "TED Talk",
+    "human behavior",
+    "psychology",
+    "TED.com",
+    "speaker presentation",
+    "lecture"
+  ]
+}

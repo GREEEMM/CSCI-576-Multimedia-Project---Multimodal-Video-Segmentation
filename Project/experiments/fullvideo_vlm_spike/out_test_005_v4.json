@@ -1,0 +1,157 @@
+{
+  "meta": {
+    "video": "../../../Project Material/videos_with_ads/test_005.mp4",
+    "duration": 1419.822993,
+    "sample_every": 10.0,
+    "max_pixels": 129600,
+    "chunk_len": 600.0,
+    "overlap": 150.0,
+    "merge_gap": 15.0,
+    "chunks": [
+      [
+        0.0,
+        600.0
+      ],
+      [
+        450.0,
+        1050.0
+      ],
+      [
+        900.0,
+        1419.82
+      ]
+    ],
+    "total_tokens_in": 14450,
+    "total_gen_sec": 19.6
+  },
+  "chunk_results": [
+    {
+      "chunk": [
+        0.0,
+        600.0
+      ],
+      "raw": "{\"ads\":[{\"start_sec\":195.0,\"end_sec\":195.0,\"brand\":\"Coca-Cola\",\"confidence\":1.0}]}",
+      "parsed": {
+        "ads": [
+          {
+            "start_sec": 195.0,
+            "end_sec": 195.0,
+            "brand": "Coca-Cola",
+            "confidence": 1.0
+          }
+        ]
+      },
+      "tokens_in": 4999,
+      "gen_sec": 6.9
+    },
+    {
+      "chunk": [
+        450.0,
+        1050.0
+      ],
+      "raw": "{\"ads\":[{\"start_sec\":685.0,\"end_sec\":705.0,\"brand\":\"Coca-Cola\",\"confidence\":0.99}]}",
+      "parsed": {
+        "ads": [
+          {
+            "start_sec": 685.0,
+            "end_sec": 705.0,
+            "brand": "Coca-Cola",
+            "confidence": 0.99
+          }
+        ]
+      },
+      "tokens_in": 5015,
+      "gen_sec": 6.7
+    },
+    {
+      "chunk": [
+        900.0,
+        1419.82
+      ],
+      "raw": "{\"ads\":[{\"start_sec\":1055.0,\"end_sec\":1055.0,\"brand\":\"BVLGARI\",\"confidence\":1.0}]}",
+      "parsed": {
+        "ads": [
+          {
+            "start_sec": 1055.0,
+            "end_sec": 1055.0,
+            "brand": "BVLGARI",
+            "confidence": 1.0
+          }
+        ]
+      },
+      "tokens_in": 4436,
+      "gen_sec": 6.0
+    }
+  ],
+  "raw_ads": [
+    {
+      "start_sec": 195.0,
+      "end_sec": 195.0,
+      "brand": "Coca-Cola",
+      "confidence": 1.0
+    },
+    {
+      "start_sec": 685.0,
+      "end_sec": 705.0,
+      "brand": "Coca-Cola",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 1055.0,
+      "end_sec": 1055.0,
+      "brand": "BVLGARI",
+      "confidence": 1.0
+    }
+  ],
+  "ads": [
+    {
+      "start_sec": 685.0,
+      "end_sec": 705.0,
+      "brand": "Coca-Cola",
+      "confidence": 0.99
+    }
+  ],
+  "evaluation": {
+    "gt": 3,
+    "pred": 1,
+    "tp": 1,
+    "fp": 0,
+    "fn": 2,
+    "P": 1.0,
+    "R": 0.333,
+    "F1": 0.5,
+    "matches": [
+      {
+        "gt": {
+          "start": 151.061,
+          "end": 196.131
+        },
+        "pred": null,
+        "iou": 0
+      },
+      {
+        "gt": {
+          "start": 676.914,
+          "end": 707.007
+        },
+        "pred": {
+          "start": 685.0,
+          "end": 705.0,
+          "brand": "Coca-Cola"
+        },
+        "iou": 0.665,
+        "start_err": 8.09,
+        "end_err": -2.01
+      },
+      {
+        "gt": {
+          "start": 1053.804,
+          "end": 1083.874
+        },
+        "pred": null,
+        "iou": 0
+      }
+    ],
+    "false_positives": []
+  }
+}

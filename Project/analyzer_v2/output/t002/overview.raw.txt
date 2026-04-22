@@ -1,0 +1,23 @@
+{
+  "video_type": "documentary",
+  "main_topic": "A behind-the-scenes and real-time account of the Artemis II lunar mission, capturing launch, in-flight experiences, and the crew's return to Earth, including commentary from astronauts and mission control.",
+  "main_speakers": "Astronauts Wiseman, Glover, Cook, and Benz; mission control personnel in Houston; and possibly a narrator or camera operator.",
+  "visual_style": "A mix of live-action footage from the spacecraft and ground operations, interspersed with mission control audio and on-board camera views, including a view from the flight deck during landing.",
+  "expected_non_content": [
+    "NASA logo watermark",
+    "timestamp overlays",
+    "audio-only segments (hallucination_only or no_speech)"
+  ],
+  "topic_keywords": [
+    "Artemis II",
+    "lunar mission",
+    "NASA",
+    "spaceflight",
+    "astronauts",
+    "mission control",
+    "launch",
+    "landing",
+    "weightlessness",
+    "space exploration"
+  ]
+}

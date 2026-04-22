@@ -1,0 +1,183 @@
+{
+  "meta": {
+    "video": "../../../Project Material/videos_with_ads/test_001.mp4",
+    "duration": 1458.602993,
+    "sample_every": 10.0,
+    "max_pixels": 129600,
+    "chunk_len": 600.0,
+    "overlap": 150.0,
+    "merge_gap": 15.0,
+    "use_shots": true,
+    "chunks": [
+      [
+        0.0,
+        595.54
+      ],
+      [
+        442.84,
+        1028.17
+      ],
+      [
+        911.19,
+        1458.6
+      ]
+    ],
+    "total_tokens_in": 14720,
+    "total_gen_sec": 18.1
+  },
+  "chunk_results": [
+    {
+      "chunk": [
+        0.0,
+        595.54
+      ],
+      "raw": "{\"ads\":[{\"start_sec\":115.0,\"end_sec\":225.0,\"brand\":\"iPhone\",\"confidence\":1.0}]}",
+      "parsed": {
+        "ads": [
+          {
+            "start_sec": 115.0,
+            "end_sec": 225.0,
+            "brand": "iPhone",
+            "confidence": 1.0
+          }
+        ]
+      },
+      "tokens_in": 4999,
+      "gen_sec": 6.1
+    },
+    {
+      "chunk": [
+        442.84,
+        1028.17
+      ],
+      "raw": "{\"ads\":[{\"start_sec\":657.84,\"end_sec\":667.84,\"brand\":\"Lays\",\"confidence\":1.0}]}",
+      "parsed": {
+        "ads": [
+          {
+            "start_sec": 657.84,
+            "end_sec": 667.84,
+            "brand": "Lays",
+            "confidence": 1.0
+          }
+        ]
+      },
+      "tokens_in": 4995,
+      "gen_sec": 6.1
+    },
+    {
+      "chunk": [
+        911.19,
+        1458.6
+      ],
+      "raw": "{\"ads\":[{\"start_sec\":1126.19,\"end_sec\":1136.19,\"brand\":\"TED\",\"confidence\":0.99}]}",
+      "parsed": {
+        "ads": [
+          {
+            "start_sec": 1126.19,
+            "end_sec": 1136.19,
+            "brand": "TED",
+            "confidence": 0.99
+          }
+        ]
+      },
+      "tokens_in": 4726,
+      "gen_sec": 5.9
+    }
+  ],
+  "raw_ads": [
+    {
+      "start_sec": 115.0,
+      "end_sec": 225.0,
+      "brand": "iPhone",
+      "confidence": 1.0
+    },
+    {
+      "start_sec": 657.84,
+      "end_sec": 667.84,
+      "brand": "Lays",
+      "confidence": 1.0
+    },
+    {
+      "start_sec": 1126.19,
+      "end_sec": 1136.19,
+      "brand": "TED",
+      "confidence": 0.99
+    }
+  ],
+  "ads": [
+    {
+      "start_sec": 115.0,
+      "end_sec": 225.0,
+      "brand": "iPhone",
+      "confidence": 1.0
+    },
+    {
+      "start_sec": 657.84,
+      "end_sec": 667.84,
+      "brand": "Lays",
+      "confidence": 1.0
+    },
+    {
+      "start_sec": 1126.19,
+      "end_sec": 1136.19,
+      "brand": "TED",
+      "confidence": 0.99
+    }
+  ],
+  "evaluation": {
+    "gt": 3,
+    "pred": 3,
+    "tp": 1,
+    "fp": 1,
+    "fn": 2,
+    "P": 0.5,
+    "R": 0.333,
+    "F1": 0.4,
+    "matches": [
+      {
+        "gt": {
+          "start": 106.159,
+          "end": 224.395
+        },
+        "pred": {
+          "start": 115.0,
+          "end": 225.0,
+          "brand": "iPhone"
+        },
+        "iou": 0.921,
+        "start_err": 8.84,
+        "end_err": 0.6
+      },
+      {
+        "gt": {
+          "start": 628.163,
+          "end": 660.276
+        },
+        "pred": {
+          "start": 657.84,
+          "end": 667.84,
+          "brand": "Lays"
+        },
+        "iou": 0.061,
+        "start_err": 29.68,
+        "end_err": 7.56
+      },
+      {
+        "gt": {
+          "start": 1088.698,
+          "end": 1117.073
+        },
+        "pred": null,
+        "iou": 0
+      }
+    ],
+    "false_positives": [
+      {
+        "start_sec": 1126.19,
+        "end_sec": 1136.19,
+        "brand": "TED",
+        "confidence": 0.99
+      }
+    ]
+  }
+}

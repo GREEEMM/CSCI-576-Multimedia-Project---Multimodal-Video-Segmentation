@@ -1,0 +1,24 @@
+{
+  "video_type": "documentary",
+  "main_topic": "A documentary exploring the history and challenges of building low-budget satellites in the 1980s, alongside segments on space radiation, ancient human migration, and the mysteries of space exploration.",
+  "main_speakers": "Narrator and various experts including engineers, scientists, and possibly astronauts discussing space technology, ancient DNA, and space anomalies.",
+  "visual_style": "Narrator over b-roll footage, including archival footage of engineers, satellite components, and space-related visuals, interspersed with scenes of fieldwork and scientific analysis.",
+  "expected_non_content": [
+    "BBC logo watermark",
+    "transition wipes",
+    "silence/music segments",
+    "hallucination-only segments"
+  ],
+  "topic_keywords": [
+    "satellite",
+    "low-budget technology",
+    "space exploration",
+    "radiation",
+    "Cold War",
+    "Bantu migration",
+    "GPS",
+    "gene editing",
+    "low-Earth orbit",
+    "South Atlantic anomaly"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "video_id": "test_001",
+  "duration": 1458.6,
+  "n_gt": 3,
+  "n_pred": 3,
+  "tp": 3,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "iou_threshold": 0.3,
+  "matches": [
+    {
+      "gt": [
+        106.159,
+        224.395
+      ],
+      "pred": [
+        106.4,
+        225.1
+      ],
+      "iou": 0.992,
+      "delta_start": 0.24,
+      "delta_end": 0.7,
+      "brand_hint": "iPhone advertisement with split-screen visuals comparing 'your phone' vs 'iPhone'"
+    },
+    {
+      "gt": [
+        628.163,
+        660.276
+      ],
+      "pred": [
+        629.2,
+        659.2
+      ],
+      "iou": 0.934,
+      "delta_start": 1.04,
+      "delta_end": -1.08,
+      "brand_hint": "Lay's chips and Pepsi products prominently displayed"
+    },
+    {
+      "gt": [
+        1088.698,
+        1117.073
+      ],
+      "pred": [
+        1094.5,
+        1115.6
+      ],
+      "iou": 0.744,
+      "delta_start": 5.8,
+      "delta_end": -1.47,
+      "brand_hint": "Doritos snack bag"
+    }
+  ],
+  "false_positives": [],
+  "iou_mean": 0.89,
+  "iou_median": 0.934,
+  "delta_end_median": -1.08,
+  "delta_start_median": 1.04,
+  "ad_skip": 0.946,
+  "core_preservation": 0.999
+}

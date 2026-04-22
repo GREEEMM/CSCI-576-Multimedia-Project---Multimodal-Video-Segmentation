@@ -1,0 +1,872 @@
+{
+  "video_id": "test_001",
+  "hop_seconds": 1.0,
+  "signal_meta": {
+    "scene_cuts": {
+      "events": [
+        {
+          "t": 3.7823796143535837,
+          "type": "cut"
+        },
+        {
+          "t": 29.38875487966767,
+          "type": "cut"
+        },
+        {
+          "t": 78.55968986626425,
+          "type": "cut"
+        },
+        {
+          "t": 106.6095493072227,
+          "type": "cut"
+        },
+        {
+          "t": 121.80601253657248,
+          "type": "cut"
+        },
+        {
+          "t": 150.0232339073696,
+          "type": "cut"
+        },
+        {
+          "t": 165.0523352068807,
+          "type": "cut"
+        },
+        {
+          "t": 195.14401019187073,
+          "type": "cut"
+        },
+        {
+          "t": 210.2065838773496,
+          "type": "cut"
+        },
+        {
+          "t": 225.0683232470221,
+          "type": "cut"
+        },
+        {
+          "t": 235.7125419847605,
+          "type": "cut"
+        },
+        {
+          "t": 258.0720958112047,
+          "type": "cut"
+        },
+        {
+          "t": 260.2478008991072,
+          "type": "cut"
+        },
+        {
+          "t": 273.53633812829634,
+          "type": "cut"
+        },
+        {
+          "t": 285.2516732170021,
+          "type": "cut"
+        },
+        {
+          "t": 295.962836726676,
+          "type": "cut"
+        },
+        {
+          "t": 308.4815090786073,
+          "type": "cut"
+        },
+        {
+          "t": 324.2135304834408,
+          "type": "cut"
+        },
+        {
+          "t": 353.23408911746344,
+          "type": "cut"
+        },
+        {
+          "t": 356.2131314685915,
+          "type": "cut"
+        },
+        {
+          "t": 378.67310245293885,
+          "type": "cut"
+        },
+        {
+          "t": 442.8396663530789,
+          "type": "cut"
+        },
+        {
+          "t": 466.60506039016775,
+          "type": "cut"
+        },
+        {
+          "t": 475.6426046014551,
+          "type": "cut"
+        },
+        {
+          "t": 499.6423053403181,
+          "type": "cut"
+        },
+        {
+          "t": 514.3366827801519,
+          "type": "cut"
+        },
+        {
+          "t": 550.1856081515916,
+          "type": "cut"
+        },
+        {
+          "t": 558.9219008891694,
+          "type": "cut"
+        },
+        {
+          "t": 565.9176295564251,
+          "type": "cut"
+        },
+        {
+          "t": 577.0639340836794,
+          "type": "cut"
+        },
+        {
+          "t": 595.5406911378669,
+          "type": "cut"
+        },
+        {
+          "t": 630.5193344741456,
+          "type": "cut"
+        },
+        {
+          "t": 631.5235060531776,
+          "type": "cut"
+        },
+        {
+          "t": 633.5318492112414,
+          "type": "cut"
+        },
+        {
+          "t": 635.4397752114021,
+          "type": "cut"
+        },
+        {
+          "t": 638.0506213168851,
+          "type": "cut"
+        },
+        {
+          "t": 638.7535414222074,
+          "type": "cut"
+        },
+        {
+          "t": 641.3978599136582,
+          "type": "cut"
+        },
+        {
+          "t": 642.2346695628514,
+          "type": "cut"
+        },
+        {
+          "t": 642.8706448962383,
+          "type": "cut"
+        },
+        {
+          "t": 644.2095403349475,
+          "type": "cut"
+        },
+        {
+          "t": 645.2137119139794,
+          "type": "cut"
+        },
+        {
+          "t": 646.3517730368823,
+          "type": "cut"
+        },
+        {
+          "t": 647.8245580194624,
+          "type": "cut"
+        },
+        {
+          "t": 649.0965086862362,
+          "type": "cut"
+        },
+        {
+          "t": 650.2010974231714,
+          "type": "cut"
+        },
+        {
+          "t": 651.0044346863968,
+          "type": "cut"
+        },
+        {
+          "t": 654.8872314586537,
+          "type": "cut"
+        },
+        {
+          "t": 658.4018319852654,
+          "type": "cut"
+        },
+        {
+          "t": 661.682125810103,
+          "type": "cut"
+        },
+        {
+          "t": 662.6862973891349,
+          "type": "cut"
+        },
+        {
+          "t": 685.7152989349338,
+          "type": "cut"
+        },
+        {
+          "t": 739.3380612552386,
+          "type": "cut"
+        },
+        {
+          "t": 753.5638252915242,
+          "type": "cut"
+        },
+        {
+          "t": 760.9277502044249,
+          "type": "cut"
+        },
+        {
+          "t": 791.4545662069954,
+          "type": "cut"
+        },
+        {
+          "t": 805.7472750152165,
+          "type": "cut"
+        },
+        {
+          "t": 808.0233972610222,
+          "type": "cut"
+        },
+        {
+          "t": 825.7637618239196,
+          "type": "cut"
+        },
+        {
+          "t": 911.1852908135686,
+          "type": "cut"
+        },
+        {
+          "t": 962.632348045971,
+          "type": "cut"
+        },
+        {
+          "t": 981.4773013458033,
+          "type": "cut"
+        },
+        {
+          "t": 987.7031651358013,
+          "type": "cut"
+        },
+        {
+          "t": 1028.1712797707878,
+          "type": "cut"
+        },
+        {
+          "t": 1092.9068742323793,
+          "type": "cut"
+        },
+        {
+          "t": 1094.3461868289917,
+          "type": "cut"
+        },
+        {
+          "t": 1095.5177203378623,
+          "type": "cut"
+        },
+        {
+          "t": 1096.4549471449589,
+          "type": "cut"
+        },
+        {
+          "t": 1097.927732127539,
+          "type": "cut"
+        },
+        {
+          "t": 1099.166210408345,
+          "type": "cut"
+        },
+        {
+          "t": 1099.9695476715706,
+          "type": "cut"
+        },
+        {
+          "t": 1100.9402468646347,
+          "type": "cut"
+        },
+        {
+          "t": 1101.9778908296344,
+          "type": "cut"
+        },
+        {
+          "t": 1103.3167862683435,
+          "type": "cut"
+        },
+        {
+          "t": 1104.387902619311,
+          "type": "cut"
+        },
+        {
+          "t": 1105.1912398825366,
+          "type": "cut"
+        },
+        {
+          "t": 1106.1954114615685,
+          "type": "cut"
+        },
+        {
+          "t": 1106.998748724794,
+          "type": "cut"
+        },
+        {
+          "t": 1109.0070918828578,
+          "type": "cut"
+        },
+        {
+          "t": 1110.981962654954,
+          "type": "cut"
+        },
+        {
+          "t": 1113.090722970921,
+          "type": "cut"
+        },
+        {
+          "t": 1114.0948945499529,
+          "type": "cut"
+        },
+        {
+          "t": 1115.6346243044686,
+          "type": "cut"
+        },
+        {
+          "t": 1151.3831325180051,
+          "type": "cut"
+        },
+        {
+          "t": 1211.5999548739528,
+          "type": "cut"
+        },
+        {
+          "t": 1243.7669177889422,
+          "type": "cut"
+        },
+        {
+          "t": 1318.3768661110141,
+          "type": "cut"
+        },
+        {
+          "t": 1325.5399567081085,
+          "type": "cut"
+        },
+        {
+          "t": 1453.1366920170985,
+          "type": "cut"
+        }
+      ],
+      "meta": {
+        "num_cuts": 89,
+        "window_s": 10.0
+      }
+    },
+    "audio_loudness": {
+      "events": [],
+      "meta": {
+        "silent_bins": 17
+      }
+    },
+    "black_frames": {
+      "events": [
+        {
+          "start": 0.0,
+          "end": 0.166667,
+          "type": "black"
+        },
+        {
+          "start": 628.17068,
+          "end": 629.17068,
+          "type": "black"
+        },
+        {
+          "start": 659.204013,
+          "end": 660.283877,
+          "type": "black"
+        },
+        {
+          "start": 1458.358662,
+          "end": 1458.425328,
+          "type": "black"
+        }
+      ],
+      "meta": {
+        "num_intervals": 4
+      }
+    },
+    "repetition": {
+      "events": [],
+      "meta": {
+        "num_samples": 727,
+        "threshold_bits": 30.72
+      }
+    },
+    "speech_music": {
+      "events": [],
+      "meta": {
+        "feature": "spectral_flatness"
+      }
+    },
+    "encoding_discontinuity": {
+      "events": [],
+      "meta": {
+        "num_packets": 43571,
+        "mean_keyframes_per_bin": 0.1439342051744461
+      }
+    },
+    "clap_audio": {
+      "events": [],
+      "meta": {
+        "num_windows": 726,
+        "raw_min": -0.06296067237854004,
+        "raw_max": 0.3039907932281494,
+        "raw_median": -0.026509809494018554
+      }
+    }
+  },
+  "segments": [
+    {
+      "start_s": 0.0,
+      "end_s": 8.0,
+      "score": 0.46638089418411255,
+      "contributions": {
+        "scene_cuts": 0.5,
+        "audio_loudness": 0.30025753378868103,
+        "black_frames": 0.25,
+        "repetition": 0.02777777798473835,
+        "speech_music": 0.6825060844421387,
+        "encoding_discontinuity": 0.5514558553695679,
+        "clap_audio": 0.5082688331604004
+      }
+    },
+    {
+      "start_s": 102.0,
+      "end_s": 226.0,
+      "score": 0.3851683735847473,
+      "contributions": {
+        "scene_cuts": 0.2620967626571655,
+        "audio_loudness": 0.3714960217475891,
+        "black_frames": 0.0,
+        "repetition": 0.09677419066429138,
+        "speech_music": 0.2043512463569641,
+        "encoding_discontinuity": 0.15572793781757355,
+        "clap_audio": 0.8912888765335083
+      }
+    },
+    {
+      "start_s": 256.0,
+      "end_s": 264.0,
+      "score": 0.3581790328025818,
+      "contributions": {
+        "scene_cuts": 1.0,
+        "audio_loudness": 0.5736191272735596,
+        "black_frames": 0.0,
+        "repetition": 0.013888888992369175,
+        "speech_music": 0.49233826994895935,
+        "encoding_discontinuity": 0.3402371406555176,
+        "clap_audio": 0.0004750232328660786
+      }
+    },
+    {
+      "start_s": 276.0,
+      "end_s": 294.0,
+      "score": 0.24207766354084015,
+      "contributions": {
+        "scene_cuts": 0.4444444477558136,
+        "audio_loudness": 0.6042190194129944,
+        "black_frames": 0.0,
+        "repetition": 0.04938272014260292,
+        "speech_music": 0.2486647218465805,
+        "encoding_discontinuity": 0.494886189699173,
+        "clap_audio": 0.0
+      }
+    },
+    {
+      "start_s": 351.0,
+      "end_s": 359.0,
+      "score": 0.3591872453689575,
+      "contributions": {
+        "scene_cuts": 0.9375,
+        "audio_loudness": 0.4950615465641022,
+        "black_frames": 0.0,
+        "repetition": 0.4444444477558136,
+        "speech_music": 0.5832222700119019,
+        "encoding_discontinuity": 0.41464024782180786,
+        "clap_audio": 0.006795817520469427
+      }
+    },
+    {
+      "start_s": 464.0,
+      "end_s": 472.0,
+      "score": 0.2759995758533478,
+      "contributions": {
+        "scene_cuts": 0.5625,
+        "audio_loudness": 0.5652043223381042,
+        "black_frames": 0.0,
+        "repetition": 0.02777777798473835,
+        "speech_music": 0.3869040012359619,
+        "encoding_discontinuity": 0.4784106910228729,
+        "clap_audio": 0.010930484160780907
+      }
+    },
+    {
+      "start_s": 554.0,
+      "end_s": 564.0,
+      "score": 0.3183606266975403,
+      "contributions": {
+        "scene_cuts": 0.75,
+        "audio_loudness": 0.5057059526443481,
+        "black_frames": 0.0,
+        "repetition": 0.06666667014360428,
+        "speech_music": 0.48669499158859253,
+        "encoding_discontinuity": 0.4732433259487152,
+        "clap_audio": 0.0
+      }
+    },
+    {
+      "start_s": 626.0,
+      "end_s": 667.0,
+      "score": 0.6066828966140747,
+      "contributions": {
+        "scene_cuts": 0.9878048896789551,
+        "audio_loudness": 0.1728145033121109,
+        "black_frames": 0.19512194395065308,
+        "repetition": 0.01084010861814022,
+        "speech_music": 0.6761369109153748,
+        "encoding_discontinuity": 0.46500858664512634,
+        "clap_audio": 0.7066092491149902
+      }
+    },
+    {
+      "start_s": 751.0,
+      "end_s": 759.0,
+      "score": 0.3459106981754303,
+      "contributions": {
+        "scene_cuts": 0.6875,
+        "audio_loudness": 0.5871801376342773,
+        "black_frames": 0.0,
+        "repetition": 0.1666666716337204,
+        "speech_music": 0.6684973239898682,
+        "encoding_discontinuity": 0.6249347925186157,
+        "clap_audio": 0.0
+      }
+    },
+    {
+      "start_s": 804.0,
+      "end_s": 831.0,
+      "score": 0.24493658542633057,
+      "contributions": {
+        "scene_cuts": 0.5,
+        "audio_loudness": 0.5085416436195374,
+        "black_frames": 0.0,
+        "repetition": 0.02469135820865631,
+        "speech_music": 0.6221269965171814,
+        "encoding_discontinuity": 0.3265707492828369,
+        "clap_audio": 0.010708228684961796
+      }
+    },
+    {
+      "start_s": 908.0,
+      "end_s": 914.0,
+      "score": 0.3034580945968628,
+      "contributions": {
+        "scene_cuts": 0.5,
+        "audio_loudness": 0.6080201864242554,
+        "black_frames": 0.0,
+        "repetition": 0.0555555559694767,
+        "speech_music": 0.4767400026321411,
+        "encoding_discontinuity": 0.616999626159668,
+        "clap_audio": 0.04460573196411133
+      }
+    },
+    {
+      "start_s": 978.0,
+      "end_s": 987.0,
+      "score": 0.34111863374710083,
+      "contributions": {
+        "scene_cuts": 0.7222222089767456,
+        "audio_loudness": 0.625335693359375,
+        "black_frames": 0.0,
+        "repetition": 0.0,
+        "speech_music": 0.724153459072113,
+        "encoding_discontinuity": 0.5202128887176514,
+        "clap_audio": 0.0
+      }
+    },
+    {
+      "start_s": 1088.0,
+      "end_s": 1120.0,
+      "score": 0.5670022368431091,
+      "contributions": {
+        "scene_cuts": 0.96875,
+        "audio_loudness": 0.18575923144817352,
+        "black_frames": 0.0,
+        "repetition": 0.0069444444961845875,
+        "speech_music": 0.3094554543495178,
+        "encoding_discontinuity": 0.5582314133644104,
+        "clap_audio": 0.7188257575035095
+      }
+    },
+    {
+      "start_s": 1207.0,
+      "end_s": 1213.0,
+      "score": 0.3089716136455536,
+      "contributions": {
+        "scene_cuts": 0.5,
+        "audio_loudness": 0.4951033592224121,
+        "black_frames": 0.0,
+        "repetition": 0.0,
+        "speech_music": 0.8737329840660095,
+        "encoding_discontinuity": 0.6194698214530945,
+        "clap_audio": 0.0050543746910989285
+      }
+    },
+    {
+      "start_s": 1318.0,
+      "end_s": 1327.0,
+      "score": 0.3275531530380249,
+      "contributions": {
+        "scene_cuts": 0.6666666865348816,
+        "audio_loudness": 0.5692865252494812,
+        "black_frames": 0.0,
+        "repetition": 0.0,
+        "speech_music": 0.43779289722442627,
+        "encoding_discontinuity": 0.6291341781616211,
+        "clap_audio": 0.0014510287437587976
+      }
+    },
+    {
+      "start_s": 1449.0,
+      "end_s": 1459.0,
+      "score": 0.3710484802722931,
+      "contributions": {
+        "scene_cuts": 0.5,
+        "audio_loudness": 0.18478742241859436,
+        "black_frames": 0.20000000298023224,
+        "repetition": 0.0,
+        "speech_music": 0.4150806963443756,
+        "encoding_discontinuity": 0.21215753257274628,
+        "clap_audio": 0.4942966401576996
+      }
+    }
+  ],
+  "report": {
+    "video_id": "test_001",
+    "precision": 0.1875,
+    "recall": 1.0,
+    "f1": 0.3157894736842105,
+    "mean_iou": 0.8744929271570937,
+    "per_ad": [
+      {
+        "gt_start": 106.159,
+        "gt_end": 224.395,
+        "best_iou": 0.9535161290322581,
+        "best_pred_index": 1,
+        "matched": true
+      },
+      {
+        "gt_start": 628.163,
+        "gt_end": 660.276,
+        "best_iou": 0.783243902439023,
+        "best_pred_index": 7,
+        "matched": true
+      },
+      {
+        "gt_start": 1088.698,
+        "gt_end": 1117.073,
+        "best_iou": 0.88671875,
+        "best_pred_index": 12,
+        "matched": true
+      }
+    ],
+    "false_positives": [
+      {
+        "start_s": 0.0,
+        "end_s": 8.0,
+        "score": 0.46638089418411255,
+        "contributions": {
+          "scene_cuts": 0.5,
+          "audio_loudness": 0.30025753378868103,
+          "black_frames": 0.25,
+          "repetition": 0.02777777798473835,
+          "speech_music": 0.6825060844421387,
+          "encoding_discontinuity": 0.5514558553695679,
+          "clap_audio": 0.5082688331604004
+        }
+      },
+      {
+        "start_s": 256.0,
+        "end_s": 264.0,
+        "score": 0.3581790328025818,
+        "contributions": {
+          "scene_cuts": 1.0,
+          "audio_loudness": 0.5736191272735596,
+          "black_frames": 0.0,
+          "repetition": 0.013888888992369175,
+          "speech_music": 0.49233826994895935,
+          "encoding_discontinuity": 0.3402371406555176,
+          "clap_audio": 0.0004750232328660786
+        }
+      },
+      {
+        "start_s": 276.0,
+        "end_s": 294.0,
+        "score": 0.24207766354084015,
+        "contributions": {
+          "scene_cuts": 0.4444444477558136,
+          "audio_loudness": 0.6042190194129944,
+          "black_frames": 0.0,
+          "repetition": 0.04938272014260292,
+          "speech_music": 0.2486647218465805,
+          "encoding_discontinuity": 0.494886189699173,
+          "clap_audio": 0.0
+        }
+      },
+      {
+        "start_s": 351.0,
+        "end_s": 359.0,
+        "score": 0.3591872453689575,
+        "contributions": {
+          "scene_cuts": 0.9375,
+          "audio_loudness": 0.4950615465641022,
+          "black_frames": 0.0,
+          "repetition": 0.4444444477558136,
+          "speech_music": 0.5832222700119019,
+          "encoding_discontinuity": 0.41464024782180786,
+          "clap_audio": 0.006795817520469427
+        }
+      },
+      {
+        "start_s": 464.0,
+        "end_s": 472.0,
+        "score": 0.2759995758533478,
+        "contributions": {
+          "scene_cuts": 0.5625,
+          "audio_loudness": 0.5652043223381042,
+          "black_frames": 0.0,
+          "repetition": 0.02777777798473835,
+          "speech_music": 0.3869040012359619,
+          "encoding_discontinuity": 0.4784106910228729,
+          "clap_audio": 0.010930484160780907
+        }
+      },
+      {
+        "start_s": 554.0,
+        "end_s": 564.0,
+        "score": 0.3183606266975403,
+        "contributions": {
+          "scene_cuts": 0.75,
+          "audio_loudness": 0.5057059526443481,
+          "black_frames": 0.0,
+          "repetition": 0.06666667014360428,
+          "speech_music": 0.48669499158859253,
+          "encoding_discontinuity": 0.4732433259487152,
+          "clap_audio": 0.0
+        }
+      },
+      {
+        "start_s": 751.0,
+        "end_s": 759.0,
+        "score": 0.3459106981754303,
+        "contributions": {
+          "scene_cuts": 0.6875,
+          "audio_loudness": 0.5871801376342773,
+          "black_frames": 0.0,
+          "repetition": 0.1666666716337204,
+          "speech_music": 0.6684973239898682,
+          "encoding_discontinuity": 0.6249347925186157,
+          "clap_audio": 0.0
+        }
+      },
+      {
+        "start_s": 804.0,
+        "end_s": 831.0,
+        "score": 0.24493658542633057,
+        "contributions": {
+          "scene_cuts": 0.5,
+          "audio_loudness": 0.5085416436195374,
+          "black_frames": 0.0,
+          "repetition": 0.02469135820865631,
+          "speech_music": 0.6221269965171814,
+          "encoding_discontinuity": 0.3265707492828369,
+          "clap_audio": 0.010708228684961796
+        }
+      },
+      {
+        "start_s": 908.0,
+        "end_s": 914.0,
+        "score": 0.3034580945968628,
+        "contributions": {
+          "scene_cuts": 0.5,
+          "audio_loudness": 0.6080201864242554,
+          "black_frames": 0.0,
+          "repetition": 0.0555555559694767,
+          "speech_music": 0.4767400026321411,
+          "encoding_discontinuity": 0.616999626159668,
+          "clap_audio": 0.04460573196411133
+        }
+      },
+      {
+        "start_s": 978.0,
+        "end_s": 987.0,
+        "score": 0.34111863374710083,
+        "contributions": {
+          "scene_cuts": 0.7222222089767456,
+          "audio_loudness": 0.625335693359375,
+          "black_frames": 0.0,
+          "repetition": 0.0,
+          "speech_music": 0.724153459072113,
+          "encoding_discontinuity": 0.5202128887176514,
+          "clap_audio": 0.0
+        }
+      },
+      {
+        "start_s": 1207.0,
+        "end_s": 1213.0,
+        "score": 0.3089716136455536,
+        "contributions": {
+          "scene_cuts": 0.5,
+          "audio_loudness": 0.4951033592224121,
+          "black_frames": 0.0,
+          "repetition": 0.0,
+          "speech_music": 0.8737329840660095,
+          "encoding_discontinuity": 0.6194698214530945,
+          "clap_audio": 0.0050543746910989285
+        }
+      },
+      {
+        "start_s": 1318.0,
+        "end_s": 1327.0,
+        "score": 0.3275531530380249,
+        "contributions": {
+          "scene_cuts": 0.6666666865348816,
+          "audio_loudness": 0.5692865252494812,
+          "black_frames": 0.0,
+          "repetition": 0.0,
+          "speech_music": 0.43779289722442627,
+          "encoding_discontinuity": 0.6291341781616211,
+          "clap_audio": 0.0014510287437587976
+        }
+      },
+      {
+        "start_s": 1449.0,
+        "end_s": 1459.0,
+        "score": 0.3710484802722931,
+        "contributions": {
+          "scene_cuts": 0.5,
+          "audio_loudness": 0.18478742241859436,
+          "black_frames": 0.20000000298023224,
+          "repetition": 0.0,
+          "speech_music": 0.4150806963443756,
+          "encoding_discontinuity": 0.21215753257274628,
+          "clap_audio": 0.4942966401576996
+        }
+      }
+    ]
+  }
+}

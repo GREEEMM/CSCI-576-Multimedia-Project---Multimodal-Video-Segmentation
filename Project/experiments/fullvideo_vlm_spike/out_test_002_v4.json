@@ -1,0 +1,144 @@
+{
+  "meta": {
+    "video": "../../../Project Material/videos_with_ads/test_002.mp4",
+    "duration": 1350.64,
+    "sample_every": 10.0,
+    "max_pixels": 129600,
+    "chunk_len": 600.0,
+    "overlap": 150.0,
+    "merge_gap": 15.0,
+    "chunks": [
+      [
+        0.0,
+        600.0
+      ],
+      [
+        450.0,
+        1050.0
+      ],
+      [
+        900.0,
+        1350.64
+      ]
+    ],
+    "total_tokens_in": 13904,
+    "total_gen_sec": 16.6
+  },
+  "chunk_results": [
+    {
+      "chunk": [
+        0.0,
+        600.0
+      ],
+      "raw": "{\"ads\":[]}",
+      "parsed": {
+        "ads": []
+      },
+      "tokens_in": 4999,
+      "gen_sec": 5.4
+    },
+    {
+      "chunk": [
+        450.0,
+        1050.0
+      ],
+      "raw": "{\"ads\":[{\"start_sec\":685.0,\"end_sec\":705.0,\"brand\":\"PEPSI\",\"confidence\":0.99}]}",
+      "parsed": {
+        "ads": [
+          {
+            "start_sec": 685.0,
+            "end_sec": 705.0,
+            "brand": "PEPSI",
+            "confidence": 0.99
+          }
+        ]
+      },
+      "tokens_in": 5015,
+      "gen_sec": 6.2
+    },
+    {
+      "chunk": [
+        900.0,
+        1350.64
+      ],
+      "raw": "{\"ads\":[{\"start_sec\":1175.0,\"end_sec\":1175.0,\"brand\":\"Dove\",\"confidence\":0.99}]}",
+      "parsed": {
+        "ads": [
+          {
+            "start_sec": 1175.0,
+            "end_sec": 1175.0,
+            "brand": "Dove",
+            "confidence": 0.99
+          }
+        ]
+      },
+      "tokens_in": 3890,
+      "gen_sec": 5.0
+    }
+  ],
+  "raw_ads": [
+    {
+      "start_sec": 685.0,
+      "end_sec": 705.0,
+      "brand": "PEPSI",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 1175.0,
+      "end_sec": 1175.0,
+      "brand": "Dove",
+      "confidence": 0.99
+    }
+  ],
+  "ads": [
+    {
+      "start_sec": 685.0,
+      "end_sec": 705.0,
+      "brand": "PEPSI",
+      "confidence": 0.99
+    }
+  ],
+  "evaluation": {
+    "gt": 3,
+    "pred": 1,
+    "tp": 1,
+    "fp": 0,
+    "fn": 2,
+    "P": 1.0,
+    "R": 0.333,
+    "F1": 0.5,
+    "matches": [
+      {
+        "gt": {
+          "start": 270.686,
+          "end": 330.733
+        },
+        "pred": null,
+        "iou": 0
+      },
+      {
+        "gt": {
+          "start": 678.603,
+          "end": 708.696
+        },
+        "pred": {
+          "start": 685.0,
+          "end": 705.0,
+          "brand": "PEPSI"
+        },
+        "iou": 0.665,
+        "start_err": 6.4,
+        "end_err": -3.7
+      },
+      {
+        "gt": {
+          "start": 1115.249,
+          "end": 1175.365
+        },
+        "pred": null,
+        "iou": 0
+      }
+    ],
+    "false_positives": []
+  }
+}

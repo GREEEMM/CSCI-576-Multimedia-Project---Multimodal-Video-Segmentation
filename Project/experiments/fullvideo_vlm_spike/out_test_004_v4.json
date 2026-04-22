@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "video": "../../../Project Material/videos_with_ads/test_004.mp4",
+    "duration": 1935.970998,
+    "sample_every": 10.0,
+    "max_pixels": 129600,
+    "chunk_len": 600.0,
+    "overlap": 150.0,
+    "merge_gap": 15.0,
+    "chunks": [
+      [
+        0.0,
+        600.0
+      ],
+      [
+        450.0,
+        1050.0
+      ],
+      [
+        900.0,
+        1500.0
+      ],
+      [
+        1350.0,
+        1935.97
+      ]
+    ],
+    "total_tokens_in": 20066,
+    "total_gen_sec": 24.5
+  },
+  "chunk_results": [
+    {
+      "chunk": [
+        0.0,
+        600.0
+      ],
+      "raw": "{\"ads\":[]}",
+      "parsed": {
+        "ads": []
+      },
+      "tokens_in": 4999,
+      "gen_sec": 6.0
+    },
+    {
+      "chunk": [
+        450.0,
+        1050.0
+      ],
+      "raw": "{\"ads\":[]}",
+      "parsed": {
+        "ads": []
+      },
+      "tokens_in": 5015,
+      "gen_sec": 6.1
+    },
+    {
+      "chunk": [
+        900.0,
+        1500.0
+      ],
+      "raw": "{\"ads\":[]}",
+      "parsed": {
+        "ads": []
+      },
+      "tokens_in": 5060,
+      "gen_sec": 6.3
+    },
+    {
+      "chunk": [
+        1350.0,
+        1935.97
+      ],
+      "raw": "{\"ads\":[]}",
+      "parsed": {
+        "ads": []
+      },
+      "tokens_in": 4992,
+      "gen_sec": 6.1
+    }
+  ],
+  "raw_ads": [],
+  "ads": [],
+  "evaluation": {
+    "gt": 3,
+    "pred": 0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 3,
+    "P": 0.0,
+    "R": 0.0,
+    "F1": 0,
+    "matches": [
+      {
+        "gt": {
+          "start": 260.19,
+          "end": 290.352
+        },
+        "pred": null,
+        "iou": 0
+      },
+      {
+        "gt": {
+          "start": 1096.366,
+          "end": 1142.016
+        },
+        "pred": null,
+        "iou": 0
+      },
+      {
+        "gt": {
+          "start": 1632.303,
+          "end": 1692.419
+        },
+        "pred": null,
+        "iou": 0
+      }
+    ],
+    "false_positives": []
+  }
+}

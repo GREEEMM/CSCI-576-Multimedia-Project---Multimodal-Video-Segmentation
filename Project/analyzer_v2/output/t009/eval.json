@@ -1,0 +1,94 @@
+{
+  "video_id": "test_009",
+  "duration": 1493.86,
+  "n_gt": 4,
+  "n_pred": 7,
+  "tp": 4,
+  "fp": 3,
+  "fn": 0,
+  "precision": 0.571,
+  "recall": 1.0,
+  "f1": 0.727,
+  "iou_threshold": 0.3,
+  "matches": [
+    {
+      "gt": [
+        118.9,
+        163.97
+      ],
+      "pred": [
+        120.0,
+        164.0
+      ],
+      "iou": 0.975,
+      "delta_start": 1.1,
+      "delta_end": 0.03,
+      "brand_hint": "BBC logo watermark"
+    },
+    {
+      "gt": [
+        567.503,
+        582.572
+      ],
+      "pred": [
+        568.1,
+        582.0
+      ],
+      "iou": 0.922,
+      "delta_start": 0.6,
+      "delta_end": -0.57,
+      "brand_hint": "McDonald's golden arches logo"
+    },
+    {
+      "gt": [
+        958.172,
+        1018.335
+      ],
+      "pred": [
+        958.2,
+        1018.4
+      ],
+      "iou": 0.998,
+      "delta_start": 0.03,
+      "delta_end": 0.06,
+      "brand_hint": ""
+    },
+    {
+      "gt": [
+        1319.701,
+        1398.765
+      ],
+      "pred": [
+        1322.2,
+        1398.8
+      ],
+      "iou": 0.968,
+      "delta_start": 2.5,
+      "delta_end": 0.03,
+      "brand_hint": "Heinz ketchup commercial"
+    }
+  ],
+  "false_positives": [
+    {
+      "start": 790.1,
+      "end": 798.0,
+      "brand_hint": ""
+    },
+    {
+      "start": 812.1,
+      "end": 818.0,
+      "brand_hint": ""
+    },
+    {
+      "start": 846.2,
+      "end": 851.2,
+      "brand_hint": ""
+    }
+  ],
+  "iou_mean": 0.966,
+  "iou_median": 0.971,
+  "delta_end_median": 0.03,
+  "delta_start_median": 0.85,
+  "ad_skip": 0.976,
+  "core_preservation": 0.985
+}

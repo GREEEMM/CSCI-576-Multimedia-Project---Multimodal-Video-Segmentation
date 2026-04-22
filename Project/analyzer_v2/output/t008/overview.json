@@ -1,0 +1,23 @@
+{
+  "video_type": "animated children's show",
+  "main_topic": "Peppa Pig and her family go shopping at the supermarket, pick vegetables from the garden, and enjoy a family lunch together.",
+  "main_speakers": "Peppa Pig, George Pig, Granny Pig, and Grandpa Pig — all anthropomorphic pigs.",
+  "visual_style": "Bright, colorful 2D animation with simple, rounded character designs and a cheerful, cartoonish aesthetic.",
+  "expected_non_content": [
+    "background music",
+    "silence gaps",
+    "character voiceovers"
+  ],
+  "topic_keywords": [
+    "Peppa Pig",
+    "children's animation",
+    "family outing",
+    "supermarket shopping",
+    "garden vegetables",
+    "lunchtime",
+    "playtime",
+    "family bonding",
+    "cartoon characters",
+    "animated series"
+  ]
+}

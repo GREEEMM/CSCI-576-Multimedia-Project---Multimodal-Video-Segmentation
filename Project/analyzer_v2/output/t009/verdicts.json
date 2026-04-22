@@ -1,0 +1,380 @@
+[
+  {
+    "candidate": {
+      "start": 120.0,
+      "end": 164.0,
+      "duration": 44.0,
+      "fused": 0.4815,
+      "margin": 0.0174,
+      "prog": 0.2369,
+      "combined": 0.0655,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.6309523582458496,
+        "audio_loudness": 0.4617116451263428,
+        "black_frames": 0.0357142873108387,
+        "repetition": 0.04232804477214813,
+        "speech_music": 0.7946758270263672,
+        "encoding_discontinuity": 0.1359768807888031,
+        "clap_audio": 0.7779610753059387
+      },
+      "snapped": {
+        "start": 120.0,
+        "end": 164.0,
+        "ds": 0.0,
+        "de": 0.0
+      }
+    },
+    "is_ad": true,
+    "ad_confidence": 0.95,
+    "brand_hint": "BBC logo watermark",
+    "reason": "The clip features a BBC logo watermark and abrupt visual transitions inconsistent with the documentary's visual style, indicating an inserted advertisement.",
+    "raw": "{\n  \"is_ad\": true,\n  \"ad_confidence\": 0.95,\n  \"brand_hint\": \"BBC logo watermark\",\n  \"reason\": \"The clip features a BBC logo watermark and abrupt visual transitions inconsistent with the documentary's visual style, indicating an inserted advertisement.\"\n}",
+    "gen_seconds": 2.66
+  },
+  {
+    "candidate": {
+      "start": 490.1,
+      "end": 498.0,
+      "duration": 7.9,
+      "fused": 0.3121,
+      "margin": 0.0033,
+      "prog": 0.2311,
+      "combined": 0.0345,
+      "layer2_label": "uncertain",
+      "decision": "sub",
+      "contributions": {
+        "scene_cuts": 0.37037035822868347,
+        "audio_loudness": 0.2489221841096878,
+        "black_frames": 0.0,
+        "repetition": 0.0,
+        "speech_music": 0.27524375915527344,
+        "encoding_discontinuity": 0.16276711225509644,
+        "clap_audio": 0.5622275471687317
+      },
+      "snapped": null
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The clip shows scientific fieldwork with text overlay about space radiation's impact on DNA, matching the host documentary's topic keywords and visual style.",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The clip shows scientific fieldwork with text overlay about space radiation's impact on DNA, matching the host documentary's topic keywords and visual style.\"\n}",
+    "gen_seconds": 2.54
+  },
+  {
+    "candidate": {
+      "start": 568.1,
+      "end": 582.0,
+      "duration": 13.9,
+      "fused": 0.4313,
+      "margin": 0.0675,
+      "prog": 0.2089,
+      "combined": 0.1107,
+      "layer2_label": "keep",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.7142857313156128,
+        "audio_loudness": 0.59709233045578,
+        "black_frames": 0.0,
+        "repetition": 0.0,
+        "speech_music": 0.5547720789909363,
+        "encoding_discontinuity": 0.23843564093112946,
+        "clap_audio": 0.5216867327690125
+      },
+      "snapped": {
+        "start": 568.1,
+        "end": 582.0,
+        "ds": 0.0,
+        "de": 0.0
+      }
+    },
+    "is_ad": true,
+    "ad_confidence": 0.92,
+    "brand_hint": "McDonald's golden arches logo",
+    "reason": "The clip features a prominent McDonald's logo and product-focused narration about fries, which is off-topic for the documentary's space and science theme.",
+    "raw": "{\n  \"is_ad\": true,\n  \"ad_confidence\": 0.92,\n  \"brand_hint\": \"McDonald's golden arches logo\",\n  \"reason\": \"The clip features a prominent McDonald's logo and product-focused narration about fries, which is off-topic for the documentary's space and science theme.\"\n}",
+    "gen_seconds": 2.71
+  },
+  {
+    "candidate": {
+      "start": 790.1,
+      "end": 798.0,
+      "duration": 7.9,
+      "fused": 0.3898,
+      "margin": 0.0212,
+      "prog": 0.2111,
+      "combined": 0.0602,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.1666666716337204,
+        "audio_loudness": 0.29628586769104004,
+        "black_frames": 0.0,
+        "repetition": 0.0,
+        "speech_music": 0.38764429092407227,
+        "encoding_discontinuity": 0.6000000238418579,
+        "clap_audio": 0.695248544216156
+      },
+      "snapped": {
+        "start": 790.1,
+        "end": 798.0,
+        "ds": 0.0,
+        "de": 0.0
+      }
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The clip shows a narrator over b-roll of microscopic creatures, matching the documentary's visual style and topic keywords (space exploration, extreme environments). The BBC logo is a watermark, not a",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The clip shows a narrator over b-roll of microscopic creatures, matching the documentary's visual style and topic keywords (space exploration, extreme environments). The BBC logo is a watermark, not an ad.\"\n}",
+    "gen_seconds": 2.71
+  },
+  {
+    "candidate": {
+      "start": 812.1,
+      "end": 818.0,
+      "duration": 5.9,
+      "fused": 0.3107,
+      "margin": 0.0151,
+      "prog": 0.2193,
+      "combined": 0.0462,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.3888889253139496,
+        "audio_loudness": 0.257784366607666,
+        "black_frames": 0.0,
+        "repetition": 0.0,
+        "speech_music": 0.31809863448143005,
+        "encoding_discontinuity": 0.1800805926322937,
+        "clap_audio": 0.5219800472259521
+      },
+      "snapped": {
+        "start": 812.1,
+        "end": 818.0,
+        "ds": 0.0,
+        "de": 0.0
+      }
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The clip shows scientific imagery of extremophiles in a Mars-like environment, consistent with the documentary's topic on space exploration and extremophiles, and includes the BBC logo watermark which",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The clip shows scientific imagery of extremophiles in a Mars-like environment, consistent with the documentary's topic on space exploration and extremophiles, and includes the BBC logo watermark which is expected non-content.\"\n}",
+    "gen_seconds": 2.88
+  },
+  {
+    "candidate": {
+      "start": 846.2,
+      "end": 851.2,
+      "duration": 5.0,
+      "fused": 0.3281,
+      "margin": 0.0181,
+      "prog": 0.2581,
+      "combined": 0.0509,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.7333332896232605,
+        "audio_loudness": 0.247202068567276,
+        "black_frames": 0.0,
+        "repetition": 0.0,
+        "speech_music": 0.6943376660346985,
+        "encoding_discontinuity": 0.06412705779075623,
+        "clap_audio": 0.3019665479660034
+      },
+      "snapped": {
+        "start": 846.2,
+        "end": 851.2,
+        "ds": 0.0,
+        "de": 0.0
+      }
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The clip features a woman applying a product while sitting outdoors, but the context and visuals align with the host documentary's style and topic keywords (e.g., science, health, or technology), and ",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The clip features a woman applying a product while sitting outdoors, but the context and visuals align with the host documentary's style and topic keywords (e.g., science, health, or technology), and no commercial cues are present.\"\n}",
+    "gen_seconds": 2.89
+  },
+  {
+    "candidate": {
+      "start": 902.2,
+      "end": 912.0,
+      "duration": 9.8,
+      "fused": 0.3869,
+      "margin": -0.0072,
+      "prog": 0.2417,
+      "combined": 0.0315,
+      "layer2_label": "uncertain",
+      "decision": "sub",
+      "contributions": {
+        "scene_cuts": 0.4333333373069763,
+        "audio_loudness": 0.16639861464500427,
+        "black_frames": 0.0,
+        "repetition": 0.0,
+        "speech_music": 0.8973208665847778,
+        "encoding_discontinuity": 0.33908694982528687,
+        "clap_audio": 0.5527369379997253
+      },
+      "snapped": null
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The clip shows a narrator over space-related b-roll footage, consistent with the documentary's visual style and topic keywords like 'space exploration' and 'South Atlantic anomaly'.",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The clip shows a narrator over space-related b-roll footage, consistent with the documentary's visual style and topic keywords like 'space exploration' and 'South Atlantic anomaly'.\"\n}",
+    "gen_seconds": 2.71
+  },
+  {
+    "candidate": {
+      "start": 958.2,
+      "end": 1018.4,
+      "duration": 60.2,
+      "fused": 0.4202,
+      "margin": -0.0008,
+      "prog": 0.2483,
+      "combined": 0.0413,
+      "layer2_label": "uncertain",
+      "decision": "sub",
+      "contributions": {
+        "scene_cuts": 0.6931818127632141,
+        "audio_loudness": 0.3497163951396942,
+        "black_frames": 0.09090909361839294,
+        "repetition": 0.020202022045850754,
+        "speech_music": 0.5673995614051819,
+        "encoding_discontinuity": 0.1863560825586319,
+        "clap_audio": 0.5244579911231995
+      },
+      "snapped": null
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The clip features a woman in a library setting with BBC logo watermark, matching the host documentary's visual style and topic keywords, and no commercial cues are present.",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The clip features a woman in a library setting with BBC logo watermark, matching the host documentary's visual style and topic keywords, and no commercial cues are present.\"\n}",
+    "gen_seconds": 2.72
+  },
+  {
+    "candidate": {
+      "start": 1062.2,
+      "end": 1078.0,
+      "duration": 15.8,
+      "fused": 0.3995,
+      "margin": -0.0059,
+      "prog": 0.2329,
+      "combined": 0.0341,
+      "layer2_label": "uncertain",
+      "decision": "sub",
+      "contributions": {
+        "scene_cuts": 0.3333333730697632,
+        "audio_loudness": 0.2881896495819092,
+        "black_frames": 0.0,
+        "repetition": 0.0,
+        "speech_music": 0.4119603931903839,
+        "encoding_discontinuity": 0.2640927731990814,
+        "clap_audio": 0.7930734753608704
+      },
+      "snapped": null
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The clip features a narrator explaining Earth's magnetic field with scientific visuals, matching the documentary's topic on space radiation and aligning with the host video's visual style and topic_ke",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The clip features a narrator explaining Earth's magnetic field with scientific visuals, matching the documentary's topic on space radiation and aligning with the host video's visual style and topic_keywords.\"\n}",
+    "gen_seconds": 2.71
+  },
+  {
+    "candidate": {
+      "start": 1218.2,
+      "end": 1226.0,
+      "duration": 7.8,
+      "fused": 0.3493,
+      "margin": 0.0024,
+      "prog": 0.217,
+      "combined": 0.0373,
+      "layer2_label": "uncertain",
+      "decision": "sub",
+      "contributions": {
+        "scene_cuts": 0.5833333730697632,
+        "audio_loudness": 0.42409026622772217,
+        "black_frames": 0.0,
+        "repetition": 0.0,
+        "speech_music": 0.2387153059244156,
+        "encoding_discontinuity": 0.24263730645179749,
+        "clap_audio": 0.44297128915786743
+      },
+      "snapped": null
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The clip is part of the documentary's main content, featuring a BBC logo watermark and topic-related visuals (radiation belt, NASA context) matching the host video's space exploration theme.",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The clip is part of the documentary's main content, featuring a BBC logo watermark and topic-related visuals (radiation belt, NASA context) matching the host video's space exploration theme.\"\n}",
+    "gen_seconds": 2.72
+  },
+  {
+    "candidate": {
+      "start": 1240.2,
+      "end": 1259.0,
+      "duration": 18.8,
+      "fused": 0.3799,
+      "margin": -0.0137,
+      "prog": 0.2272,
+      "combined": 0.0243,
+      "layer2_label": "uncertain",
+      "decision": "sub",
+      "contributions": {
+        "scene_cuts": 0.4833333492279053,
+        "audio_loudness": 0.24621161818504333,
+        "black_frames": 0.30000001192092896,
+        "repetition": 0.05000000074505806,
+        "speech_music": 0.4666220247745514,
+        "encoding_discontinuity": 0.28025490045547485,
+        "clap_audio": 0.4143991470336914
+      },
+      "snapped": null
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The clip shows a scientist observing a graph on a screen, consistent with the documentary's visual style and topic of space research, and includes the BBC logo watermark which is expected non-content.",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The clip shows a scientist observing a graph on a screen, consistent with the documentary's visual style and topic of space research, and includes the BBC logo watermark which is expected non-content.\"\n}",
+    "gen_seconds": 2.8
+  },
+  {
+    "candidate": {
+      "start": 1322.2,
+      "end": 1398.8,
+      "duration": 76.6,
+      "fused": 0.4444,
+      "margin": 0.0164,
+      "prog": 0.2356,
+      "combined": 0.0608,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.6843137145042419,
+        "audio_loudness": 0.5257910490036011,
+        "black_frames": 0.0,
+        "repetition": 0.0,
+        "speech_music": 0.4153110384941101,
+        "encoding_discontinuity": 0.16042985022068024,
+        "clap_audio": 0.678945004940033
+      },
+      "snapped": {
+        "start": 1322.2,
+        "end": 1398.8,
+        "ds": 0.0,
+        "de": 0.0
+      }
+    },
+    "is_ad": true,
+    "ad_confidence": 0.95,
+    "brand_hint": "Heinz ketchup commercial",
+    "reason": "The clip features a commercial for Heinz ketchup, which is off-topic for the host documentary about satellites and space exploration.",
+    "raw": "{\n  \"is_ad\": true,\n  \"ad_confidence\": 0.95,\n  \"brand_hint\": \"Heinz ketchup commercial\",\n  \"reason\": \"The clip features a commercial for Heinz ketchup, which is off-topic for the host documentary about satellites and space exploration.\"\n}",
+    "gen_seconds": 3.06
+  }
+]
