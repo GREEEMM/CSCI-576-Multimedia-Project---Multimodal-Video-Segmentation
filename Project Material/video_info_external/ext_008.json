@@ -1,0 +1,51 @@
+{
+  "video_filename": "ext_008.mp4",
+  "output_duration_seconds": 1113.694,
+  "total_ads_duration_seconds": 89.06,
+  "num_ads_inserted": 1,
+  "inserted_ads": [
+    {
+      "ad_index": 1,
+      "ad_filename": "sb_sponsor_segment_01",
+      "ad_duration_seconds": 89.06,
+      "final_video_ad_start_seconds": 289.197,
+      "final_video_ad_end_seconds": 378.257,
+      "annotation_source": "sponsorblock",
+      "annotation_category": "sponsor",
+      "annotation_votes": 8
+    }
+  ],
+  "source": {
+    "type": "youtube",
+    "video_id": "eIIWyoy4aF8",
+    "url": "https://www.youtube.com/watch?v=eIIWyoy4aF8",
+    "title": "The Spectacular Collapse of NFTs",
+    "channel_genre": "tech_doc",
+    "annotation_source": "sponsorblock",
+    "annotation_license": "CC BY-NC-SA 4.0",
+    "downloaded_at": "2026-04-30",
+    "sponsorblock_categories_used": [
+      "sponsor",
+      "selfpromo",
+      "interaction",
+      "intro",
+      "outro"
+    ]
+  },
+  "non_content_segments": [
+    {
+      "type": "intro",
+      "start": 166.318,
+      "end": 171.318,
+      "annotation_source": "sponsorblock",
+      "annotation_votes": 2
+    },
+    {
+      "type": "outro",
+      "start": 1088.654,
+      "end": 1113.701,
+      "annotation_source": "sponsorblock",
+      "annotation_votes": 1
+    }
+  ]
+}

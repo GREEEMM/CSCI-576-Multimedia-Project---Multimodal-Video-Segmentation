@@ -160,7 +160,8 @@ def subdivide_chapter(start: float, end: float, video_id: str,
         return [(start, end)]
 
     # Shot boundaries inside chapter (excluding the chapter edges themselves)
-    video = REPO.parent / "Project Material" / "videos_with_ads" / f"{video_id}.mp4"
+    from analyzer_v3.config import video_path
+    video = video_path(video_id)
     duration = end  # we only need shots ≤ chapter end
     shots = get_shot_boundaries(str(video), video_id, duration)
     candidates = [s for s in shots

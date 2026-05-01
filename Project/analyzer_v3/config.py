@@ -17,8 +17,24 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]   # …/Project
 REPO_ROOT = PROJECT_ROOT.parent                      # …/Multimedia Project
 MATERIAL = REPO_ROOT / "Project Material"
-VIDEOS_DIR = MATERIAL / "videos_with_ads"
-GT_DIR = MATERIAL / "video_info"
+
+# Source video / GT directories. We split teacher-provided originals from our
+# self-made synthetic variants so a future evaluator can run analyzer_v3 on
+# either subset alone (or both). Resolution is "first match wins" via
+# video_path() / gt_path() helpers below.
+VIDEOS_DIRS = [
+    MATERIAL / "videos_with_ads",            # teacher: test_001-005 (spliced)
+    MATERIAL / "videos_with_ads_synthetic",  # self-made: test_006-012 (spliced + synth)
+    MATERIAL / "videos_with_ads_spliced",    # spl_NNN: ext host + commercial ads spliced in
+]
+GT_DIRS = [
+    MATERIAL / "video_info",
+    MATERIAL / "video_info_synthetic",
+    MATERIAL / "video_info_spliced",
+]
+# Back-compat aliases (some places still import these names directly).
+VIDEOS_DIR = VIDEOS_DIRS[0]
+GT_DIR = GT_DIRS[0]
 
 # v3 cache + output (next to this config file inside analyzer_v3/)
 OUTPUT_DIR = Path(__file__).parent / "output"
@@ -84,11 +100,23 @@ class Config:
 
 
 def gt_path(video_id: str) -> Path:
-    return GT_DIR / f"{video_id}.json"
+    """Return the path to the GT JSON. Searches GT_DIRS in order; returns the
+    first existing match. Falls back to GT_DIRS[0] if none found (so the
+    caller can produce a useful "missing file" error)."""
+    for d in GT_DIRS:
+        p = d / f"{video_id}.json"
+        if p.exists():
+            return p
+    return GT_DIRS[0] / f"{video_id}.json"
 
 
 def video_path(video_id: str) -> Path:
-    return VIDEOS_DIR / f"{video_id}.mp4"
+    """Return the path to the source .mp4. Searches VIDEOS_DIRS in order."""
+    for d in VIDEOS_DIRS:
+        p = d / f"{video_id}.mp4"
+        if p.exists():
+            return p
+    return VIDEOS_DIRS[0] / f"{video_id}.mp4"
 
 
 def run_dir(run_name: str) -> Path:

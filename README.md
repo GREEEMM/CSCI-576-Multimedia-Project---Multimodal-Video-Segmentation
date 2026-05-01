@@ -8,19 +8,32 @@ USC CSCI-576 Spring 2026 课程项目。目标：**在长视频里自动定位�
 
 ---
 
-## 当前状态（2026-04-30）
+## 当前状态（2026-04-30, Day 9）
 
-- **analyzer_v3 已上线**，9 视频 sponsorship F1 @ IoU≥0.7 = **0.984**（recall = 100%）
+- **analyzer_v3 已上线**，12 视频 cold-run sponsorship F1 @ IoU≥0.7 = **0.962**（recall=100%, 38/38）
   - 输出：完整时间轴标注 segments.json，6 类 type（sponsorship / intro / outro /
     silence_black / repetition / chapter）
+  - intro detector Day 9 重写：删 first_sustained_speech 上限 + 5s sub-window + lead-in 修复
+  - run.py Rule B：sponsor FP 落入 intro/outro 自动 drop，不再抢边界
   - v2 整包已**合并入 v3 first-class 模块**，self-contained
   - 详见 [`Project/analyzer_v3/README.md`](Project/analyzer_v3/README.md)
 - analyzer_v2（顶层）只剩 README + ITERATION_LOG，作历史参考
 
-| | TP | FP | FN | F1 | 备注 |
-|---|---|---|---|---|---|
-| v2.1 baseline | 25 | 9 | 5 | 0.781 | 7 信号 fusion + FM refine + VLM |
-| v3 latest | **30** | **1** | **0** | **0.984** | + self-centroid novelty + Fix-D + 关键词守卫 |
+| version | dataset | n_video | TP | FP | FN | sponsorship F1 | 备注 |
+|---|---|---|---|---|---|---|---|
+| v2.1 baseline | dev | 9 | 25 | 9 | 5 | 0.781 | 7 信号 fusion + FM refine + VLM |
+| v3 Day 8 | dev cold | 12 | 38 | 4 | 1 | 0.938 | + self-centroid novelty + Fix-D + 关键词守卫 |
+| **v3 Day 9** | **dev cold** | **12** | **38** | **2** | **1** | **0.962** | + intro 重写 + Rule B midpoint |
+| v3 Day 9 | dev warm-best | 9 | 29 | 1 | 0 | 0.983 | 同算法 + 暖缓存（VLM 抖动上限）|
+| v3 Day 10 | spl cold | 5 | 7 | 18 | 1 | 0.424 | spliced 真实 commercials → real-world hosts；recall 87.5% |
+| v3 Day 10 | ext cold | 10 | 1 | 45 | 18 | 0.030 | host-read sponsors，**v3 不适用**（已写入 limitation）|
+
+其它 type（dev cold, 12 视频）：intro F1=0.769（recall=100%, FP 全是 spec 模糊）/ outro F1=0.800 / silence_black, repetition 均 1.000。
+
+**generalization 真相**：v3 的 spliced ad **detection** generalize 良好（spl recall 87.5%，
+mean IoU on TPs = 0.92），但 **discrimination from real-world host noise** 不 generalize
+——dev 集 TED 视觉单一无 FP，real-world host 视觉 busy 触发大量 VLM 误判。host-read
+sponsor 直接是 v3 不解决的问题（设计 scope 之外）。详见 [`Project/analyzer_v3/README.md`](Project/analyzer_v3/README.md) §S。
 
 ---
 
@@ -32,7 +45,7 @@ Multimedia Project/
 │   ├── analyzer_v1/              第一版：品牌词表 + VLM 全视频扫描（已弃用）
 │   ├── analyzer_v2/              v2.1 frozen baseline（README + ITERATION_LOG，
 │   │                              代码已合并到 v3）
-│   ├── analyzer_v3/              当前主线（self-contained, F1=0.984）
+│   ├── analyzer_v3/              当前主线（self-contained, sponsorship F1=0.962 cold / 0.983 warm-best）
 │   ├── experiments/              支撑性实验（每个都有自己的 README）
 │   ├── dataset_builder/          老的合成器（已弃用）
 │   └── dataset_builder_v3/       新合成器（silence_black + repetition 注入）
@@ -92,7 +105,7 @@ Stage 2b/c: 每个候选 clip + overview + 规则证据 → Qwen3-VL 判 is_ad
 
 ---
 
-## analyzer_v3 —— 当前主线（self-contained, F1=0.984）
+## analyzer_v3 —— 当前主线（self-contained, sponsorship F1=0.962 cold-run / 0.983 warm-best）
 
 把 v2 的 "ad vs core-content 二分" 扩展为**全时间轴标注**，每条视频输出一份覆盖
 [0, duration] 的 segments.json：

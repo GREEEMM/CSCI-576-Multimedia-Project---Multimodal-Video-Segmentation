@@ -1,0 +1,22 @@
+{
+  "video_filename": "spl_003.mp4",
+  "output_duration_seconds": 1481.117,
+  "total_ads_duration_seconds": 32.7,
+  "num_ads_inserted": 1,
+  "inserted_ads": [
+    {
+      "ad_index": 1,
+      "ad_filename": "ad_05.mp4",
+      "ad_duration_seconds": 32.7,
+      "final_video_ad_start_seconds": 185.0,
+      "final_video_ad_end_seconds": 217.7,
+      "host_insertion_point_seconds": 185.0
+    }
+  ],
+  "source": {
+    "host_video_id": "ext_007",
+    "host_video_dir": "videos_with_ads_external",
+    "splicer": "experiments/spliced_dataset/splice.py",
+    "annotation_source": "deterministic from splicer (exact)"
+  }
+}

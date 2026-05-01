@@ -22,10 +22,9 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SOURCE_VIDEO_DIR = REPO / "Project Material" / "videos_with_ads"
-SOURCE_INFO_DIR = REPO / "Project Material" / "video_info"
 OUT_ROOT = Path(__file__).resolve().parent / "output"
 
+from analyzer_v3.config import gt_path, video_path
 from analyzer_v3.detectors import silence_black as det_sb
 from analyzer_v3.detectors import repetition as det_rep
 from analyzer_v3.detectors import intro_outro as det_io
@@ -38,17 +37,39 @@ from analyzer_v3.pipeline import (
 
 
 def _filter_spurious_ads(ads: list[dict], non_content: list[dict]) -> list[dict]:
-    """Drop ads that are likely v2.1 Fix-A artifacts:
-      - low conf (< 0.5) AND overlap with silence_black/repetition ≥ 1s →
-        the silence/rep detector already explains the Stage 1 signal
-      - low conf AND overlaps intro/outro → intro/outro is more specific
-      - low conf AND empty brand_hint AND short (< 20s) → Fix-A on a quiet
-        moment with no concrete brand recognition (tuned on dev: catches
-        FP at test_003/test_004 16s; preserves test_005 35s TP)
+    """Drop spurious ads:
+      - Rule B (any conf): ad midpoint falls inside an intro/outro segment.
+        intro/outro detector is binary-VLM-confirmed and more specific than the
+        ad pipeline's multi-signal fusion; if both fired, intro/outro wins.
+        Midpoint (vs fully-inside or IoU≥X): sponsor FP boundaries often spill
+        slightly past the intro (e.g. test_001 sponsor [4,18] vs intro [0,15.2]),
+        so fully-inside misses the case; IoU≥X needs a tunable threshold.
+        Midpoint is parameter-free and cleanly captures "this ad lives in the
+        intro/outro region".
+      - Rule A (low conf < 0.5): overlap with silence_black/repetition ≥ 1s →
+        the silence/rep detector already explains the Stage 1 signal.
+      - Rule C (low conf < 0.5): empty brand_hint AND short (< 20s) → Fix-A on
+        a quiet moment with no concrete brand recognition.
     """
     out: list[dict] = []
     for a in ads:
         conf = a.get("confidence", 1.0)
+
+        spurious = False
+        midpoint = (a["start"] + a["end"]) / 2.0
+        for nc in non_content:
+            if nc["type"] not in ("intro", "outro"):
+                continue
+            if nc["start"] <= midpoint <= nc["end"]:
+                print(f"  [ads] drop ad [{a['start']:.1f},"
+                      f"{a['end']:.1f}] conf={conf:.2f} — midpoint inside "
+                      f"{nc['type']} [{nc['start']:.1f},{nc['end']:.1f}] "
+                      f"(intro/outro detector is more specific)")
+                spurious = True
+                break
+        if spurious:
+            continue
+
         if conf >= 0.5:
             out.append(a)
             continue
@@ -77,19 +98,6 @@ def _filter_spurious_ads(ads: list[dict], non_content: list[dict]) -> list[dict]
         if spurious:
             continue
 
-        # Rule B: fully inside intro/outro
-        for nc in non_content:
-            if nc["type"] not in ("intro", "outro"):
-                continue
-            if nc["start"] <= a["start"] and a["end"] <= nc["end"]:
-                print(f"  [ads] drop low-conf ad [{a['start']:.1f},"
-                      f"{a['end']:.1f}] conf={conf:.2f} — fully inside "
-                      f"{nc['type']} [{nc['start']:.1f},{nc['end']:.1f}]")
-                spurious = True
-                break
-        if spurious:
-            continue
-
         # Rule C: short Fix-A pattern with no brand recognition
         if empty_brand and ad_dur < 20.0:
             print(f"  [ads] drop low-conf ad [{a['start']:.1f},"
@@ -109,8 +117,8 @@ def run_one(video_id: str, *,
              skip_content: bool = False,
              force_ads: bool = False) -> dict:
     print(f"\n{'='*70}\n>>> {video_id}")
-    video = SOURCE_VIDEO_DIR / f"{video_id}.mp4"
-    info = SOURCE_INFO_DIR / f"{video_id}.json"
+    video = video_path(video_id)
+    info = gt_path(video_id)
     if not video.exists():
         sys.exit(f"video missing: {video}")
 

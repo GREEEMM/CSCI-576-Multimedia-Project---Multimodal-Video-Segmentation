@@ -16,10 +16,21 @@ venv/
 .ipynb_checkpoints/
 
 # ─── Source videos (copyrighted, large) ──────────────────────────────────
+# .mp4 globbing covers all of these; explicit folder lines kept for clarity.
 Project Material/videos_with_ads/
+Project Material/videos_with_ads_synthetic/
+Project Material/videos_with_ads_external/
+Project Material/videos_with_ads_spliced/
+Project Material/_sources/_normalized/   # splice intermediate cache (regen-able)
 *.mp4
 *.mov
 *.mkv
+
+# ─── External dataset working files (regen via experiments/) ───────────────
+Project/experiments/sponsorblock_dataset/candidates.jsonl
+Project/experiments/sponsorblock_dataset/download_log.jsonl
+Project/experiments/brand_grounding_probe/probe_results.json
+Project/experiments/brand_grounding_probe/probe_v2_results.json
 
 # ─── Regeneratable caches (per-video, large) ─────────────────────────────
 Project/analyzer_v2/cache/

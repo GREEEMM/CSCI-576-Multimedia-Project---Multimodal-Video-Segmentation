@@ -1,13 +1,22 @@
-"""intro/outro detector — Whisper-narrowed candidate + VLM confirm/title.
+"""intro/outro detector — VLM binary scan + first-FALSE truncation.
 
 Algorithm:
-  1. Whisper transcript → first/last sustained speech timestamps
-  2. Intro candidate = [0, first_speech_start] if it spans ≥ MIN_INTRO_S
-     Outro candidate = [last_speech_end, duration] if it spans ≥ MIN_OUTRO_S
-  3. For each candidate: cut a temp clip, send to Qwen3-VL with a
-     classification prompt (intro / outro / ad / content), keep iff VLM
-     confirms intro|outro
-  4. Title comes from VLM ("TED opening jingle", "Closing credits", etc.)
+  1. intro candidate = [0, MAX_INTRO_S=90s] (always probed; Day 9 dropped the
+     first_sustained_speech upper bound — it was a brittle ASR signal that
+     misfired when speakers narrate over a logo card or when Whisper said
+     speech started at 0.0).
+  2. outro candidate = [duration - last_speech, duration] iff that span ≥
+     MIN_OUTRO_S (here last_sp is the right signal: outro is by definition
+     "after the speech").
+  3. Scan candidate in sub-windows (intro: 5s for finer boundaries since the
+     window is much larger; outro: 15s). VLM is asked one binary question
+     per sub-window: is_intro / is_outro?
+  4. intro: take the first contiguous TRUE block. Allows ≤5s lead-in
+     (first_true ∈ {0, 1}) for cases like TED's standard "people enjoying
+     TED" montage before the logo card. Lead-in requires ≥2 TRUE so a single
+     5s mid-content blip can't masquerade as intro.
+  5. outro: take the last contiguous TRUE block ending at the final sub-window.
+  6. Title comes from VLM's per-sub-window description.
 
 Returns: list of {start, end, type='intro'|'outro', title, confidence}.
 """
@@ -27,9 +36,7 @@ REPO = Path(__file__).resolve().parents[2]   # …/Project
 sys.path.insert(0, str(REPO))
 
 from analyzer_v3.vlm import call_vlm_video
-from analyzer_v3.transcript import (
-    first_sustained_speech, get_transcript, last_sustained_speech,
-)
+from analyzer_v3.transcript import get_transcript, last_sustained_speech
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +49,16 @@ MAX_OUTRO_S = 180.0
 SUB_WINDOW_S = 15.0        # binary scan resolution; clips shorter than this
                             # become a single sub-window
 SUB_WINDOW_MIN_S = 4.0     # don't bother scanning sub-windows shorter than this
+INTRO_SUB_WINDOW_S = 5.0   # intro candidate now spans [0, MAX_INTRO_S=90s] so we
+                            # need finer granularity to bound boundary error.
+                            # 5s ≈ ±5s overshoot, keeps IoU≥0.5 for intros ≥10s
+                            # and ~0.33 for 5s intros (still useful for the
+                            # binary classifier's first-FALSE truncation).
+MAX_INTRO_LEAD_IN_SUBWINDOWS = 1   # _build_intro_from_verdicts: allow intro to
+                            # start at sub-window 0 OR 1 (=5s lead-in). Anchors
+                            # the intro definition: "lead-in is part of intro
+                            # structurally" — a 5s pre-logo montage like TED's
+                            # standard opening still counts as intro.
 
 # Sub-window binary classifier prompts. VLM is asked one yes/no at a time.
 # This is more robust than asking VLM to find a transition timestamp inside a
@@ -168,20 +185,34 @@ def _scan_sub_windows(video: Path, role: Literal["intro", "outro"],
 
 
 def _build_intro_from_verdicts(verdicts: list[dict]) -> tuple[float, float, str, float] | None:
-    """For intro: keep first contiguous block of is_match=True starting from
-    the first sub-window. Returns (start, end, title, confidence) or None."""
-    if not verdicts or not verdicts[0]["is_match"]:
+    """Find an intro: the first contiguous TRUE block, optionally preceded by
+    ≤MAX_INTRO_LEAD_IN_SUBWINDOWS of FALSE (handles e.g. TED's 5s
+    "people-enjoying-TED" montage before the logo card). Output is always
+    anchored to time 0 because the lead-in is part of the intro structurally.
+    Returns (start, end, title, confidence) or None."""
+    if not verdicts:
         return None
-    block_end_idx = 0
-    for i, v in enumerate(verdicts):
-        if v["is_match"]:
-            block_end_idx = i
+    n = len(verdicts)
+    max_first_true = min(MAX_INTRO_LEAD_IN_SUBWINDOWS + 1, n)
+    first_true = next((i for i in range(max_first_true) if verdicts[i]["is_match"]),
+                       None)
+    if first_true is None:
+        return None
+    block_end_idx = first_true
+    for j in range(first_true + 1, n):
+        if verdicts[j]["is_match"]:
+            block_end_idx = j
         else:
             break
-    start = verdicts[0]["t0"]
+    # Lead-in case: require ≥2 contiguous TRUE sub-windows. Otherwise a single
+    # 5s mid-content logo blip at [5,10] would stretch into [0,10] as fake intro.
+    block_len = block_end_idx - first_true + 1
+    if first_true > 0 and block_len < 2:
+        return None
+    start = 0.0
     end = verdicts[block_end_idx]["t1"]
-    title = verdicts[0]["description"]
-    confs = [v["confidence"] for v in verdicts[:block_end_idx + 1]]
+    title = verdicts[first_true]["description"]
+    confs = [v["confidence"] for v in verdicts[first_true:block_end_idx + 1]]
     confidence = sum(confs) / len(confs) if confs else 0.0
     return start, end, title, confidence
 
@@ -223,16 +254,17 @@ def detect(video: Path, video_id: str,
               f"({n_real} real speech segments)")
 
     # Stage A: candidate windows
-    first_sp = first_sustained_speech(transcript)
+    # intro: always probe [0, MAX_INTRO_S]. The VLM sub-window scan +
+    # first-FALSE truncation in _build_intro_from_verdicts decides the actual
+    # boundary. We deliberately do NOT use first_sustained_speech as an
+    # upper bound — it's a brittle ASR signal (e.g. test_001 first_sp=15.2s
+    # is correct, but test_005 first_sp=0.0 wrongly skips the 28s real intro;
+    # speakers can also start narrating during a logo card).
     last_sp = last_sustained_speech(transcript)
 
-    candidates: list[dict] = []
-    if first_sp is not None and first_sp >= MIN_INTRO_S:
-        candidates.append({
-            "role": "intro",
-            "start": 0.0,
-            "end": min(first_sp, MAX_INTRO_S),
-        })
+    candidates: list[dict] = [
+        {"role": "intro", "start": 0.0, "end": MAX_INTRO_S},
+    ]
     if last_sp is not None and (duration - last_sp) >= MIN_OUTRO_S:
         outro_dur = min(duration - last_sp, MAX_OUTRO_S)
         candidates.append({
@@ -241,23 +273,20 @@ def detect(video: Path, video_id: str,
             "end": duration,
         })
 
-    if not candidates:
-        if verbose:
-            print(f"  [intro_outro] no candidate windows "
-                  f"(first_sp={first_sp}, last_sp={last_sp}, dur={duration:.1f})")
-        return []
-
     if verbose:
         for c in candidates:
             print(f"  [intro_outro] candidate {c['role']}: "
                   f"[{c['start']:.1f}, {c['end']:.1f}] "
                   f"({c['end']-c['start']:.1f}s)")
 
-    # Stage B: VLM scan in 15s sub-windows + build contiguous block
+    # Stage B: VLM scan + build contiguous block.
+    # intro uses finer 5s sub-windows since its candidate spans [0, 90s];
+    # outro keeps 15s since its candidate is sized by last_sp.
     out_segs: list[dict] = []
     for c in candidates:
+        sub_size = INTRO_SUB_WINDOW_S if c["role"] == "intro" else SUB_WINDOW_S
         verdicts = _scan_sub_windows(video, c["role"], c["start"], c["end"],
-                                       verbose=verbose)
+                                       sub_size=sub_size, verbose=verbose)
         if c["role"] == "intro":
             built = _build_intro_from_verdicts(verdicts)
         else:
@@ -279,8 +308,8 @@ def detect(video: Path, video_id: str,
             "end": round(seg_end, 3),
             "category": "non-content",
             "type": c["role"],
-            "title": title or (f"Opening sequence" if c["role"] == "intro"
-                                else f"Closing sequence"),
+            "title": title or ("Opening sequence" if c["role"] == "intro"
+                                else "Closing sequence"),
             "confidence": round(min(1.0, max(0.0, confidence)), 3),
         })
     return out_segs
@@ -293,7 +322,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("video_id")
     args = ap.parse_args()
-    video = REPO.parent / "Project Material" / "videos_with_ads" / f"{args.video_id}.mp4"
+    from analyzer_v3.config import video_path
+    video = video_path(args.video_id)
     segs = detect(video, args.video_id)
     print()
     print(json.dumps(segs, indent=2))

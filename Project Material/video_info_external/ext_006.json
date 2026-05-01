@@ -1,0 +1,54 @@
+{
+  "video_filename": "ext_006.mp4",
+  "output_duration_seconds": 1290.814,
+  "total_ads_duration_seconds": 91.144,
+  "num_ads_inserted": 2,
+  "inserted_ads": [
+    {
+      "ad_index": 1,
+      "ad_filename": "sb_sponsor_segment_01",
+      "ad_duration_seconds": 89.54,
+      "final_video_ad_start_seconds": 688.743,
+      "final_video_ad_end_seconds": 778.283,
+      "annotation_source": "sponsorblock",
+      "annotation_category": "sponsor",
+      "annotation_votes": 18
+    },
+    {
+      "ad_index": 2,
+      "ad_filename": "sb_sponsor_segment_02",
+      "ad_duration_seconds": 1.604,
+      "final_video_ad_start_seconds": 1271.39,
+      "final_video_ad_end_seconds": 1272.994,
+      "annotation_source": "sponsorblock",
+      "annotation_category": "sponsor",
+      "annotation_votes": 5
+    }
+  ],
+  "source": {
+    "type": "youtube",
+    "video_id": "Wp-TX1FoEN4",
+    "url": "https://www.youtube.com/watch?v=Wp-TX1FoEN4",
+    "title": "These people walk towards mining disasters.",
+    "channel_genre": "edu_short",
+    "annotation_source": "sponsorblock",
+    "annotation_license": "CC BY-NC-SA 4.0",
+    "downloaded_at": "2026-04-30",
+    "sponsorblock_categories_used": [
+      "sponsor",
+      "selfpromo",
+      "interaction",
+      "intro",
+      "outro"
+    ]
+  },
+  "non_content_segments": [
+    {
+      "type": "outro",
+      "start": 1270.526,
+      "end": 1290.821,
+      "annotation_source": "sponsorblock",
+      "annotation_votes": 3
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "video_filename": "ext_005.mp4",
+  "output_duration_seconds": 1386.074,
+  "total_ads_duration_seconds": 120.83,
+  "num_ads_inserted": 1,
+  "inserted_ads": [
+    {
+      "ad_index": 1,
+      "ad_filename": "sb_sponsor_segment_01",
+      "ad_duration_seconds": 120.83,
+      "final_video_ad_start_seconds": 738.476,
+      "final_video_ad_end_seconds": 859.306,
+      "annotation_source": "sponsorblock",
+      "annotation_category": "sponsor",
+      "annotation_votes": 20
+    }
+  ],
+  "source": {
+    "type": "youtube",
+    "video_id": "-QTkPfq7w1A",
+    "url": "https://www.youtube.com/watch?v=-QTkPfq7w1A",
+    "title": "This mechanism shrinks when pulled",
+    "channel_genre": "edu_science",
+    "annotation_source": "sponsorblock",
+    "annotation_license": "CC BY-NC-SA 4.0",
+    "downloaded_at": "2026-04-30",
+    "sponsorblock_categories_used": [
+      "sponsor",
+      "selfpromo",
+      "interaction",
+      "intro",
+      "outro"
+    ]
+  },
+  "non_content_segments": [
+    {
+      "type": "outro",
+      "start": 1372.136,
+      "end": 1386.076,
+      "annotation_source": "sponsorblock",
+      "annotation_votes": 4
+    }
+  ]
+}

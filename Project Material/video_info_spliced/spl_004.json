@@ -1,0 +1,30 @@
+{
+  "video_filename": "spl_004.mp4",
+  "output_duration_seconds": 1184.325,
+  "total_ads_duration_seconds": 70.608,
+  "num_ads_inserted": 2,
+  "inserted_ads": [
+    {
+      "ad_index": 1,
+      "ad_filename": "ad_01.mp4",
+      "ad_duration_seconds": 31.014,
+      "final_video_ad_start_seconds": 705.0,
+      "final_video_ad_end_seconds": 736.014,
+      "host_insertion_point_seconds": 705.0
+    },
+    {
+      "ad_index": 2,
+      "ad_filename": "ad_02.mp4",
+      "ad_duration_seconds": 39.594,
+      "final_video_ad_start_seconds": 1056.014,
+      "final_video_ad_end_seconds": 1095.608,
+      "host_insertion_point_seconds": 1025.0
+    }
+  ],
+  "source": {
+    "host_video_id": "ext_008",
+    "host_video_dir": "videos_with_ads_external",
+    "splicer": "experiments/spliced_dataset/splice.py",
+    "annotation_source": "deterministic from splicer (exact)"
+  }
+}
