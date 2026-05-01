@@ -172,6 +172,7 @@ def adjudicate_candidates(
 # When matched, Fix D refuses to rescue (we believe the VLM here — these
 # categories are exactly the kind of judgment the VLM gets right).
 NON_AD_REASON_KEYWORDS = (
+    # Closing / opening structural sequences
     "credit",       # closing credits, production credits, opening credits
     "intro",        # intro / opening intro / show intro
     "outro",
@@ -179,10 +180,18 @@ NON_AD_REASON_KEYWORDS = (
     "production logo", "show open", "end card",
     "thank you slate", "thank-you slate",
     "watermark", "channel logo", "host logo",
+    # VLM's topic-match phrasing (it explicitly says "matching the host
+    # video's TOPIC / topic keywords" when it's identifying program-content
+    # by subject rather than by visual style). When VLM cites topic-level
+    # match, it's much more reliable than when it cites only visual style.
+    # (Empirically validated on dev: present in 2 confirmed-non-ad reasons,
+    # absent in all confirmed-ad rescue reasons.)
+    "topic keyword", "topic keywords",
+    "host video's topic", "host video's main topic",
 )
-# We deliberately do NOT include "host video" / "matches host" — that's
-# precisely the VLM hallucination that Fix D was designed to override
-# (real ad disguised as host content).
+# We deliberately do NOT include "matches host" / "matches the host video's
+# style" — those are exactly the VLM hallucinations Fix D was designed to
+# override (real ad disguised as host content / wrong visual judgement).
 
 
 def filter_kept_ads(verdicts: list[Verdict],
