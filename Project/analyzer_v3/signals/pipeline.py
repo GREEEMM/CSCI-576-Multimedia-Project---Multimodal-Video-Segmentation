@@ -111,7 +111,15 @@ def _build_candidates(vid: str, scored: list) -> list[dict]:
                else "FP" if predicted and not is_ad
                else "FN" if (not predicted) and is_ad
                else "")
-        if it["label"] == "drop":
+        contrib = s.get("contributions", {}) or {}
+        clip_n = float(contrib.get("clip_novelty", 0.0))
+        clap_n = float(contrib.get("clap_novelty", 0.0))
+        # Override CLIP-rerank "drop" when both novelty signals fire strongly:
+        # on stylised hosts (animation) the CLIP ad/program text margin
+        # collapses, so "drop" is structurally wrong. Promote to "sub" so
+        # Stage 2 (VLM) and Fix-D rescue can take over.
+        novelty_strong = (clip_n >= 0.20 and clap_n >= 0.20)
+        if it["label"] == "drop" and not novelty_strong:
             decision = "drop"
         elif predicted:
             decision = "ad"

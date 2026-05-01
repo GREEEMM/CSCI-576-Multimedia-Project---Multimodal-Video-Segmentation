@@ -168,6 +168,23 @@ def adjudicate_candidates(
     return verdicts
 
 
+# Generic non-ad categories the VLM may identify in its `reason` field.
+# When matched, Fix D refuses to rescue (we believe the VLM here — these
+# categories are exactly the kind of judgment the VLM gets right).
+NON_AD_REASON_KEYWORDS = (
+    "credit",       # closing credits, production credits, opening credits
+    "intro",        # intro / opening intro / show intro
+    "outro",
+    "title card", "title sequence", "title screen",
+    "production logo", "show open", "end card",
+    "thank you slate", "thank-you slate",
+    "watermark", "channel logo", "host logo",
+)
+# We deliberately do NOT include "host video" / "matches host" — that's
+# precisely the VLM hallucination that Fix D was designed to override
+# (real ad disguised as host content).
+
+
 def filter_kept_ads(verdicts: list[Verdict],
                      cfg: Stage2Config) -> list[Verdict]:
     """Route each verdict based on TS bucket + VLM response quality.
@@ -196,6 +213,14 @@ def filter_kept_ads(verdicts: list[Verdict],
     rescue the candidate even when VLM rejected it. Acts on both the
     `ad` and `sub` buckets (Fix D supersedes A's "specific reason" trap
     only when novelty is strong).
+
+    Fix D guard: VLM is **right** about non-ad categories like credits,
+    intros, outros, title cards, channel watermarks. When VLM's reason
+    explicitly identifies one of these categories (regardless of whether
+    `brand_hint` is filled), we honor that and DON'T rescue — even if
+    novelty is strong. This protects against false-positives from
+    documentaries' closing credits sequences (high novelty due to
+    text-overlay style) being misidentified as ads.
     """
     kept: list[Verdict] = []
     for v in verdicts:
@@ -209,10 +234,18 @@ def filter_kept_ads(verdicts: list[Verdict],
         clip_novelty = float(contrib.get("clip_novelty", 0.0))
         clap_novelty = float(contrib.get("clap_novelty", 0.0))
         duration = float(c.get("duration", 0.0))
+        # Fix D guard: VLM reason naming a specific non-ad category overrides
+        # rescue. Keywords are generic categories the VLM uses across all
+        # videos, not test-set-specific.
+        reason_lc = (v.reason or "").lower()
+        vlm_specific_non_ad = any(
+            kw in reason_lc for kw in NON_AD_REASON_KEYWORDS
+        )
         novelty_rescue = (
             clip_novelty >= cfg.fix_d_novelty_min
             and clap_novelty >= cfg.fix_d_novelty_min
             and duration >= cfg.fix_d_min_duration
+            and not vlm_specific_non_ad
         )
 
         if dec == "ad":

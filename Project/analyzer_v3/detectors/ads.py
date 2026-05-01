@@ -67,17 +67,18 @@ def detect(video_id: str, *, force: bool = False,
             "category": "non-content",
             "title": title,
             "confidence": round(float(a.get("confidence", 0.9)), 3),
+            # Original duration before any v3 refinement — used by run.py's
+            # spurious-ad guard so that a refiner expansion can't slip a
+            # short Fix-A artifact past the "short + empty brand" rule.
+            "_orig_duration": round(float(a["end"]) - float(a["start"]), 3),
         })
-    # v3 boundary refinement: walk outward from v2's prediction while content
-    # remains more ad-like than program-like (CLIP+CLAP embedding similarity).
-    # Fixes v2.1's systematic INWARD bias from frame_match snapping past fades.
-    #
-    # Important: only refine HIGH-confidence ads. Low-confidence (conf<0.5)
-    # are likely Fix-A artifacts; expanding them past 20s would slip them
-    # past run.py's "short + empty brand" guard and turn them into FPs.
-    high_conf = [a for a in out if a.get("confidence", 1.0) >= 0.5]
-    if high_conf:
-        ad_boundary_refine.refine_all(high_conf, video_id, verbose=verbose)
+    # v3 boundary refinement: walk outward from the original prediction
+    # while content remains more ad-like than program-like (CLIP+CLAP
+    # embedding similarity). Fixes the inward bias from frame_match
+    # snapping past fades. We refine ALL surviving candidates; run.py's
+    # spurious-ad guard uses _orig_duration to make pre-refine decisions
+    # so an expansion can't sneak short Fix-A artifacts past the guard.
+    ad_boundary_refine.refine_all(out, video_id, verbose=verbose)
     if verbose:
         print(f"  [ads] {len(out)} ads (post-refine):")
         for s in out:

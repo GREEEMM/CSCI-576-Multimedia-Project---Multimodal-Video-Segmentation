@@ -57,7 +57,8 @@ def novelty_track(emb: np.ndarray, ts: np.ndarray, *,
       - Build robust centroid via 2-pass trimmed mean.
       - novelty(t) = 1 − cos(emb_at_t, centroid)  (in [0, 2])
       - Scatter sample-rate novelty onto cfg.hop_seconds bins (mean within
-        each bin).
+        each bin). Bins without a sample stay at 0 — downstream consumers
+        smooth-pool over a small window if they need a continuous signal.
       - Anchor at per-video median → 95th percentile so non-ad baseline
         maps to 0 and ad-like tail maps to 1. (Same scheme as clap_audio.py
         for fusion-friendliness.)
@@ -76,7 +77,8 @@ def novelty_track(emb: np.ndarray, ts: np.ndarray, *,
     sims = emb_n @ centroid                # (N,)
     novelty = np.clip(1.0 - sims, 0.0, 2.0)  # higher = more anomalous
 
-    # Scatter onto bins by midpoint
+    # Scatter onto bins by sample timestamp; bins between samples stay 0
+    # (callers that need continuous coverage apply max-pool / smoothing).
     track = np.zeros(n_bins, dtype=np.float32)
     counts = np.zeros(n_bins, dtype=np.int32)
     for t, v in zip(ts, novelty):
@@ -84,8 +86,6 @@ def novelty_track(emb: np.ndarray, ts: np.ndarray, *,
         if 0 <= idx < n_bins:
             track[idx] += float(v)
             counts[idx] += 1
-    # For bins without any sample, leave at 0 (interpolation would mask
-    # holes; better to weight contributions by count).
     track = np.where(counts > 0, track / np.maximum(counts, 1), 0.0)
 
     # Anchor median → p95 to [0, 1]; raw novelty distribution is heavy on

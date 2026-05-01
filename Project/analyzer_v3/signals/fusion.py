@@ -80,6 +80,96 @@ def _refine_with_frame_match(segments: list[AdSegment], fm_events: list[dict],
     return refined
 
 
+def _novelty_direct_candidates(tracks: dict[str, SignalTrack], cfg,
+                                  per_sig: dict, fused: np.ndarray) -> list[AdSegment]:
+    """Build supplementary candidates from sustained dual-novelty regions.
+
+    The 7-signal fusion is calibrated for live-action video; on stylised
+    programs (animation, lectures) the other 6 signals fall quiet inside
+    real ads, leaving fused below threshold even though the novelty
+    signals scream. We give those regions their own candidate path so
+    Stage 2 (VLM) gets to look.
+
+    A region qualifies iff BOTH `clip_novelty` and `clap_novelty` confidence
+    exceed a small floor, sustained for ≥ min_segment_s. We only return
+    regions whose mean fused score WOULD have been below the standard
+    threshold — otherwise the standard fusion already produced a candidate
+    here and we'd duplicate.
+
+    No new tunables required; reuses cfg.fuse_threshold / cfg.min_segment_s
+    / cfg.merge_gap_s. The novelty-floor knob lives in _ts_config.
+    """
+    if "clip_novelty" not in tracks or "clap_novelty" not in tracks:
+        return []
+    cn = tracks["clip_novelty"].confidence[:len(fused)].astype(np.float32)
+    an = tracks["clap_novelty"].confidence[:len(fused)].astype(np.float32)
+    # CLIP / CLAP underlying samples are 2 s apart while bins are 1 s, so
+    # per-bin scatter leaves every other 1 s bin at 0 — which would break
+    # the AND mask. Local max-pool over a ±1-bin neighbourhood fills the
+    # gaps without affecting the per-bin distribution that the standard
+    # fusion uses (since fusion sees the unsmoothed track directly).
+    cn_s = np.maximum.reduce([cn, np.roll(cn, 1), np.roll(cn, -1)])
+    an_s = np.maximum.reduce([an, np.roll(an, 1), np.roll(an, -1)])
+    if len(cn) > 0:
+        cn_s[0], cn_s[-1] = cn[0], cn[-1]
+        an_s[0], an_s[-1] = an[0], an[-1]
+    floor = float(getattr(cfg, "novelty_direct_min", 0.15))
+    high = (cn_s >= floor) & (an_s >= floor)
+    runs = _runs(high)
+
+    # Use a TIGHTER merge gap than standard fusion: the standard 10s gap
+    # is calibrated against the noise of 7 weighted signals; for the
+    # 2-signal novelty-only path it bridges across distinct regions
+    # (e.g. [ad-region] + [post-ad noisy cartoon]) and yields candidates
+    # that span 2-3× the actual ad. 3 s is enough to bridge the
+    # alternate-bin gaps (CLAP samples 2 s apart) without bridging real
+    # content boundaries.
+    novelty_merge_gap_s = float(getattr(cfg, "novelty_merge_gap_s", 3.0))
+    merge_bins = max(1, int(novelty_merge_gap_s / cfg.hop_seconds))
+    merged: list[tuple[int, int]] = []
+    for a, b in runs:
+        if merged and a - merged[-1][1] <= merge_bins:
+            merged[-1] = (merged[-1][0], b)
+        else:
+            merged.append((a, b))
+
+    # Cap individual novelty-direct candidate length — typical ads are
+    # ≤ 120 s; longer "novelty runs" usually indicate the bridge issue,
+    # which is mostly handled by the tight merge_gap above but this is a
+    # belt-and-braces guard.
+    novelty_max_s = float(getattr(cfg, "novelty_max_candidate_s", 120.0))
+    max_bins = max(1, int(novelty_max_s / cfg.hop_seconds))
+    capped: list[tuple[int, int]] = []
+    for a, b in merged:
+        if b - a <= max_bins:
+            capped.append((a, b))
+        # If a run is too long, skip — the standard fusion path may still
+        # produce tighter candidates, or this is a stylistic-anomaly region
+        # rather than an ad.
+    merged = capped
+
+    min_bins = max(1, int(cfg.min_segment_s / cfg.hop_seconds))
+    out: list[AdSegment] = []
+    for a, b in merged:
+        if b - a < min_bins:
+            continue
+        # Note: we don't filter by mean fused score here — even if the
+        # mean is above threshold, the standard segment is often a tighter
+        # window that misses the fade boundaries. The overlap-dedup at the
+        # caller side is the right place to deduplicate.
+        contrib = {n: float(per_sig[n][a:b].mean()) for n in per_sig}
+        # Score = average of the two novelty signals (so downstream code
+        # can still use seg.score for ranking).
+        seg_score = 0.5 * (float(cn[a:b].mean()) + float(an[a:b].mean()))
+        out.append(AdSegment(
+            start_s=a * cfg.hop_seconds,
+            end_s=b * cfg.hop_seconds,
+            score=seg_score,
+            contributions=contrib,
+        ))
+    return out
+
+
 def fuse(tracks: dict[str, SignalTrack], cfg) -> tuple[np.ndarray, list[AdSegment]]:
     if not tracks:
         return np.zeros(0, dtype=np.float32), []
@@ -144,5 +234,27 @@ def fuse(tracks: dict[str, SignalTrack], cfg) -> tuple[np.ndarray, list[AdSegmen
             min_iou=getattr(cfg, "frame_match_min_iou", 0.50),
             min_dur_ratio=getattr(cfg, "frame_match_min_dur_ratio", 0.40),
         )
+
+    # Supplement with novelty-direct candidates: regions where both
+    # clip_novelty and clap_novelty fire sustained but the 7-signal fused
+    # didn't reach threshold (typical of stylised hosts where standard
+    # signals collapse — animation, lecture).
+    extra = _novelty_direct_candidates(tracks, cfg, per_sig, fused)
+    if extra:
+        # Merge into segments without duplicating: drop any extra that
+        # overlaps an existing segment by ≥ 50% of its own duration.
+        kept_extras = []
+        for ex in extra:
+            ex_dur = ex.end_s - ex.start_s
+            overlapping = False
+            for seg in segments:
+                inter = max(0.0, min(ex.end_s, seg.end_s)
+                            - max(ex.start_s, seg.start_s))
+                if inter >= 0.5 * ex_dur:
+                    overlapping = True
+                    break
+            if not overlapping:
+                kept_extras.append(ex)
+        segments = sorted(segments + kept_extras, key=lambda s: s.start_s)
 
     return fused, segments

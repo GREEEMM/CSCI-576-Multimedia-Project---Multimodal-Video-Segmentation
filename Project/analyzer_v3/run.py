@@ -52,7 +52,10 @@ def _filter_spurious_ads(ads: list[dict], non_content: list[dict]) -> list[dict]
         if conf >= 0.5:
             out.append(a)
             continue
-        ad_dur = max(0.001, a["end"] - a["start"])
+        # Use the ORIGINAL pre-refine duration so the boundary refiner
+        # can't sneak short Fix-A artifacts past this guard by widening
+        # them past 20s.
+        ad_dur = max(0.001, float(a.get("_orig_duration", a["end"] - a["start"])))
         title = a.get("title", "")
         empty_brand = title == "Advertisement"   # ads.detect emits this when brand_hint is empty
 
