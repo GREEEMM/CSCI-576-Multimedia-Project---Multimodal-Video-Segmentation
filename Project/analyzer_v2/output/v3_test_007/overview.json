@@ -1,0 +1,25 @@
+{
+  "video_type": "news broadcast",
+  "main_topic": "A comprehensive evening news report covering severe weather events, international political developments, economic impacts, a high-profile arrest, and a feature on a celebrated athlete.",
+  "main_speakers": "Anchor Tom Llamas, field reporters, and possibly guest experts or correspondents covering various stories.",
+  "visual_style": "Anchor at desk with dynamic on-screen graphics, live field footage, and b-roll clips supporting breaking news segments.",
+  "expected_non_content": [
+    "channel intro card",
+    "transition wipes",
+    "on-screen graphics",
+    "breaking news alerts",
+    "sponsor or app promotion bumpers"
+  ],
+  "topic_keywords": [
+    "severe weather",
+    "tornadoes",
+    "floods",
+    "Iran",
+    "Strait of Hormuz",
+    "President Trump",
+    "stock market",
+    "arrest",
+    "murder",
+    "Great Americans"
+  ]
+}

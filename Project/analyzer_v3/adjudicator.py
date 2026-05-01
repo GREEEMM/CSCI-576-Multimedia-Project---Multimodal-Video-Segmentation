@@ -186,6 +186,16 @@ def filter_kept_ads(verdicts: list[Verdict],
     second-opinion: if it's strong AND the candidate is long enough, keep
     even when VLM said is_ad=false. Threshold tuned on dev set so the
     rescue collects only candidates clearly above the FP-distribution gap.
+
+    Fix D (novelty rescue, v3 addition): when the host video has an
+    unusual visual / audio style (animation, lecture) the VLM
+    systematically rejects ads as "matches host". The new clip_novelty +
+    clap_novelty signals are video-adaptive — they ignore the host style
+    entirely and ask "does this region look like the rest of THIS video?"
+    If BOTH novelty signals are strong AND the candidate is long enough,
+    rescue the candidate even when VLM rejected it. Acts on both the
+    `ad` and `sub` buckets (Fix D supersedes A's "specific reason" trap
+    only when novelty is strong).
     """
     kept: list[Verdict] = []
     for v in verdicts:
@@ -193,21 +203,41 @@ def filter_kept_ads(verdicts: list[Verdict],
         dec = c.get("decision", "sub")
         vlm_confident_ad = v.is_ad and v.ad_confidence >= cfg.keep_threshold
         has_specific_reason = bool(v.brand_hint.strip())
+
+        # Fix D — dual-novelty rescue (applies to both buckets)
+        contrib = c.get("contributions") or {}
+        clip_novelty = float(contrib.get("clip_novelty", 0.0))
+        clap_novelty = float(contrib.get("clap_novelty", 0.0))
+        duration = float(c.get("duration", 0.0))
+        novelty_rescue = (
+            clip_novelty >= cfg.fix_d_novelty_min
+            and clap_novelty >= cfg.fix_d_novelty_min
+            and duration >= cfg.fix_d_min_duration
+        )
+
         if dec == "ad":
             # Fix A
             if v.is_ad or not has_specific_reason:
+                kept.append(v)
+            elif novelty_rescue:
+                # Fix D overrides Fix A's "VLM with specific reason" drop —
+                # if the novelty signals are unambiguous, the VLM's
+                # "matches host" rejection is structurally wrong (e.g.
+                # animation host, live-action ad).
                 kept.append(v)
         elif dec == "sub":
             if vlm_confident_ad:
                 kept.append(v)
                 continue
             # Fix C — multi-signal rescue
-            contrib = c.get("contributions") or {}
             scene_score = float(contrib.get("scene_cuts", 0.0))
             clap_score = float(contrib.get("clap_audio", 0.0))
-            duration = float(c.get("duration", 0.0))
             evidence = scene_score + clap_score
             if (duration >= cfg.sub_rescue_min_duration
                     and evidence >= cfg.sub_rescue_score_threshold):
+                kept.append(v)
+                continue
+            # Fix D — novelty rescue for sub bucket too
+            if novelty_rescue:
                 kept.append(v)
     return kept

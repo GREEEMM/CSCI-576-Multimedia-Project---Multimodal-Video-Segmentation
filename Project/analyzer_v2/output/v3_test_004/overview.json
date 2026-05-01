@@ -1,0 +1,23 @@
+{
+  "video_type": "lecture",
+  "main_topic": "Advanced techniques for building agentic AI systems using large language models, focusing on prompt engineering strategies like zero-shot and few-shot prompting.",
+  "main_speakers": "A professor or instructor from Stanford University, likely in the Computer Science department, delivering a lecture in a classroom or lecture hall setting.",
+  "visual_style": "Speaker on stage with a presentation slide visible behind them, showing technical content about prompt engineering. The Stanford logo is visible.",
+  "expected_non_content": [
+    "slide transitions",
+    "on-screen text overlays",
+    "brief silences or music interludes"
+  ],
+  "topic_keywords": [
+    "prompt engineering",
+    "large language models",
+    "agentic AI",
+    "zero-shot prompting",
+    "few-shot prompting",
+    "CS230",
+    "Stanford",
+    "AI engineering",
+    "LLM applications",
+    "AI startups"
+  ]
+}

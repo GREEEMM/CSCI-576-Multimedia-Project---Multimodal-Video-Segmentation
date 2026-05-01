@@ -64,6 +64,14 @@ class Stage2Config:
     # enough AND its combined audio + visual-cut TS evidence is strong.
     sub_rescue_min_duration: float = 30.0
     sub_rescue_score_threshold: float = 1.2   # scene_cuts + clap_audio
+    # Fix D — dual-novelty rescue (v3): when CLIP novelty AND CLAP novelty
+    # both fire strongly on a candidate, override VLM's is_ad=false even
+    # if the candidate fell into Fix-A's "specific reason" trap. Targets
+    # the animation-host case (live-action ad inside cartoon) where VLM
+    # systematically rejects ads as "matches host visual style".
+    fix_d_novelty_min: float = 0.20      # both clip_novelty and clap_novelty
+                                          # contribution mean must exceed this
+    fix_d_min_duration: float = 20.0     # short = high false-positive risk
 
 
 @dataclass

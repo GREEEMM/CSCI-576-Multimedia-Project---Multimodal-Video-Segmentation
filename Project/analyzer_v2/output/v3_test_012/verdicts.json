@@ -1,0 +1,254 @@
+[
+  {
+    "candidate": {
+      "start": 11.0,
+      "end": 17.0,
+      "duration": 6.0,
+      "fused": 0.2604,
+      "margin": -0.0102,
+      "prog": 0.2238,
+      "combined": 0.0158,
+      "layer2_label": "uncertain",
+      "decision": "sub",
+      "contributions": {
+        "scene_cuts": 0.3333333432674408,
+        "audio_loudness": 0.6172786951065063,
+        "black_frames": 0.0,
+        "repetition": 0.0,
+        "speech_music": 0.1670771986246109,
+        "encoding_discontinuity": 0.45751896500587463,
+        "clap_audio": 0.18718349933624268
+      },
+      "snapped": null
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The clip shows a rocket launch with NASA branding and mission context, matching the host video's topic and visual style.",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The clip shows a rocket launch with NASA branding and mission context, matching the host video's topic and visual style.\"\n}",
+    "gen_seconds": 2.43
+  },
+  {
+    "candidate": {
+      "start": 100.1,
+      "end": 106.0,
+      "duration": 5.9,
+      "fused": 0.4395,
+      "margin": 0.0109,
+      "prog": 0.2447,
+      "combined": 0.0548,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.2448979616165161,
+        "audio_loudness": 0.29849550127983093,
+        "black_frames": 0.9523810148239136,
+        "repetition": 0.6359447240829468,
+        "speech_music": 1.0,
+        "encoding_discontinuity": 0.2612568736076355,
+        "clap_audio": 0.3104860782623291
+      },
+      "snapped": null
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The clip shows a rocket launch with smoke trail against blue sky, consistent with NASA Artemis II mission visuals and host video topic.",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The clip shows a rocket launch with smoke trail against blue sky, consistent with NASA Artemis II mission visuals and host video topic.\"\n}",
+    "gen_seconds": 2.5
+  },
+  {
+    "candidate": {
+      "start": 182.2,
+      "end": 190.0,
+      "duration": 7.8,
+      "fused": 0.3394,
+      "margin": -0.0068,
+      "prog": 0.2166,
+      "combined": 0.0272,
+      "layer2_label": "uncertain",
+      "decision": "sub",
+      "contributions": {
+        "scene_cuts": 0.3035714328289032,
+        "audio_loudness": 0.6138582229614258,
+        "black_frames": 0.0,
+        "repetition": 0.0,
+        "speech_music": 0.52815842628479,
+        "encoding_discontinuity": 0.6823855042457581,
+        "clap_audio": 0.27343103289604187
+      },
+      "snapped": null
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The clip shows real-time mission footage with NASA personnel and spacecraft interior views, matching the host video's topic and visual style.",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The clip shows real-time mission footage with NASA personnel and spacecraft interior views, matching the host video's topic and visual style.\"\n}",
+    "gen_seconds": 2.55
+  },
+  {
+    "candidate": {
+      "start": 276.3,
+      "end": 335.7,
+      "duration": 59.4,
+      "fused": 0.5481,
+      "margin": -0.0006,
+      "prog": 0.2522,
+      "combined": 0.0542,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.7619047164916992,
+        "audio_loudness": 0.6293361783027649,
+        "black_frames": 0.0,
+        "repetition": 0.010752687230706215,
+        "speech_music": 0.1936306208372116,
+        "encoding_discontinuity": 0.35465261340141296,
+        "clap_audio": 0.8767642974853516
+      },
+      "snapped": {
+        "start": 276.3,
+        "end": 335.7,
+        "ds": 0.0,
+        "de": 0.0
+      }
+    },
+    "is_ad": true,
+    "ad_confidence": 0.95,
+    "brand_hint": "Starbucks logo visible in background",
+    "reason": "The presence of a Starbucks logo, unrelated to the NASA Artemis II mission topic, indicates an inserted advertisement.",
+    "raw": "{\n  \"is_ad\": true,\n  \"ad_confidence\": 0.95,\n  \"brand_hint\": \"Starbucks logo visible in background\",\n  \"reason\": \"The presence of a Starbucks logo, unrelated to the NASA Artemis II mission topic, indicates an inserted advertisement.\"\n}",
+    "gen_seconds": 2.92
+  },
+  {
+    "candidate": {
+      "start": 504.5,
+      "end": 513.0,
+      "duration": 8.5,
+      "fused": 0.448,
+      "margin": 0.0024,
+      "prog": 0.2357,
+      "combined": 0.0472,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.2063492238521576,
+        "audio_loudness": 0.10804425925016403,
+        "black_frames": 0.8518518805503845,
+        "repetition": 0.40143367648124695,
+        "speech_music": 1.0,
+        "encoding_discontinuity": 0.433230459690094,
+        "clap_audio": 0.36544954776763916
+      },
+      "snapped": {
+        "start": 504.5,
+        "end": 513.0,
+        "ds": 0.0,
+        "de": 0.0
+      }
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The clip shows astronauts inside a spacecraft with national flags, matching the host video's topic of NASA's Artemis II mission and its visual style.",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The clip shows astronauts inside a spacecraft with national flags, matching the host video's topic of NASA's Artemis II mission and its visual style.\"\n}",
+    "gen_seconds": 2.61
+  },
+  {
+    "candidate": {
+      "start": 690.0,
+      "end": 718.9,
+      "duration": 28.9,
+      "fused": 0.6462,
+      "margin": 0.0427,
+      "prog": 0.231,
+      "combined": 0.1073,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.7896826267242432,
+        "audio_loudness": 0.5354000329971313,
+        "black_frames": 0.1388888955116272,
+        "repetition": 0.012544802390038967,
+        "speech_music": 0.8698481321334839,
+        "encoding_discontinuity": 0.47331926226615906,
+        "clap_audio": 0.9169612526893616
+      },
+      "snapped": {
+        "start": 690.0,
+        "end": 718.9,
+        "ds": 1.3,
+        "de": 0.0
+      }
+    },
+    "is_ad": true,
+    "ad_confidence": 0.95,
+    "brand_hint": "Pepsi soda can with logo",
+    "reason": "The clip prominently features a Pepsi soda can overlaid on space mission footage, which is an off-topic commercial product not related to the NASA Artemis II mission topic.",
+    "raw": "{\n  \"is_ad\": true,\n  \"ad_confidence\": 0.95,\n  \"brand_hint\": \"Pepsi soda can with logo\",\n  \"reason\": \"The clip prominently features a Pepsi soda can overlaid on space mission footage, which is an off-topic commercial product not related to the NASA Artemis II mission topic.\"\n}",
+    "gen_seconds": 2.97
+  },
+  {
+    "candidate": {
+      "start": 796.8,
+      "end": 805.0,
+      "duration": 8.2,
+      "fused": 0.3258,
+      "margin": -0.0153,
+      "prog": 0.2182,
+      "combined": 0.0172,
+      "layer2_label": "uncertain",
+      "decision": "sub",
+      "contributions": {
+        "scene_cuts": 0.142857164144516,
+        "audio_loudness": 0.6587089896202087,
+        "black_frames": 1.0,
+        "repetition": 0.34838709235191345,
+        "speech_music": 0.3977275490760803,
+        "encoding_discontinuity": 0.18607278168201447,
+        "clap_audio": 0.07066048681735992
+      },
+      "snapped": null
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The clip shows a live view from Orion during a lunar solar eclipse, matching the host video's topic and visual style with NASA branding visible.",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The clip shows a live view from Orion during a lunar solar eclipse, matching the host video's topic and visual style with NASA branding visible.\"\n}",
+    "gen_seconds": 2.62
+  },
+  {
+    "candidate": {
+      "start": 1133.2,
+      "end": 1185.6,
+      "duration": 52.4,
+      "fused": 0.614,
+      "margin": -0.0074,
+      "prog": 0.2508,
+      "combined": 0.054,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.8753246068954468,
+        "audio_loudness": 0.6536316871643066,
+        "black_frames": 0.0,
+        "repetition": 0.037536654621362686,
+        "speech_music": 0.7705109119415283,
+        "encoding_discontinuity": 0.5088958144187927,
+        "clap_audio": 0.7971209287643433
+      },
+      "snapped": {
+        "start": 1133.2,
+        "end": 1185.6,
+        "ds": 0.0,
+        "de": 0.0
+      }
+    },
+    "is_ad": true,
+    "ad_confidence": 0.95,
+    "brand_hint": "Applewood logo on shirt",
+    "reason": "The clip features a sports scene with a visible 'Applewood' logo on a shirt, which is unrelated to the host video's topic of NASA's Artemis II lunar mission.",
+    "raw": "{\n  \"is_ad\": true,\n  \"ad_confidence\": 0.95,\n  \"brand_hint\": \"Applewood logo on shirt\",\n  \"reason\": \"The clip features a sports scene with a visible 'Applewood' logo on a shirt, which is unrelated to the host video's topic of NASA's Artemis II lunar mission.\"\n}",
+    "gen_seconds": 3.12
+  }
+]

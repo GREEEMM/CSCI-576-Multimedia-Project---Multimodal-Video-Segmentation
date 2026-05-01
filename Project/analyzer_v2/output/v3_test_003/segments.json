@@ -1,0 +1,42 @@
+[
+  {
+    "start": 0.0,
+    "end": 946.9,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  },
+  {
+    "start": 946.9,
+    "end": 962.2,
+    "category": "non-content",
+    "type": "sponsorship",
+    "title": "Ad",
+    "confidence": 0.0
+  },
+  {
+    "start": 962.2,
+    "end": 1384.4,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  },
+  {
+    "start": 1384.4,
+    "end": 1447.7,
+    "category": "non-content",
+    "type": "sponsorship",
+    "title": "Ad: Doritos bag held by a child",
+    "confidence": 0.98
+  },
+  {
+    "start": 1447.7,
+    "end": 1826.66,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  }
+]

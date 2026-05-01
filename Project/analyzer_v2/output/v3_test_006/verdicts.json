@@ -1,0 +1,133 @@
+[
+  {
+    "candidate": {
+      "start": 0.0,
+      "end": 6.0,
+      "duration": 6.0,
+      "fused": 0.5059,
+      "margin": 0.0006,
+      "prog": 0.2375,
+      "combined": 0.0512,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.25,
+        "audio_loudness": 0.45242151618003845,
+        "black_frames": 0.6666666865348816,
+        "repetition": 0.0,
+        "speech_music": 0.34353551268577576,
+        "encoding_discontinuity": 0.34807083010673523,
+        "clap_audio": 0.752100944519043
+      },
+      "snapped": null
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "TED logo animation",
+    "reason": "The TED logo is part of the host video's visual style and branding, not an inserted advertisement.",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"TED logo animation\",\n  \"reason\": \"The TED logo is part of the host video's visual style and branding, not an inserted advertisement.\"\n}",
+    "gen_seconds": 2.45
+  },
+  {
+    "candidate": {
+      "start": 100.0,
+      "end": 178.0,
+      "duration": 78.0,
+      "fused": 0.4704,
+      "margin": 0.0129,
+      "prog": 0.2385,
+      "combined": 0.0599,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.5060975551605225,
+        "audio_loudness": 0.40968602895736694,
+        "black_frames": 0.0,
+        "repetition": 0.003686897223815322,
+        "speech_music": 0.27892085909843445,
+        "encoding_discontinuity": 0.3331250548362732,
+        "clap_audio": 0.8569880127906799
+      },
+      "snapped": {
+        "start": 100.0,
+        "end": 178.0,
+        "ds": 0.0,
+        "de": 0.0
+      }
+    },
+    "is_ad": true,
+    "ad_confidence": 0.95,
+    "brand_hint": "Heinz ketchup bottle",
+    "reason": "The clip features a Heinz ketchup bottle as the visual focus in a fictional restaurant scene, which is off-topic for the host video's AI workforce discussion.",
+    "raw": "{\n  \"is_ad\": true,\n  \"ad_confidence\": 0.95,\n  \"brand_hint\": \"Heinz ketchup bottle\",\n  \"reason\": \"The clip features a Heinz ketchup bottle as the visual focus in a fictional restaurant scene, which is off-topic for the host video's AI workforce discussion.\"\n}",
+    "gen_seconds": 3.31
+  },
+  {
+    "candidate": {
+      "start": 290.0,
+      "end": 304.5,
+      "duration": 14.5,
+      "fused": 0.4673,
+      "margin": 0.0584,
+      "prog": 0.213,
+      "combined": 0.1051,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.5328947305679321,
+        "audio_loudness": 0.47929850220680237,
+        "black_frames": 0.0,
+        "repetition": 0.0,
+        "speech_music": 0.33226990699768066,
+        "encoding_discontinuity": 0.3618583083152771,
+        "clap_audio": 0.7829277515411377
+      },
+      "snapped": {
+        "start": 290.0,
+        "end": 304.5,
+        "ds": 0.0,
+        "de": 0.0
+      }
+    },
+    "is_ad": true,
+    "ad_confidence": 0.95,
+    "brand_hint": "McDonald's fries and logo",
+    "reason": "The clip prominently features McDonald's branding and product (fries in a branded carton), which is off-topic for the host video's discussion of AI's economic impact.",
+    "raw": "{\n  \"is_ad\": true,\n  \"ad_confidence\": 0.95,\n  \"brand_hint\": \"McDonald's fries and logo\",\n  \"reason\": \"The clip prominently features McDonald's branding and product (fries in a branded carton), which is off-topic for the host video's discussion of AI's economic impact.\"\n}",
+    "gen_seconds": 2.98
+  },
+  {
+    "candidate": {
+      "start": 768.1,
+      "end": 909.2,
+      "duration": 141.1,
+      "fused": 0.5515,
+      "margin": -0.0094,
+      "prog": 0.2581,
+      "combined": 0.0457,
+      "layer2_label": "uncertain",
+      "decision": "ad",
+      "contributions": {
+        "scene_cuts": 0.806291401386261,
+        "audio_loudness": 0.5915223956108093,
+        "black_frames": 0.03752759471535683,
+        "repetition": 0.0006160480552352965,
+        "speech_music": 0.075984425842762,
+        "encoding_discontinuity": 0.31439200043678284,
+        "clap_audio": 0.8853458762168884
+      },
+      "snapped": {
+        "start": 768.1,
+        "end": 909.2,
+        "ds": 0.0,
+        "de": 0.0
+      }
+    },
+    "is_ad": false,
+    "ad_confidence": 0.0,
+    "brand_hint": "",
+    "reason": "The speaker is on stage delivering a lecture on AI's economic impact, and the visuals are consistent with the host video's style (speaker, abstract lighting, b-roll cutaways) and topic keywords.",
+    "raw": "{\n  \"is_ad\": false,\n  \"ad_confidence\": 0.0,\n  \"brand_hint\": \"\",\n  \"reason\": \"The speaker is on stage delivering a lecture on AI's economic impact, and the visuals are consistent with the host video's style (speaker, abstract lighting, b-roll cutaways) and topic keywords.\"\n}",
+    "gen_seconds": 4.16
+  }
+]

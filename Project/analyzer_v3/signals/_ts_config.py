@@ -18,6 +18,7 @@ class Config:
     speech_music_vad_aggressiveness: int = 2
 
     weights: dict = field(default_factory=lambda: {
+        # Original 7 (unchanged sums dominate normal videos)
         "scene_cuts": 0.20,
         "audio_loudness": 0.05,
         "black_frames": 0.15,
@@ -25,10 +26,22 @@ class Config:
         "speech_music": 0.05,
         "encoding_discontinuity": 0.15,
         "clap_audio": 0.25,
+        # v3 additions: video-adaptive novelty signals (see clip_novelty.py
+        # / clap_novelty.py). Each weighted at 0.20 — strong enough to
+        # promote candidates in animation/lecture-style videos where the
+        # prompt-based signals collapse, but small enough that they can
+        # never single-handedly fire a false segment in normal videos.
+        "clip_novelty": 0.20,
+        "clap_novelty": 0.20,
     })
     fuse_threshold: float = 0.30
     min_segment_s: float = 5.0
     merge_gap_s: float = 10.0
+
+    # Novelty centroid trim fraction (drop the most-novel `frac` of
+    # embeddings before re-meaning, so videos where ads occupy a noticeable
+    # fraction don't bias the centroid toward the ads).
+    novelty_centroid_trim_frac: float = 0.20
 
     # frame_match integration (Layer 1.5 boundary refine). Algorithm:
     # for each segment, pick the frame_match event with max IoU with it

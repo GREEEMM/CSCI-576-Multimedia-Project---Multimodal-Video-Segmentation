@@ -1,0 +1,16 @@
+[
+  {
+    "start": 946.9,
+    "end": 962.2,
+    "brand_hint": "",
+    "confidence": 0.0,
+    "reason": "The clip features a stylized animated chicken character in a dimly lit setting, consistent with the host video's visual style and comedic tone, and does not show any commercial elements or off-topic b"
+  },
+  {
+    "start": 1384.4,
+    "end": 1447.7,
+    "brand_hint": "Doritos bag held by a child",
+    "confidence": 0.98,
+    "reason": "The clip features a child holding a Doritos bag, which is a product advertisement unrelated to the host video's topic of Minions and Frozen characters."
+  }
+]
