@@ -1,0 +1,24 @@
+{
+  "video_type": "documentary",
+  "main_topic": "A comprehensive coverage of NASA's Artemis II lunar mission, including launch, in-flight operations, crew activities, and safe splashdown and recovery.",
+  "main_speakers": "NASA mission control personnel, astronauts aboard the spacecraft, and ground crew on the recovery ship.",
+  "visual_style": "A mix of live mission footage, cockpit views, and ground-level recovery shots, with overlays of mission data and timestamps.",
+  "expected_non_content": [
+    "NASA logo watermark",
+    "timestamp overlays",
+    "transition fades between scenes",
+    "audio-only segments with no speech"
+  ],
+  "topic_keywords": [
+    "Artemis II",
+    "lunar mission",
+    "NASA",
+    "spacecraft launch",
+    "crew recovery",
+    "space exploration",
+    "mission control",
+    "splashdown",
+    "astronauts",
+    "spaceflight"
+  ]
+}

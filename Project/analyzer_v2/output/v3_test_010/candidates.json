@@ -1,0 +1,347 @@
+[
+  {
+    "start": 0.2,
+    "end": 8.0,
+    "duration": 7.8,
+    "fused": 0.4413,
+    "margin": 0.0102,
+    "prog": 0.2272,
+    "combined": 0.0543,
+    "layer2_label": "uncertain",
+    "decision": "ad",
+    "contributions": {
+      "scene_cuts": 0.5,
+      "audio_loudness": 0.3134118318557739,
+      "black_frames": 0.25,
+      "repetition": 0.125,
+      "speech_music": 0.6845289468765259,
+      "encoding_discontinuity": 0.5191015005111694,
+      "clap_audio": 0.4394618272781372
+    },
+    "snapped": {
+      "start": 0.2,
+      "end": 8.0,
+      "ds": -1.8,
+      "de": 0.0
+    }
+  },
+  {
+    "start": 46.0,
+    "end": 57.0,
+    "duration": 11.0,
+    "fused": 0.4824,
+    "margin": 0.0042,
+    "prog": 0.2481,
+    "combined": 0.0524,
+    "layer2_label": "uncertain",
+    "decision": "ad",
+    "contributions": {
+      "scene_cuts": 0.7083333134651184,
+      "audio_loudness": 0.362409383058548,
+      "black_frames": 0.6388888955116272,
+      "repetition": 0.3888888657093048,
+      "speech_music": 0.8115465044975281,
+      "encoding_discontinuity": 0.45539426803588867,
+      "clap_audio": 0.18220503628253937
+    },
+    "snapped": {
+      "start": 46.0,
+      "end": 57.0,
+      "ds": 0.0,
+      "de": 0.0
+    }
+  },
+  {
+    "start": 112.0,
+    "end": 229.6,
+    "duration": 117.6,
+    "fused": 0.3877,
+    "margin": 0.0373,
+    "prog": 0.2266,
+    "combined": 0.076,
+    "layer2_label": "uncertain",
+    "decision": "ad",
+    "contributions": {
+      "scene_cuts": 0.2661290466785431,
+      "audio_loudness": 0.3738726079463959,
+      "black_frames": 0.0,
+      "repetition": 0.11469534784555435,
+      "speech_music": 0.1983678936958313,
+      "encoding_discontinuity": 0.15209263563156128,
+      "clap_audio": 0.8995042443275452
+    },
+    "snapped": {
+      "start": 112.0,
+      "end": 229.6,
+      "ds": 0.0,
+      "de": 0.0
+    }
+  },
+  {
+    "start": 262.0,
+    "end": 286.0,
+    "duration": 24.0,
+    "fused": 0.2556,
+    "margin": -0.0029,
+    "prog": 0.2457,
+    "combined": 0.0227,
+    "layer2_label": "uncertain",
+    "decision": "sub",
+    "contributions": {
+      "scene_cuts": 0.5256410241127014,
+      "audio_loudness": 0.5920047760009766,
+      "black_frames": 0.0,
+      "repetition": 0.014245014637708664,
+      "speech_music": 0.3804601728916168,
+      "encoding_discontinuity": 0.4217163920402527,
+      "clap_audio": 0.001105205505155027
+    },
+    "snapped": null
+  },
+  {
+    "start": 358.0,
+    "end": 363.0,
+    "duration": 5.0,
+    "fused": 0.3732,
+    "margin": -0.0179,
+    "prog": 0.2377,
+    "combined": 0.0194,
+    "layer2_label": "uncertain",
+    "decision": "sub",
+    "contributions": {
+      "scene_cuts": 1.0,
+      "audio_loudness": 0.5031652450561523,
+      "black_frames": 0.0,
+      "repetition": 0.4761904776096344,
+      "speech_music": 0.5711076855659485,
+      "encoding_discontinuity": 0.41277414560317993,
+      "clap_audio": 0.006272808648645878
+    },
+    "snapped": null
+  },
+  {
+    "start": 404.0,
+    "end": 412.0,
+    "duration": 8.0,
+    "fused": 0.5102,
+    "margin": -0.0097,
+    "prog": 0.2568,
+    "combined": 0.0414,
+    "layer2_label": "uncertain",
+    "decision": "sub",
+    "contributions": {
+      "scene_cuts": 0.75,
+      "audio_loudness": 0.32038408517837524,
+      "black_frames": 0.7666666507720947,
+      "repetition": 0.5,
+      "speech_music": 0.9640661478042603,
+      "encoding_discontinuity": 0.5039399266242981,
+      "clap_audio": 0.11527011543512344
+    },
+    "snapped": null
+  },
+  {
+    "start": 564.0,
+    "end": 573.0,
+    "duration": 9.0,
+    "fused": 0.3097,
+    "margin": -0.0068,
+    "prog": 0.246,
+    "combined": 0.0241,
+    "layer2_label": "uncertain",
+    "decision": "sub",
+    "contributions": {
+      "scene_cuts": 0.7272727489471436,
+      "audio_loudness": 0.5112497806549072,
+      "black_frames": 0.0,
+      "repetition": 0.0,
+      "speech_music": 0.4308738708496094,
+      "encoding_discontinuity": 0.4712974727153778,
+      "clap_audio": 0.0
+    },
+    "snapped": null
+  },
+  {
+    "start": 639.3,
+    "end": 669.3,
+    "duration": 30.0,
+    "fused": 0.6193,
+    "margin": 0.0425,
+    "prog": 0.2302,
+    "combined": 0.1045,
+    "layer2_label": "uncertain",
+    "decision": "ad",
+    "contributions": {
+      "scene_cuts": 1.0,
+      "audio_loudness": 0.1575651466846466,
+      "black_frames": 0.20000000298023224,
+      "repetition": 0.05000000074505806,
+      "speech_music": 0.6546638607978821,
+      "encoding_discontinuity": 0.45030394196510315,
+      "clap_audio": 0.7529410123825073
+    },
+    "snapped": {
+      "start": 639.3,
+      "end": 669.3,
+      "ds": -0.7,
+      "de": -1.1
+    }
+  },
+  {
+    "start": 763.0,
+    "end": 768.0,
+    "duration": 5.0,
+    "fused": 0.3443,
+    "margin": 0.0047,
+    "prog": 0.2355,
+    "combined": 0.0391,
+    "layer2_label": "uncertain",
+    "decision": "sub",
+    "contributions": {
+      "scene_cuts": 0.699999988079071,
+      "audio_loudness": 0.5976096391677856,
+      "black_frames": 0.0,
+      "repetition": 0.222222238779068,
+      "speech_music": 0.4849335253238678,
+      "encoding_discontinuity": 0.6567821502685547,
+      "clap_audio": 0.0
+    },
+    "snapped": null
+  },
+  {
+    "start": 810.0,
+    "end": 823.0,
+    "duration": 13.0,
+    "fused": 0.4622,
+    "margin": -0.0028,
+    "prog": 0.2455,
+    "combined": 0.0434,
+    "layer2_label": "uncertain",
+    "decision": "sub",
+    "contributions": {
+      "scene_cuts": 0.9285714030265808,
+      "audio_loudness": 0.43023520708084106,
+      "black_frames": 0.5476190447807312,
+      "repetition": 0.2698412835597992,
+      "speech_music": 0.8072146773338318,
+      "encoding_discontinuity": 0.29203251004219055,
+      "clap_audio": 0.07718442380428314
+    },
+    "snapped": null
+  },
+  {
+    "start": 836.0,
+    "end": 841.0,
+    "duration": 5.0,
+    "fused": 0.2882,
+    "margin": 0.028,
+    "prog": 0.2344,
+    "combined": 0.0569,
+    "layer2_label": "uncertain",
+    "decision": "ad",
+    "contributions": {
+      "scene_cuts": 0.5,
+      "audio_loudness": 0.6230648159980774,
+      "black_frames": 0.0,
+      "repetition": 0.0,
+      "speech_music": 0.48664790391921997,
+      "encoding_discontinuity": 0.5966266393661499,
+      "clap_audio": 0.0
+    },
+    "snapped": {
+      "start": 836.0,
+      "end": 841.0,
+      "ds": 0.0,
+      "de": 0.0
+    }
+  },
+  {
+    "start": 922.0,
+    "end": 927.0,
+    "duration": 5.0,
+    "fused": 0.2868,
+    "margin": -0.0012,
+    "prog": 0.2387,
+    "combined": 0.0275,
+    "layer2_label": "uncertain",
+    "decision": "sub",
+    "contributions": {
+      "scene_cuts": 0.5,
+      "audio_loudness": 0.5982089042663574,
+      "black_frames": 0.0,
+      "repetition": 0.0,
+      "speech_music": 0.5768895745277405,
+      "encoding_discontinuity": 0.43701961636543274,
+      "clap_audio": 0.07792113721370697
+    },
+    "snapped": null
+  },
+  {
+    "start": 1104.0,
+    "end": 1132.2,
+    "duration": 28.2,
+    "fused": 0.5621,
+    "margin": 0.0144,
+    "prog": 0.237,
+    "combined": 0.0706,
+    "layer2_label": "uncertain",
+    "decision": "ad",
+    "contributions": {
+      "scene_cuts": 0.9729729890823364,
+      "audio_loudness": 0.2506621479988098,
+      "black_frames": 0.0,
+      "repetition": 0.006006006151437759,
+      "speech_music": 0.3278682827949524,
+      "encoding_discontinuity": 0.4353374242782593,
+      "clap_audio": 0.75570148229599
+    },
+    "snapped": {
+      "start": 1104.0,
+      "end": 1132.2,
+      "ds": 0.0,
+      "de": 0.0
+    }
+  },
+  {
+    "start": 1334.0,
+    "end": 1342.0,
+    "duration": 8.0,
+    "fused": 0.3187,
+    "margin": -0.0057,
+    "prog": 0.2496,
+    "combined": 0.0262,
+    "layer2_label": "uncertain",
+    "decision": "sub",
+    "contributions": {
+      "scene_cuts": 0.6666666865348816,
+      "audio_loudness": 0.5464128255844116,
+      "black_frames": 0.0,
+      "repetition": 0.012345679104328156,
+      "speech_music": 0.5625874996185303,
+      "encoding_discontinuity": 0.5471611022949219,
+      "clap_audio": 0.0
+    },
+    "snapped": null
+  },
+  {
+    "start": 1466.0,
+    "end": 1474.0,
+    "duration": 8.0,
+    "fused": 0.372,
+    "margin": 0.0058,
+    "prog": 0.2243,
+    "combined": 0.043,
+    "layer2_label": "uncertain",
+    "decision": "sub",
+    "contributions": {
+      "scene_cuts": 0.5,
+      "audio_loudness": 0.25935685634613037,
+      "black_frames": 0.20000000298023224,
+      "repetition": 0.02222222276031971,
+      "speech_music": 0.4117828905582428,
+      "encoding_discontinuity": 0.19988849759101868,
+      "clap_audio": 0.4905626177787781
+    },
+    "snapped": null
+  }
+]

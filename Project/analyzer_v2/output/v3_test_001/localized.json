@@ -1,0 +1,23 @@
+[
+  {
+    "start": 106.4,
+    "end": 225.1,
+    "brand_hint": "iPhone advertisement with split-screen visuals comparing 'your phone' vs. 'iPhone'",
+    "confidence": 0.95,
+    "reason": "The clip features a commercial-style split-screen ad for iPhone, directly contrasting 'your phone' with 'iPhone', which is off-topic for the host video's lecture on human brain evolution and happiness"
+  },
+  {
+    "start": 629.2,
+    "end": 659.2,
+    "brand_hint": "Lay's chips and Pepsi products prominently displayed",
+    "confidence": 0.95,
+    "reason": "The clip features a commercial-style scene with Lay's chips and Pepsi products, upbeat narration about chip flavors, and a visual break from the TED Talk's visual style."
+  },
+  {
+    "start": 1094.5,
+    "end": 1115.6,
+    "brand_hint": "red bag of Doritos chips",
+    "confidence": 0.95,
+    "reason": "The clip features a product close-up (Doritos bag) and audio mentioning beer, which is off-topic for the TED Talk on brain evolution and happiness."
+  }
+]

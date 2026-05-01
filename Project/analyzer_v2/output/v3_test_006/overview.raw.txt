@@ -1,0 +1,23 @@
+{
+  "video_type": "lecture",
+  "main_topic": "The impact of AI on the American workforce and economy, and the need for policy and societal adaptation to avoid decline.",
+  "main_speakers": "A single speaker, likely a policy expert or public intellectual, delivering a talk on AI's economic and social consequences.",
+  "visual_style": "Speaker on stage with dark background and abstract lighting; occasional cutaways to illustrative or comedic b-roll (e.g., ketchup commercial, people holding bottles).",
+  "expected_non_content": [
+    "b-roll cutaways",
+    "ASR silence gaps",
+    "transition wipes"
+  ],
+  "topic_keywords": [
+    "AI",
+    "automation",
+    "workforce displacement",
+    "economic policy",
+    "China competition",
+    "labor market",
+    "education",
+    "income support",
+    "AI economy transition",
+    "political upheaval"
+  ]
+}

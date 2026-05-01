@@ -1,0 +1,23 @@
+{
+  "video_type": "lecture",
+  "main_topic": "Advanced techniques for enhancing and controlling large language models (LLMs), including prompt engineering, few-shot prompting, and building agentic AI systems for practical applications.",
+  "main_speakers": "A single instructor presenting from a university lecture setting, likely at Stanford, discussing AI engineering concepts.",
+  "visual_style": "Speaker on stage with presentation slides visible behind them, showing technical content and diagrams.",
+  "expected_non_content": [
+    "channel intro card",
+    "transition wipes",
+    "ASR silence gaps"
+  ],
+  "topic_keywords": [
+    "LLM augmentation",
+    "prompt engineering",
+    "few-shot prompting",
+    "agentic AI",
+    "large language models",
+    "AI engineering",
+    "Stanford CS230",
+    "AI startups",
+    "foundation models",
+    "AI control"
+  ]
+}

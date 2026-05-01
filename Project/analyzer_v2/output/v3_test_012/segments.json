@@ -1,0 +1,90 @@
+[
+  {
+    "start": 0.0,
+    "end": 100.1,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  },
+  {
+    "start": 100.1,
+    "end": 106.0,
+    "category": "non-content",
+    "type": "sponsorship",
+    "title": "Ad",
+    "confidence": 0.0
+  },
+  {
+    "start": 106.0,
+    "end": 276.3,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  },
+  {
+    "start": 276.3,
+    "end": 335.7,
+    "category": "non-content",
+    "type": "sponsorship",
+    "title": "Ad: Starbucks logo visible in background",
+    "confidence": 0.95
+  },
+  {
+    "start": 335.7,
+    "end": 504.5,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  },
+  {
+    "start": 504.5,
+    "end": 513.0,
+    "category": "non-content",
+    "type": "sponsorship",
+    "title": "Ad",
+    "confidence": 0.0
+  },
+  {
+    "start": 513.0,
+    "end": 690.0,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  },
+  {
+    "start": 690.0,
+    "end": 718.9,
+    "category": "non-content",
+    "type": "sponsorship",
+    "title": "Ad: Pepsi soda can with logo",
+    "confidence": 0.95
+  },
+  {
+    "start": 718.9,
+    "end": 1133.2,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  },
+  {
+    "start": 1133.2,
+    "end": 1185.6,
+    "category": "non-content",
+    "type": "sponsorship",
+    "title": "Ad: Applewood logo on shirt",
+    "confidence": 0.95
+  },
+  {
+    "start": 1185.6,
+    "end": 1390.91,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  }
+]

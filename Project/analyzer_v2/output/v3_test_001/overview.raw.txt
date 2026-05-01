@@ -1,0 +1,24 @@
+{
+  "video_type": "lecture",
+  "main_topic": "A TED Talk exploring the evolution of the human brain, the nature of happiness, and how our desires and fears are often exaggerated by our capacity for self-generated satisfaction.",
+  "main_speakers": "A single speaker, presumably Leonardo Silva, presenting on a TED stage with visual aids and audience interaction.",
+  "visual_style": "Speaker on stage with a large screen backdrop, occasional b-roll or visual aids (e.g., Monet prints, charts), typical TED Talk lighting and staging.",
+  "expected_non_content": [
+    "channel intro card",
+    "transition wipes",
+    "audience applause",
+    "TED logo overlay"
+  ],
+  "topic_keywords": [
+    "human brain evolution",
+    "happiness",
+    "self-generated satisfaction",
+    "TED Talk",
+    "psychology",
+    "evolutionary biology",
+    "behavioral economics",
+    "cognitive bias",
+    "fear and desire",
+    "experience vs. materialism"
+  ]
+}

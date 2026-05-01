@@ -1,0 +1,23 @@
+{
+  "video_type": "animated children's show",
+  "main_topic": "Peppa Pig and her family visit Granny and Grandpa Pig's house for lunch, engage in gardening, prepare a meal, and play games while dealing with minor mishaps like hiccups and wasps.",
+  "main_speakers": "Peppa Pig, George Pig, Granny Pig, Grandpa Pig, and Daddy Pig — all anthropomorphic pigs in a cartoon setting.",
+  "visual_style": "Bright, colorful 2D animation with simple, rounded character designs and a cheerful, family-friendly aesthetic.",
+  "expected_non_content": [
+    "background music",
+    "silence gaps",
+    "hallucination_only segments"
+  ],
+  "topic_keywords": [
+    "children's animation",
+    "family outing",
+    "garden vegetables",
+    "lunch preparation",
+    "playtime",
+    "hiccups",
+    "dinosaur toys",
+    "trolley play",
+    "picnic",
+    "wasp encounter"
+  ]
+}

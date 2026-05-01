@@ -1,0 +1,37 @@
+[
+  {
+    "start": 100.1,
+    "end": 106.0,
+    "brand_hint": "",
+    "confidence": 0.0,
+    "reason": "The clip shows a rocket launch with smoke trail against blue sky, consistent with NASA Artemis II mission visuals and host video topic."
+  },
+  {
+    "start": 276.3,
+    "end": 335.7,
+    "brand_hint": "Starbucks logo visible in background",
+    "confidence": 0.95,
+    "reason": "The presence of a Starbucks logo, unrelated to the NASA Artemis II mission topic, indicates an inserted advertisement."
+  },
+  {
+    "start": 504.5,
+    "end": 513.0,
+    "brand_hint": "",
+    "confidence": 0.0,
+    "reason": "The clip shows astronauts inside a spacecraft with national flags, matching the host video's topic of NASA's Artemis II mission and its visual style."
+  },
+  {
+    "start": 690.0,
+    "end": 718.9,
+    "brand_hint": "Pepsi soda can with logo",
+    "confidence": 0.95,
+    "reason": "The clip prominently features a Pepsi soda can overlaid on space mission footage, which is an off-topic commercial product not related to the NASA Artemis II mission topic."
+  },
+  {
+    "start": 1133.2,
+    "end": 1185.6,
+    "brand_hint": "Applewood logo on shirt",
+    "confidence": 0.95,
+    "reason": "The clip features a sports scene with a visible 'Applewood' logo on a shirt, which is unrelated to the host video's topic of NASA's Artemis II lunar mission."
+  }
+]

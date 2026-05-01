@@ -1,0 +1,24 @@
+{
+  "video_type": "documentary",
+  "main_topic": "A real-time or retrospective documentary coverage of NASA's Artemis II lunar mission, including launch, in-flight activities, and crew return to Earth.",
+  "main_speakers": "NASA mission control personnel, astronauts aboard the spacecraft, and ground crew on the flight deck.",
+  "visual_style": "A mix of live mission footage, cockpit views, and ground-level shots of the spacecraft and recovery operations.",
+  "expected_non_content": [
+    "NASA logo watermark",
+    "Pepsi logo overlay",
+    "Timestamp overlay",
+    "Transition wipes"
+  ],
+  "topic_keywords": [
+    "Artemis II",
+    "NASA",
+    "lunar mission",
+    "spacecraft",
+    "astronauts",
+    "launch",
+    "reentry",
+    "mission control",
+    "spaceflight",
+    "moon"
+  ]
+}

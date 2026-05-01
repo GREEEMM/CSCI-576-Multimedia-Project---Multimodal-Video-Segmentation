@@ -1,0 +1,30 @@
+[
+  {
+    "start": 265.6,
+    "end": 288.4,
+    "brand_hint": "McDonald's logo with 'i'm lovin' it' slogan",
+    "confidence": 0.98,
+    "reason": "The clip visually features the McDonald's brand logo and slogan, which is off-topic for the host video's lecture on AI prompt engineering."
+  },
+  {
+    "start": 503.2,
+    "end": 519.0,
+    "brand_hint": "",
+    "confidence": 0.0,
+    "reason": "The clip shows a lecture slide discussing LLM control challenges, with a Stanford logo visible, matching the host video's topic and visual style."
+  },
+  {
+    "start": 1106.2,
+    "end": 1141.9,
+    "brand_hint": "Nike logo visible on screen",
+    "confidence": 0.95,
+    "reason": "The clip features a Nike logo prominently displayed alongside fitness-related visuals, which is unrelated to the host video's topic of agentic AI and prompt engineering."
+  },
+  {
+    "start": 1635.4,
+    "end": 1691.0,
+    "brand_hint": "All New Vanilla Pro",
+    "confidence": 0.95,
+    "reason": "The clip displays a product name 'All New Vanilla Pro' prominently on screen, which is unrelated to the host video's topic of prompt engineering for agentic AI systems."
+  }
+]

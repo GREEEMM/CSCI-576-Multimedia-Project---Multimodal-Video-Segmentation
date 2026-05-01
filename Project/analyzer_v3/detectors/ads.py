@@ -33,6 +33,50 @@ from analyzer_v3.detectors import ad_boundary_refine
 logger = logging.getLogger(__name__)
 
 
+def _drop_host_keyword_hallucinations(ads_raw: list[dict], overview_path: Path,
+                                        verbose: bool = True) -> list[dict]:
+    """Filter VLM is_ad=True candidates whose brand_hint references host
+    topic_keywords (e.g. "Minions" / "LASER" in a Despicable Me video).
+
+    Generic principle, not test-set tuned: when VLM's "brand_hint" is
+    actually the host's own characters / show elements, the candidate is
+    a visual hallucination on cartoon/show content that LOOKS ad-like
+    (in-universe NBC Jumbotron, video-game weapon-select screen, etc.),
+    not a real inserted commercial.
+
+    Real-ad brand_hints reference EXTERNAL brands / products that the
+    host overview never mentions ("iPhone", "Doritos", "Heinz", "IKEA").
+    Cross-reference VLM's brand_hint against `topic_keywords` from
+    overview.json — if any keyword (≥ 4 chars to avoid generic-word
+    coincidence) appears as a whole word in the brand_hint, drop.
+    """
+    if not overview_path.exists():
+        return ads_raw
+    overview = json.loads(overview_path.read_text())
+    keywords = [str(k).strip().lower() for k in overview.get("topic_keywords", [])]
+    keywords = [k for k in keywords if len(k) >= 4]  # skip "spy" / "ad" etc.
+    if not keywords:
+        return ads_raw
+
+    import re
+    out = []
+    for a in ads_raw:
+        bh = (a.get("brand_hint") or "").lower()
+        match = next(
+            (k for k in keywords
+             if re.search(r"\b" + re.escape(k) + r"\b", bh)),
+            None,
+        )
+        if match is not None:
+            if verbose:
+                print(f"  [ads] drop hallucination ad [{a['start']:.1f},"
+                      f"{a['end']:.1f}] — brand_hint cites host topic keyword "
+                      f"{match!r}: {a.get('brand_hint','')[:60]!r}")
+            continue
+        out.append(a)
+    return out
+
+
 def detect(video_id: str, *, force: bool = False,
             verbose: bool = True) -> list[dict]:
     """Run v2 ad pipeline on the video, return list of ad segments
@@ -56,6 +100,11 @@ def detect(video_id: str, *, force: bool = False,
         raise RuntimeError(f"v2 pipeline did not produce {localized_path}")
 
     ads_raw = json.loads(localized_path.read_text())
+    # Filter out VLM-hallucination ads where brand_hint cites host topic
+    # keywords (e.g. "Minions" / "LASER" inside a Despicable Me video).
+    overview_path = out_dir / "overview.json"
+    ads_raw = _drop_host_keyword_hallucinations(ads_raw, overview_path,
+                                                  verbose=verbose)
     out: list[dict] = []
     for a in ads_raw:
         brand = (a.get("brand_hint") or "").strip()
@@ -67,17 +116,18 @@ def detect(video_id: str, *, force: bool = False,
             "category": "non-content",
             "title": title,
             "confidence": round(float(a.get("confidence", 0.9)), 3),
+            # Original duration before any v3 refinement — used by run.py's
+            # spurious-ad guard so that a refiner expansion can't slip a
+            # short Fix-A artifact past the "short + empty brand" rule.
+            "_orig_duration": round(float(a["end"]) - float(a["start"]), 3),
         })
-    # v3 boundary refinement: walk outward from v2's prediction while content
-    # remains more ad-like than program-like (CLIP+CLAP embedding similarity).
-    # Fixes v2.1's systematic INWARD bias from frame_match snapping past fades.
-    #
-    # Important: only refine HIGH-confidence ads. Low-confidence (conf<0.5)
-    # are likely Fix-A artifacts; expanding them past 20s would slip them
-    # past run.py's "short + empty brand" guard and turn them into FPs.
-    high_conf = [a for a in out if a.get("confidence", 1.0) >= 0.5]
-    if high_conf:
-        ad_boundary_refine.refine_all(high_conf, video_id, verbose=verbose)
+    # v3 boundary refinement: walk outward from the original prediction
+    # while content remains more ad-like than program-like (CLIP+CLAP
+    # embedding similarity). Fixes the inward bias from frame_match
+    # snapping past fades. We refine ALL surviving candidates; run.py's
+    # spurious-ad guard uses _orig_duration to make pre-refine decisions
+    # so an expansion can't sneak short Fix-A artifacts past the guard.
+    ad_boundary_refine.refine_all(out, video_id, verbose=verbose)
     if verbose:
         print(f"  [ads] {len(out)} ads (post-refine):")
         for s in out:

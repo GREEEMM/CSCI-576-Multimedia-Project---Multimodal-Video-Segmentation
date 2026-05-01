@@ -1,0 +1,58 @@
+[
+  {
+    "start": 0.0,
+    "end": 106.4,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  },
+  {
+    "start": 106.4,
+    "end": 225.1,
+    "category": "non-content",
+    "type": "sponsorship",
+    "title": "Ad: iPhone advertisement with split-screen visuals comparing 'your phone' vs. 'iPhone'",
+    "confidence": 0.95
+  },
+  {
+    "start": 225.1,
+    "end": 629.2,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  },
+  {
+    "start": 629.2,
+    "end": 659.2,
+    "category": "non-content",
+    "type": "sponsorship",
+    "title": "Ad: Lay's chips and Pepsi products prominently displayed",
+    "confidence": 0.95
+  },
+  {
+    "start": 659.2,
+    "end": 1094.5,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  },
+  {
+    "start": 1094.5,
+    "end": 1115.6,
+    "category": "non-content",
+    "type": "sponsorship",
+    "title": "Ad: red bag of Doritos chips",
+    "confidence": 0.95
+  },
+  {
+    "start": 1115.6,
+    "end": 1458.6,
+    "category": "core-content",
+    "type": "chapter",
+    "title": "Core content",
+    "confidence": 0.5
+  }
+]
