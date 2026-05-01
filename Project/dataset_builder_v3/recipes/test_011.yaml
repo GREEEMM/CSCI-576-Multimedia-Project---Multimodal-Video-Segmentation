@@ -1,0 +1,8 @@
+# test_011 — repetition 专项
+# base: test_004 (Stanford lecture, ads at 260-290, 1096-1142, 1632-1692, dur 1936)
+# 两个 repetition 段，src 与 dst 都落在 ads gap 里。重编码后 byte hash 变化、视觉一致。
+test_id: test_011
+base: test_004
+insertions:
+  - {kind: repetition, at:  800.0, src_start:  320.0, src_end:  350.0}   # 30s rep
+  - {kind: repetition, at: 1300.0, src_start:  400.0, src_end:  415.0}   # 15s rep

@@ -23,17 +23,16 @@ from pathlib import Path
 
 import numpy as np
 
-# --- imports from analyzer_v2 (reuse CLIP infra; no code dup) -------------
 import sys
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from analyzer_v2.config import (
+from analyzer_v3.config import (
     CLIP_EMB_CACHE_DIR, GT_DIR, OUTPUT_DIR, SHOTS_CACHE_DIR, video_path,
 )
-from analyzer_v2.shots import get_shot_boundaries
-from analyzer_v2.signals.clip_rerank import _text_embeddings, score_segment
-from analyzer_v2.signals._util import ffprobe_duration
+from analyzer_v3.shots import get_shot_boundaries
+from analyzer_v3.signals.clip_rerank import _text_embeddings, score_segment
+from analyzer_v3.signals._util import ffprobe_duration
 
 
 OUT_DIR = Path(__file__).parent / "probe_shot_clip_out"

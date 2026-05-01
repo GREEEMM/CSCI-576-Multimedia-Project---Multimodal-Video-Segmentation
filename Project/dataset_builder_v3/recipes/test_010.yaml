@@ -1,0 +1,9 @@
+# test_010 — silence_black 专项
+# base: test_001 (TED, ads at 106-224, 628-660, 1088-1117)
+# 三个 silence_black 段，落在 ads 的 gap 里，每段 5 秒
+test_id: test_010
+base: test_001
+insertions:
+  - {kind: silence_black, at:   50.0, duration: 5.0}
+  - {kind: silence_black, at:  400.0, duration: 5.0}
+  - {kind: silence_black, at:  800.0, duration: 5.0}

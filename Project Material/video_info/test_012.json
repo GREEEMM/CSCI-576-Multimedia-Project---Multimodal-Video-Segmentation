@@ -1,0 +1,75 @@
+{
+  "video_filename": "test_012.mp4",
+  "original_video_duration_seconds": 1200.355,
+  "original_video_duration_formatted": "00:20:00.355",
+  "original_video_resolution": "640x360",
+  "output_filename": "test_012.mp4",
+  "output_duration_seconds": 1390.909,
+  "output_duration_formatted": "00:23:10.909",
+  "total_ads_duration_seconds": 150.256,
+  "num_ads_inserted": 3,
+  "inserted_ads": [
+    {
+      "ad_index": 1,
+      "ad_filename": "ads_007.mp4",
+      "ad_duration_seconds": 60.047,
+      "original_video_insert_at_seconds": 270.686,
+      "original_video_insert_at_formatted": "00:04:30.686",
+      "final_video_ad_start_seconds": 275.686,
+      "final_video_ad_start_formatted": "00:04:35.686",
+      "final_video_ad_end_seconds": 335.733,
+      "final_video_ad_end_formatted": "00:05:35.733"
+    },
+    {
+      "ad_index": 2,
+      "ad_filename": "ads_015.mp4",
+      "ad_duration_seconds": 30.093,
+      "original_video_insert_at_seconds": 618.556,
+      "original_video_insert_at_formatted": "00:10:18.556",
+      "final_video_ad_start_seconds": 688.603,
+      "final_video_ad_start_formatted": "00:11:28.603",
+      "final_video_ad_end_seconds": 718.696,
+      "final_video_ad_end_formatted": "00:11:58.696"
+    },
+    {
+      "ad_index": 3,
+      "ad_filename": "ads_013.mp4",
+      "ad_duration_seconds": 60.116,
+      "original_video_insert_at_seconds": 1025.109,
+      "original_video_insert_at_formatted": "00:17:05.109",
+      "final_video_ad_start_seconds": 1125.249,
+      "final_video_ad_start_formatted": "00:18:45.249",
+      "final_video_ad_end_seconds": 1185.365,
+      "final_video_ad_end_formatted": "00:19:45.365"
+    }
+  ],
+  "timeline_segments": [],
+  "non_content_segments": [
+    {
+      "type": "silence_black",
+      "start": 100.056,
+      "end": 105.056,
+      "source": "synthetic"
+    },
+    {
+      "type": "silence_black",
+      "start": 505.156,
+      "end": 510.156,
+      "source": "synthetic"
+    },
+    {
+      "type": "repetition",
+      "start": 1260.0,
+      "end": 1290.0,
+      "source": "synthetic",
+      "ref_start": 810.0,
+      "ref_end": 840.0
+    }
+  ],
+  "synthesized_from": {
+    "base": "test_002",
+    "recipe": "test_012.yaml",
+    "n_insertions": 3
+  },
+  "timeline_segments_stale_note": "removed by dataset_builder_v3.synth; reconstruct from inserted_ads + non_content_segments if needed"
+}

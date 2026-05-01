@@ -118,5 +118,13 @@
       "original_video_start_seconds": 1556.491,
       "original_video_end_seconds": 1800.032
     }
+  ],
+  "non_content_segments": [
+    {
+      "type": "intro",
+      "start": 0.0,
+      "end": 5.0,
+      "source": "eyeball"
+    }
   ]
 }

@@ -35,6 +35,8 @@ Project/analyzer_v1/output/
 Project/analyzer_v2/output/*/slices/
 Project/analyzer_v2/output/*/overview_preview.mp4
 Project/analyzer_v2/output/logs/
+# v3 — regenerable per-video outputs (segments + ad-pipeline intermediates)
+Project/analyzer_v3/output/
 
 # ─── Experiment output heavy dirs (keep summary.md / small json) ─────────
 Project/experiments/fullvideo_vlm_spike/*.log

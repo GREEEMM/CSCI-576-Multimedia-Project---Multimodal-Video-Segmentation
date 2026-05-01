@@ -1,0 +1,230 @@
+"""analyzer_v3 — full pipeline driver.
+
+Runs all 5 non-content detectors + content segmenter + VLM titler:
+  silence_black + repetition + intro/outro + ads (v2 lift)
+  → priority merge → chapter subdivision + titler
+  → segments.json (v3 schema covering [0, duration])
+
+Usage (from Project/):
+    .venv/bin/python -m analyzer_v3.run test_001
+    .venv/bin/python -m analyzer_v3.run test_001 test_002 test_003
+
+Each video produces:
+  analyzer_v3/output/<video_id>/segments.json   final v3 schema
+  analyzer_v3/output/<video_id>/eval.json       per-type IoU report
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+SOURCE_VIDEO_DIR = REPO / "Project Material" / "videos_with_ads"
+SOURCE_INFO_DIR = REPO / "Project Material" / "video_info"
+OUT_ROOT = Path(__file__).resolve().parent / "output"
+
+from analyzer_v3.detectors import silence_black as det_sb
+from analyzer_v3.detectors import repetition as det_rep
+from analyzer_v3.detectors import intro_outro as det_io
+from analyzer_v3.detectors import ads as det_ads
+from analyzer_v3.detectors import content as det_content
+from analyzer_v3 import eval as eval_mod
+from analyzer_v3.pipeline import (
+    PRIORITY, ffprobe_duration, fill_with_chapters, merge_with_priority,
+)
+
+
+def _filter_spurious_ads(ads: list[dict], non_content: list[dict]) -> list[dict]:
+    """Drop ads that are likely v2.1 Fix-A artifacts:
+      - low conf (< 0.5) AND overlap with silence_black/repetition ≥ 1s →
+        the silence/rep detector already explains the Stage 1 signal
+      - low conf AND overlaps intro/outro → intro/outro is more specific
+      - low conf AND empty brand_hint AND short (< 20s) → Fix-A on a quiet
+        moment with no concrete brand recognition (tuned on dev: catches
+        FP at test_003/test_004 16s; preserves test_005 35s TP)
+    """
+    out: list[dict] = []
+    for a in ads:
+        conf = a.get("confidence", 1.0)
+        if conf >= 0.5:
+            out.append(a)
+            continue
+        ad_dur = max(0.001, a["end"] - a["start"])
+        title = a.get("title", "")
+        empty_brand = title == "Advertisement"   # ads.detect emits this when brand_hint is empty
+
+        spurious = False
+
+        # Rule A: overlap with silence_black/repetition
+        for nc in non_content:
+            if nc["type"] not in ("silence_black", "repetition"):
+                continue
+            inter = max(0.0,
+                        min(a["end"], nc["end"]) - max(a["start"], nc["start"]))
+            if inter >= 1.0:
+                print(f"  [ads] drop low-conf ad [{a['start']:.1f},"
+                      f"{a['end']:.1f}] conf={conf:.2f} — explained by "
+                      f"{nc['type']} [{nc['start']:.1f},{nc['end']:.1f}] "
+                      f"(overlap {inter:.1f}s)")
+                spurious = True
+                break
+        if spurious:
+            continue
+
+        # Rule B: fully inside intro/outro
+        for nc in non_content:
+            if nc["type"] not in ("intro", "outro"):
+                continue
+            if nc["start"] <= a["start"] and a["end"] <= nc["end"]:
+                print(f"  [ads] drop low-conf ad [{a['start']:.1f},"
+                      f"{a['end']:.1f}] conf={conf:.2f} — fully inside "
+                      f"{nc['type']} [{nc['start']:.1f},{nc['end']:.1f}]")
+                spurious = True
+                break
+        if spurious:
+            continue
+
+        # Rule C: short Fix-A pattern with no brand recognition
+        if empty_brand and ad_dur < 20.0:
+            print(f"  [ads] drop low-conf ad [{a['start']:.1f},"
+                  f"{a['end']:.1f}] conf={conf:.2f} — short ({ad_dur:.0f}s) "
+                  f"with no brand_hint (Fix-A artifact pattern)")
+            continue
+
+        out.append(a)
+    return out
+
+
+def run_one(video_id: str, *,
+             skip_repetition: bool = False,
+             skip_silence_black: bool = False,
+             skip_intro_outro: bool = False,
+             skip_ads: bool = False,
+             skip_content: bool = False,
+             force_ads: bool = False) -> dict:
+    print(f"\n{'='*70}\n>>> {video_id}")
+    video = SOURCE_VIDEO_DIR / f"{video_id}.mp4"
+    info = SOURCE_INFO_DIR / f"{video_id}.json"
+    if not video.exists():
+        sys.exit(f"video missing: {video}")
+
+    t_total = time.time()
+    duration = ffprobe_duration(video)
+    non_content: list[dict] = []
+
+    if not skip_silence_black:
+        sb = det_sb.detect(video)
+        print(f"  [silence_black] {len(sb)} segs: " +
+              ", ".join(f"[{s['start']:.1f},{s['end']:.1f}]" for s in sb))
+        non_content.extend(sb)
+
+    if not skip_repetition:
+        rep = det_rep.detect(video)
+        for r in rep:
+            print(f"  [repetition] [{r['start']:.1f},{r['end']:.1f}] "
+                  f"⇐ ref [{r.get('ref_start','?')},{r.get('ref_end','?')}]")
+        non_content.extend(rep)
+
+    if not skip_intro_outro:
+        io = det_io.detect(video, video_id, duration=duration)
+        for s in io:
+            print(f"  [intro_outro] {s['type']} [{s['start']:.1f},"
+                  f"{s['end']:.1f}] conf={s['confidence']:.2f} "
+                  f"title={s['title']!r}")
+        non_content.extend(io)
+
+    if not skip_ads:
+        ads = det_ads.detect(video_id, force=force_ads)
+        ads = _filter_spurious_ads(ads, non_content)
+        non_content.extend(ads)
+
+    merged = merge_with_priority(non_content)
+    if len(merged) != len(non_content):
+        print(f"  [merge] {len(non_content)} → {len(merged)} after priority "
+              f"resolution")
+
+    # Chapter subdivision: build placeholder ranges between non-content,
+    # then content detector turns each into 1+ titled chapters.
+    chapter_placeholders = []
+    cursor = 0.0
+    for s in sorted(merged, key=lambda x: x["start"]):
+        if s["start"] - cursor > 0.05:
+            chapter_placeholders.append({
+                "start": round(cursor, 3),
+                "end": round(s["start"], 3),
+            })
+        cursor = s["end"]
+    if duration - cursor > 0.05:
+        chapter_placeholders.append({
+            "start": round(cursor, 3),
+            "end": round(duration, 3),
+        })
+
+    if skip_content or not chapter_placeholders:
+        all_segs = fill_with_chapters(merged, duration,
+                                        placeholder_title="TBD")
+    else:
+        chapter_segs = det_content.process_chapters(
+            chapter_placeholders, video, video_id, verbose=True)
+        all_segs = sorted(merged + chapter_segs, key=lambda s: s["start"])
+
+    out_dir = OUT_ROOT / video_id
+    out_dir.mkdir(parents=True, exist_ok=True)
+    seg_path = out_dir / "segments.json"
+    seg_path.write_text(json.dumps({
+        "video_id": video_id,
+        "duration": round(duration, 3),
+        "analyzer_version": "v3.0",
+        "segments": all_segs,
+    }, indent=2))
+    print(f"\n  wrote: {seg_path} ({len(all_segs)} segments)")
+    print(f"  total: {time.time() - t_total:.1f}s")
+
+    report = eval_mod.evaluate(seg_path, info)
+    eval_mod.print_report(report)
+    eval_path = out_dir / "eval.json"
+    eval_path.write_text(json.dumps(report, indent=2))
+    return report
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("video_ids", nargs="+")
+    ap.add_argument("--skip-repetition", action="store_true")
+    ap.add_argument("--skip-silence-black", action="store_true")
+    ap.add_argument("--skip-intro-outro", action="store_true")
+    ap.add_argument("--skip-ads", action="store_true")
+    ap.add_argument("--skip-content", action="store_true",
+                     help="skip chapter subdivision + titler")
+    ap.add_argument("--force-ads", action="store_true",
+                     help="re-run v2 ad pipeline even if cached output exists")
+    args = ap.parse_args()
+    reports = []
+    for vid in args.video_ids:
+        reports.append(run_one(
+            vid,
+            skip_repetition=args.skip_repetition,
+            skip_silence_black=args.skip_silence_black,
+            skip_intro_outro=args.skip_intro_outro,
+            skip_ads=args.skip_ads,
+            skip_content=args.skip_content,
+            force_ads=args.force_ads,
+        ))
+    print(f"\n{'='*70}\nAGGREGATE")
+    print(f"{'video':<14} {'sponsorship':>12} {'intro':>8} {'outro':>8} "
+          f"{'silence':>8} {'rep':>6} {'#chapters':>10}")
+    for r in reports:
+        bt = r["by_type"]
+        def _f1(t):
+            return f"{bt[t]['F1']:.3f}" if t in bt else "  -  "
+        print(f"{r['video_id']:<14} "
+              f"{_f1('sponsorship'):>12} {_f1('intro'):>8} {_f1('outro'):>8} "
+              f"{_f1('silence_black'):>8} {_f1('repetition'):>6} "
+              f"{r['chapter_count']:>10}")
+
+
+if __name__ == "__main__":
+    main()

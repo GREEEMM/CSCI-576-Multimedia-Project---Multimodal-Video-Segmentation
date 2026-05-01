@@ -1,0 +1,8 @@
+# test_012 — silence_black + repetition 复合
+# base: test_002 (rocket footage, ads at 270-330, 678-708, 1115-1175)
+test_id: test_012
+base: test_002
+insertions:
+  - {kind: silence_black, at:  100.0, duration: 5.0}
+  - {kind: silence_black, at:  500.0, duration: 5.0}
+  - {kind: repetition,    at: 1250.0, src_start: 800.0, src_end: 830.0}
