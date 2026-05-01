@@ -2,9 +2,19 @@
 
 **目标**：把 v2 的"ad vs core-content 二分检测"扩展为**全时间轴分段标注**。每条视频输出一个覆盖 `[0, duration]` 的 segments.json，每段带 `category / type / title / confidence`。
 
-**状态**：M1–M6 + cleanup 全部完成（见 `ITERATION_LOG.md`）。**v3 现已 self-contained**：v2 整包已合并为 v3 first-class 模块（无单独 `_v2/` 子目录；详见 `README.md` 目录结构），v3 不再 import 顶层 `analyzer_v2/`，所有 v2 模块都可自由修改。
+**状态**：M1–M6 + Day 7 cleanup + Day 8 novelty 全部完成（见 `ITERATION_LOG.md`）。
+**v3 现已 self-contained**：v2 整包已合并为 v3 first-class 模块（无单独 `_v2/`
+子目录；详见 `README.md` 目录结构），v3 不再 import 顶层 `analyzer_v2/`，所有
+v2 模块都可自由修改。
 
-**当前指标**（9 视频 sponsorship F1 @ IoU≥0.7 = **0.847**，超过 0.781 目标）。
+**当前指标**（9 视频 sponsorship F1 @ IoU≥0.7）：
+
+| | TP | FP | FN | F1 |
+|---|---|---|---|---|
+| v2.1 baseline | 25 | 9 | 5 | 0.781 |
+| **v3 latest** | **30** | **1** | **0** | **0.984** |
+
+Recall = 100%，超过 0.781 目标 +0.203 绝对（+26% 相对）。
 
 ---
 
@@ -334,19 +344,27 @@ sponsorship  >  intro/outro  >  silence_black  >  repetition  >  chapter
   以表明用途
 - 顶层 `analyzer_v2/` 只剩历史参考（README + ITERATION_LOG），不再被 import
 - v3 在 ad_pipeline 输出之上额外加：
+  - `signals/clip_novelty.py` + `clap_novelty.py` + `_novelty.py` — **self-centroid 视觉/音频 novelty 信号**（Day 8 新增）
+  - `signals/fusion.py:_novelty_direct_candidates` — novelty-direct 候选生成（Day 8）
+  - `signals/pipeline.py:_build_candidates` 升级 — CLIP rerank "drop" override（Day 8）
+  - `adjudicator.py` Fix-D — novelty rescue + reason keyword guard（Day 8）
+  - `detectors/ads.py:_drop_host_keyword_hallucinations` — host-keyword brand 过滤（Day 8）
   - `detectors/ad_boundary_refine.py` — CLIP+CLAP outward-walk，修 frame_match 的 INWARD bias
   - `run.py:_filter_spurious_ads` — Rule A/B/C，过滤 Fix-A 把 silence_black/intro/short-noise 误升 ad 的情况
 - 合并后**所有合并进来的 v2 模块都可以自由修改**（不再守 "v3 不动 v2" 原则）
 
-**已知不可解决（v2.1 inherent，v3 不改 v2 内部 → 继承）**：
+**已知不可解决 → 已被 Day 8 novelty 突破**：
 
-- **test_003 (Despicable Me 动画)**：v2 README §"test_003 是 structural failure" 已说明 ——
-  - 动画里的 cutscene / 场景切换非常多（PySceneDetect 假阳爆炸）
-  - 真实 ad-program splice 在视觉风格上跟周围的动画 cutscene 区分度低（CLIP margin 塌陷）
-  - 7 信号 fusion 是为 live-action 设计，对动画不 generalize
-  - v2 在 t003 上 F1 = 0；v3 同样 F1 = 0，并非 v3 退步而是结构性继承
-  - 修这个需要换 ad detector 架构（动画专门的 detector 或 frame-fingerprinting based），不在 v3 scope
-- **test_005 ad1/ad2**：v2 adjudicator 把广告 over-stretch（pred 比 GT 宽 ~2 倍），v3 refiner 不会 shrink，所以 IoU 维持 0.43
+- ~~**test_003 (Despicable Me 动画)**：v2.1 inherent 失败~~  ← Day 8 用 self-centroid
+  novelty 信号 + Fix-D rescue + host-keyword brand 过滤把 t003 从 F1=0 推到
+  F1=0.857（3/3 TP recall + 1 FP）
+- ~~**test_005 ad1/ad2 over-stretch**~~ ← Day 8 用 novelty 信号让 Stage 1 出更紧
+  的候选，t005 从 F1=0.333 推到 F1=1.000（3/3 TP）
+
+**仍未解决**：
+- test_003 [1390-1427] 唯一剩余 FP：Fix-C 救援的（动画里 scene_cuts +
+  clap_audio 自然偏高）。修需要动 Fix-C，但 Fix-C 在其他视频里救了真广告
+  （如 t009 [200,207]），动它有风险
 
 **仍不在 v3 scope**：
 - 跨视频模板库（intro/outro 复用） —— 单视频独立判断

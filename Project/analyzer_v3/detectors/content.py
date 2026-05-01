@@ -243,7 +243,15 @@ def _cut_clip(src: Path, t0: float, t1: float, out: Path) -> None:
 def generate_title(video: Path, t0: float, t1: float,
                     transcript: dict, *,
                     verbose: bool = True) -> dict:
-    """Run VLM titler on one chapter. Returns {title, raw, elapsed_s}."""
+    """Run VLM titler on one chapter. Returns {title, raw, elapsed_s}.
+
+    Tiny chapters (< 2 s) skip VLM entirely — the VLM clip-loader requires
+    ≥ 2 frames at 1 fps, and a 1-2 s chapter usually means a leftover gap
+    between adjacent non-content blocks (not a real chapter).
+    """
+    if t1 - t0 < 2.0:
+        return {"title": "Brief content gap", "raw": "", "elapsed_s": 0.0}
+
     transcript_text = _transcript_text_in_range(transcript, t0, t1)
     transcript_text = _truncate_transcript(transcript_text)
     user_text = (
@@ -258,14 +266,22 @@ def generate_title(video: Path, t0: float, t1: float,
         sample_dur = min(60.0, t1 - t0)
         sample_t0 = t0 + (t1 - t0 - sample_dur) / 2
         _cut_clip(video, sample_t0, sample_t0 + sample_dur, clip_path)
-        parsed, raw, dt, _ = call_vlm_video(
-            system_prompt=TITLE_SYSTEM,
-            user_text=user_text,
-            video_path=clip_path,
-            max_pixels=360 * 360,
-            fps=1.0,
-            max_tokens=VLM_TITLE_MAX_TOKENS,
-        )
+        try:
+            parsed, raw, dt, _ = call_vlm_video(
+                system_prompt=TITLE_SYSTEM,
+                user_text=user_text,
+                video_path=clip_path,
+                max_pixels=360 * 360,
+                fps=1.0,
+                max_tokens=VLM_TITLE_MAX_TOKENS,
+            )
+        except ValueError as e:
+            # Defensive: VLM frame-count loader sometimes refuses very short
+            # clips (e.g. 1-2 s after re-encoding). Fall back to a generic
+            # title rather than crashing the whole video.
+            if verbose:
+                print(f"  [content] VLM rejected clip [{t0:.0f},{t1:.0f}]: {e}")
+            return {"title": f"Chapter ({t1-t0:.0f}s)", "raw": "", "elapsed_s": 0.0}
     title = ""
     if parsed:
         title = str(parsed.get("title", "")).strip()

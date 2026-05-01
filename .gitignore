@@ -35,6 +35,9 @@ Project/analyzer_v1/output/
 Project/analyzer_v2/output/*/slices/
 Project/analyzer_v2/output/*/overview_preview.mp4
 Project/analyzer_v2/output/logs/
+# v2 ad-pipeline runs that v3 used to write here before _v2/ was merged in.
+# v3 now writes to its own output dir; these are obsolete.
+Project/analyzer_v2/output/v3_test_*/
 # v3 — regenerable per-video outputs (segments + ad-pipeline intermediates)
 Project/analyzer_v3/output/
 

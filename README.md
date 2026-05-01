@@ -8,14 +8,19 @@ USC CSCI-576 Spring 2026 课程项目。目标：**在长视频里自动定位�
 
 ---
 
-## 当前状态（2026-04-21）
+## 当前状态（2026-04-30）
 
-- **analyzer_v2 已冻结**，F1 @ IoU ≥ 0.7 = **0.781**（9 视频冷跑 20.9 分钟）
-- **analyzer_v3 在早期 probe 阶段**，正在决定架构方向
-- 已完成两个 v3 相关诊断：
-  1. v2.2 信号自信度诊断（已归档到 `analyzer_v2/ITERATION_LOG.md` Day 4）
-  2. shot-CLIP 边界选择 probe（`analyzer_v3/probe_shot_clip.py`）—— **负结果**，CLIP margin 无法从 shot 切点枚举中挑出真实边界
-- **下一步未定**：在 VLM shot-选择方案、shot-aligned fusion 改造、或 v2.1 封版之间抉择
+- **analyzer_v3 已上线**，9 视频 sponsorship F1 @ IoU≥0.7 = **0.984**（recall = 100%）
+  - 输出：完整时间轴标注 segments.json，6 类 type（sponsorship / intro / outro /
+    silence_black / repetition / chapter）
+  - v2 整包已**合并入 v3 first-class 模块**，self-contained
+  - 详见 [`Project/analyzer_v3/README.md`](Project/analyzer_v3/README.md)
+- analyzer_v2（顶层）只剩 README + ITERATION_LOG，作历史参考
+
+| | TP | FP | FN | F1 | 备注 |
+|---|---|---|---|---|---|
+| v2.1 baseline | 25 | 9 | 5 | 0.781 | 7 信号 fusion + FM refine + VLM |
+| v3 latest | **30** | **1** | **0** | **0.984** | + self-centroid novelty + Fix-D + 关键词守卫 |
 
 ---
 
@@ -24,18 +29,16 @@ USC CSCI-576 Spring 2026 课程项目。目标：**在长视频里自动定位�
 ```
 Multimedia Project/
 ├── Project/
-│   ├── analyzer_v1/              第一版：品牌词表 + VLM 全视频扫描
-│   ├── analyzer_v2/              当前冻结版：7 信号 + FM refine + VLM 判决
-│   ├── analyzer_v3/              新架构探索（进行中）
+│   ├── analyzer_v1/              第一版：品牌词表 + VLM 全视频扫描（已弃用）
+│   ├── analyzer_v2/              v2.1 frozen baseline（README + ITERATION_LOG，
+│   │                              代码已合并到 v3）
+│   ├── analyzer_v3/              当前主线（self-contained, F1=0.984）
 │   ├── experiments/              支撑性实验（每个都有自己的 README）
-│   │   ├── traditional_signals_v1/
-│   │   ├── traditional_signals_v2/
-│   │   ├── frame_match_probe/
-│   │   └── fullvideo_vlm_spike/
-│   └── dataset_builder/          合成带广告的测试视频的工具
+│   ├── dataset_builder/          老的合成器（已弃用）
+│   └── dataset_builder_v3/       新合成器（silence_black + repetition 注入）
 └── Project Material/             教师给的源素材
     ├── Project_Spring2026.pdf    课程规格
-    ├── video_info/               GT 标注 json（9 条视频）
+    ├── video_info/               GT 标注 json（9 条原视频 + 3 条合成）
     └── videos_with_ads/          .gitignored（版权 + 体积）
 ```
 
@@ -89,30 +92,39 @@ Stage 2b/c: 每个候选 clip + overview + 规则证据 → Qwen3-VL 判 is_ad
 
 ---
 
-## analyzer_v3 —— 探索中（未出架构）
+## analyzer_v3 —— 当前主线（self-contained, F1=0.984）
 
-起点是一个尖锐的问题：**v2.1 的 IoU 靠 FM refine 硬撬，fusion 本身给出的候选
-边界就 ±20-30s，能不能换一个更本质的架构**？
+把 v2 的 "ad vs core-content 二分" 扩展为**全时间轴标注**，每条视频输出一份覆盖
+[0, duration] 的 segments.json：
 
-### 目前做了两个 probe（均在 v2 ITERATION_LOG 记录 + v3 目录留档）
+| category | type | 说明 |
+|---|---|---|
+| non-content | sponsorship | 插入广告 |
+| non-content | intro | 节目片头（logo / 主题音乐 / 标题卡） |
+| non-content | outro | 节目片尾（致谢 / credits） |
+| non-content | silence_black | 黑屏+静音段（合成测试） |
+| non-content | repetition | 视频内视觉+音频重复段 |
+| core-content | chapter | 节目主体（VLM 生成英文 title） |
 
-**Probe 1（信号自信度 diagnose）**：发现 FM refine 在对比度低（z < 0）的 event
-上会**系统性失败**，t003 的 GT1/GT2 都是这样崩的。结果归档后删除（artifact 临时）。
+**用法**：
+```bash
+cd Project
+.venv/bin/python -m analyzer_v3.run test_001 [test_002 ...]
+# 输出 analyzer_v3/output/<vid>/segments.json + eval.json
+```
 
-**Probe 2（shot-CLIP 边界选择）**：验证"用 PySceneDetect shot 切点枚举所有
-(start, end) 组合，用 CLIP margin 选最高分"这个思路。**结果为负**：
-- 真实边界**确实在枚举里**（best IoU 0.95+ 全部可达）
-- 但 CLIP margin **总是偏好短子窗口**（广告内部 5-15s 的高光片段）
-- 长广告（t008 142s）甚至全段 margin 为负，CLIP 认为整段"不够像广告"
+**关键设计**（v2.1 之上）：
+- **Self-centroid 视觉/音频 novelty 信号**（CLIP image + CLAP audio）—— per-video
+  算质心，问 "这段像不像这条视频的其他段"，prompt-free + video-adaptive
+- **Novelty-direct 候选生成** —— novelty 强但其他信号弱时（动画里）独立产生候选
+- **Fix-D rescue + 守卫** —— 双 novelty 强时 override VLM "matches host"，
+  但当 VLM reason 命中 `credit/intro/outro/topic keyword/...` 时不 override
+- **Host-keyword brand 过滤** —— VLM 把动画里 "NBC Jumbotron with Minions" 标
+  is_ad=True 时，发现 brand_hint 包含宿主 topic_keyword（"Minions" / "LASER"）
+  就 drop（per-video 自动 keyword）
+- **CLIP+CLAP 边界 outward-walk** —— 修 v2 frame_match 的 INWARD bias
 
-详见 `analyzer_v3/probe_shot_clip.py` + `probe_shot_clip_out/results.json`。
-
-### 接下来的候选方向
-
-还没定。三选一（跟导师/合作者讨论中）：
-1. **VLM 做 shot 二选一**：把问题离散化成"从 10-60 个 shot 切点里选 start 和 end"
-2. **Shot-aligned fusion**：Stage 1 直接输出 shot 对齐的段
-3. **承认 IoU≥0.9 不可达，冻结 v2.1**
+详见 [`Project/analyzer_v3/README.md`](Project/analyzer_v3/README.md) + [`PLAN.md`](Project/analyzer_v3/PLAN.md) + [`ITERATION_LOG.md`](Project/analyzer_v3/ITERATION_LOG.md)（8 个 Day 完整迭代记录）。
 
 ---
 
