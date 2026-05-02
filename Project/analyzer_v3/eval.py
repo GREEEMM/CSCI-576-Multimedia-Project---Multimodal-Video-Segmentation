@@ -103,14 +103,51 @@ def parse_gt(path: Path, duration_hint: float = 0.0) -> tuple[
     dict[str, list[Segment]], float]:
     """Read video_info.json. Returns ({type: [Segment]}, duration).
 
-    GT types extracted:
-      - sponsorship: from inserted_ads[]
-      - intro/outro/silence_black/repetition: from non_content_segments[]
-      Note: 'chapter' has no GT (user-evaluated); not returned.
+    Two GT schemas supported:
+
+    NEW (test_006+ format):
+      - inserted_segments[]   {segment_type, final_video_start_seconds, final_video_end_seconds, segment_filename}
+      - natural_segments[]    {type ∈ {intro, outro, self_promotion, ...}, start, end}
+
+    OLD (test_001-005 original format):
+      - inserted_ads[]            {final_video_ad_start_seconds, final_video_ad_end_seconds, ad_brand}
+      - non_content_segments[]    {type, start, end, source, ref_start?, ref_end?}
+
+    Both new `segment_type=ad` and old `inserted_ads` map to "sponsorship".
+    `natural_segments.type=self_promotion` also maps to "sponsorship" since the
+    analyzer doesn't distinguish self-promo from external ads.
+    'chapter' has no GT (user-evaluated); not returned.
     """
     data = json.loads(path.read_text())
     by_type: dict[str, list[Segment]] = {}
 
+    # NEW schema: inserted_segments
+    for seg in data.get("inserted_segments", []):
+        st = seg.get("segment_type", "ad")
+        if st == "ad":
+            ui_type = "sponsorship"
+        else:
+            ui_type = st  # e.g., 'silence_black', 'repetition' if added later
+        by_type.setdefault(ui_type, []).append(Segment(
+            start=float(seg["final_video_start_seconds"]),
+            end=float(seg["final_video_end_seconds"]),
+            type=ui_type,
+            title=str(seg.get("segment_filename", st)),
+        ))
+
+    # NEW schema: natural_segments (intro / outro / self_promotion)
+    for nat in data.get("natural_segments", []):
+        nt = str(nat.get("type", ""))
+        ui_type = "sponsorship" if nt == "self_promotion" else nt
+        if not ui_type:
+            continue
+        by_type.setdefault(ui_type, []).append(Segment(
+            start=float(nat["start"]), end=float(nat["end"]),
+            type=ui_type,
+            title=nt,
+        ))
+
+    # OLD schema: inserted_ads
     for ad in data.get("inserted_ads", []):
         by_type.setdefault("sponsorship", []).append(Segment(
             start=float(ad["final_video_ad_start_seconds"]),
@@ -119,6 +156,7 @@ def parse_gt(path: Path, duration_hint: float = 0.0) -> tuple[
             title=ad.get("ad_brand", ad.get("ad_filename", "ad")),
         ))
 
+    # OLD schema: non_content_segments (intro/outro/silence_black/repetition)
     for nc in data.get("non_content_segments", []):
         seg = Segment(
             start=float(nc["start"]), end=float(nc["end"]),

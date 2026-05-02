@@ -7,9 +7,10 @@ Stages:
   1. Candidate generation — 7 rule-based signals + weighted fusion +
      Layer 1.5 frame_match boundary refine + CLIP rerank, decision
      ∈ {ad, sub, drop}. Stage 1 keeps {ad, sub}.
-  2. VLM adjudication — Qwen3-VL overview + per-candidate verdict with
-     Fix A (specific-reason-required drop) and Fix C (multi-signal sub
-     rescue).
+  2. VLM adjudication — Qwen3-VL overview + per-candidate verdict, then
+     filter_kept_ads (see adjudicator.py for the decision table:
+     trust-VLM, dual-novelty rescue, multi-signal rescue, near-miss
+     combined rescue, all gated by structural-non-ad reason check).
 
 (Stage 3 was removed during v2 iteration — Layer 1.5 now produces
 boundaries tight enough that CLIP-margin hysteresis was net-negative.
@@ -48,9 +49,16 @@ class AdPrediction:
     brand_hint: str
     confidence: float
     reason: str
+    # Carried forward from the candidate so downstream filters
+    # (e.g. _drop_host_keyword_hallucinations) can use signal evidence
+    # to override pure-text heuristics. Optional — empty dict if missing.
+    contributions: dict = None
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        d = asdict(self)
+        if d.get("contributions") is None:
+            d["contributions"] = {}
+        return d
 
 
 def _get_duration(path: str) -> float:
@@ -69,6 +77,7 @@ def _verdicts_to_ads(kept: list[Verdict]) -> list[AdPrediction]:
             brand_hint=v.brand_hint,
             confidence=v.ad_confidence,
             reason=v.reason,
+            contributions=v.candidate.get("contributions") or {},
         )
         for v in kept
     ]

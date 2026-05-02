@@ -1,0 +1,43 @@
+server:
+  port: 8080
+  # Tomcat is fine streaming a couple GB; raise the timeout cap so a slow
+  # mobile network doesn't kill a Range fetch midway.
+  tomcat:
+    connection-timeout: 60s
+
+spring:
+  application:
+    name: video-content-map-player
+  servlet:
+    multipart:
+      max-file-size: 2GB
+      max-request-size: 8GB
+  # Turn off the default static-resource cache so iterative HTML/CSS edits
+  # are picked up without restart.
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true
+
+analyzer:
+  # All paths absolute. Override via env vars for portable deploys.
+  project-root: ${PROJECT_ROOT:/Users/mulin/Workspace/Projects/Multimedia Project/Project}
+  python-bin: ${PYTHON_BIN:/Users/mulin/Workspace/Projects/Multimedia Project/Project/.venv/bin/python}
+  videos-uploaded-dir: ${UPLOADS_DIR:/Users/mulin/Workspace/Projects/Multimedia Project/Project Material/videos_with_ads_uploaded}
+  # All known directories where source .mp4 files might live; mirrors
+  # analyzer_v3.config.VIDEOS_DIRS so /api/video/{id} can stream any of them.
+  videos-search-dirs:
+    - /Users/mulin/Workspace/Projects/Multimedia Project/Project Material/videos_with_ads
+    - /Users/mulin/Workspace/Projects/Multimedia Project/Project Material/videos_with_ads_uploaded
+  # GT JSON search order; mirrors analyzer_v3.config.GT_DIRS. The "uploaded"
+  # entry is where we write empty stubs for user uploads so the analyzer's
+  # eval phase can find a (no-op) GT and not crash.
+  gt-search-dirs:
+    - /Users/mulin/Workspace/Projects/Multimedia Project/Project Material/video_info
+    - /Users/mulin/Workspace/Projects/Multimedia Project/Project Material/video_info_uploaded
+  gt-uploaded-dir: ${GT_UPLOADED_DIR:/Users/mulin/Workspace/Projects/Multimedia Project/Project Material/video_info_uploaded}
+
+logging:
+  level:
+    edu.usc.csci576.player: INFO

@@ -117,7 +117,7 @@ def _build_candidates(vid: str, scored: list) -> list[dict]:
         # Override CLIP-rerank "drop" when both novelty signals fire strongly:
         # on stylised hosts (animation) the CLIP ad/program text margin
         # collapses, so "drop" is structurally wrong. Promote to "sub" so
-        # Stage 2 (VLM) and Fix-D rescue can take over.
+        # Stage 2 (VLM) and dual_novelty_rescue can take over.
         novelty_strong = (clip_n >= 0.20 and clap_n >= 0.20)
         if it["label"] == "drop" and not novelty_strong:
             decision = "drop"

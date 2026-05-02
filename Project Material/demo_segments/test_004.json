@@ -1,0 +1,147 @@
+{
+  "video_id": "test_004",
+  "duration": 1935.971,
+  "analyzer_version": "v3.0",
+  "processingMs": 282746,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 6.0,
+      "category": "non-content",
+      "type": "intro",
+      "title": "Stanford Engineering logo displayed",
+      "confidence": 0.965
+    },
+    {
+      "start": 6.0,
+      "end": 99.265,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Enhancing LLM Applications",
+      "confidence": 0.7
+    },
+    {
+      "start": 99.265,
+      "end": 265.1,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Augmenting LLMs: Challenges and Opportunities",
+      "confidence": 0.7
+    },
+    {
+      "start": 265.1,
+      "end": 288.4,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: McDonald's logo with 'i'm lovin' it' slogan",
+      "confidence": 0.98,
+      "_orig_duration": 22.8
+    },
+    {
+      "start": 288.4,
+      "end": 391.274,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Autonomous Farming Device Data Challenges",
+      "confidence": 0.7
+    },
+    {
+      "start": 391.274,
+      "end": 513.926,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "LLM Challenges in Social Media and Enterprise Use",
+      "confidence": 0.7
+    },
+    {
+      "start": 513.926,
+      "end": 614.105,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Microsoft's Racist Twitter Bot",
+      "confidence": 0.7
+    },
+    {
+      "start": 614.105,
+      "end": 733.372,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Why Augment LLMs for Specific Tasks",
+      "confidence": 0.7
+    },
+    {
+      "start": 733.372,
+      "end": 895.114,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Limitations of LLM Context Windows",
+      "confidence": 0.7
+    },
+    {
+      "start": 895.114,
+      "end": 1102.7,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "RAG vs. Foundation Model Improvements",
+      "confidence": 0.7
+    },
+    {
+      "start": 1102.7,
+      "end": 1142.4,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: Nike logo",
+      "confidence": 0.95,
+      "_orig_duration": 35.7
+    },
+    {
+      "start": 1142.4,
+      "end": 1389.985,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Prompt Engineering for LLMs",
+      "confidence": 0.7
+    },
+    {
+      "start": 1389.985,
+      "end": 1533.147,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Improved Prompt Design Techniques",
+      "confidence": 0.7
+    },
+    {
+      "start": 1533.147,
+      "end": 1635.4,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Chain of Thoughts and Prompt Templates",
+      "confidence": 0.7
+    },
+    {
+      "start": 1635.4,
+      "end": 1692.5,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: All New Vanilla Pro",
+      "confidence": 0.92,
+      "_orig_duration": 55.6
+    },
+    {
+      "start": 1692.5,
+      "end": 1803.495,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Prompt Templates in HR Systems",
+      "confidence": 0.7
+    },
+    {
+      "start": 1803.495,
+      "end": 1935.971,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Zero Shot vs Few Shot Prompting",
+      "confidence": 0.7
+    }
+  ]
+}

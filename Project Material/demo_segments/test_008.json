@@ -1,0 +1,75 @@
+{
+  "video_id": "test_008",
+  "duration": 742.54,
+  "analyzer_version": "v3.0",
+  "processingMs": 342755,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 57.0,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "USC Annenberg Campus Walk",
+      "confidence": 0.7
+    },
+    {
+      "start": 57.0,
+      "end": 89.5,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: Kellogg's Raisin Bran",
+      "confidence": 0.98,
+      "_orig_duration": 27.0
+    },
+    {
+      "start": 89.5,
+      "end": 213.501,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Anthony's Typical Day at USC",
+      "confidence": 0.7
+    },
+    {
+      "start": 213.501,
+      "end": 329.6,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Student's Daily Schedule and Lunch Plans",
+      "confidence": 0.7
+    },
+    {
+      "start": 329.6,
+      "end": 361.1,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: computer screen displaying a website with 'ramp.com' and a b",
+      "confidence": 0.92,
+      "_orig_duration": 31.0
+    },
+    {
+      "start": 361.1,
+      "end": 541.6,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Student Skates Campus for Study",
+      "confidence": 0.7
+    },
+    {
+      "start": 541.6,
+      "end": 595.5,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: TV screen showing a football game with a juicer product",
+      "confidence": 0.98,
+      "_orig_duration": 48.9
+    },
+    {
+      "start": 595.5,
+      "end": 742.54,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Photographer at USC vs UCLA Volleyball Game",
+      "confidence": 0.7
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "video_id": "test_007",
+  "duration": 1960.877,
+  "analyzer_version": "v3.0",
+  "processingMs": 673391,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 12.0,
+      "category": "non-content",
+      "type": "intro",
+      "title": "Aardman Animations presents title card",
+      "confidence": 0.97
+    },
+    {
+      "start": 12.0,
+      "end": 115.137,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Wallace's Breakfast Routine",
+      "confidence": 0.7
+    },
+    {
+      "start": 115.137,
+      "end": 238.0,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Wallace Makes Toast and Budgets",
+      "confidence": 0.7
+    },
+    {
+      "start": 238.0,
+      "end": 283.1,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: polar bear on a phone screen",
+      "confidence": 0.95,
+      "_orig_duration": 40.6
+    },
+    {
+      "start": 283.1,
+      "end": 399.378,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Gromit's Techno Trousers",
+      "confidence": 0.7
+    },
+    {
+      "start": 399.378,
+      "end": 498.614,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Wallace Negotiates Room Rental",
+      "confidence": 0.7
+    },
+    {
+      "start": 498.614,
+      "end": 662.819,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Gromit's Techno-Trousers Adventure",
+      "confidence": 0.7
+    },
+    {
+      "start": 662.819,
+      "end": 793.056,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Gromit and the Paying Guest",
+      "confidence": 0.7
+    },
+    {
+      "start": 793.056,
+      "end": 904.559,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Wallace in Wrong Trousers",
+      "confidence": 0.7
+    },
+    {
+      "start": 904.559,
+      "end": 995.028,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Pigeon reads newspaper",
+      "confidence": 0.7
+    },
+    {
+      "start": 995.028,
+      "end": 1274.0,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Sausage Dog Under Blanket",
+      "confidence": 0.7
+    },
+    {
+      "start": 1274.0,
+      "end": 1312.1,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: Frank's Red Hot hot sauce bottle",
+      "confidence": 0.95,
+      "_orig_duration": 37.6
+    },
+    {
+      "start": 1312.1,
+      "end": 1477.742,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Visitor Reacts to Laser Beam",
+      "confidence": 0.7
+    },
+    {
+      "start": 1477.742,
+      "end": 1612.0,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Penguin in Wardrobe Panic",
+      "confidence": 0.7
+    },
+    {
+      "start": 1612.0,
+      "end": 1641.0,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: Bosch appliances and power tools",
+      "confidence": 0.95,
+      "_orig_duration": 29.0
+    },
+    {
+      "start": 1641.0,
+      "end": 1772.251,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Penguin and Train Chase",
+      "confidence": 0.7
+    },
+    {
+      "start": 1772.251,
+      "end": 1883.56,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Wallace Celebrates Success",
+      "confidence": 0.7
+    },
+    {
+      "start": 1883.56,
+      "end": 1960.877,
+      "category": "non-content",
+      "type": "outro",
+      "title": "Credits rolling over sunset scene",
+      "confidence": 0.98
+    }
+  ]
+}

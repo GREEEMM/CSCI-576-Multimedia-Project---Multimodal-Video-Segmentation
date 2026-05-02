@@ -108,6 +108,13 @@ def call_vlm_video(
     ]
     text, kwargs = _build_kwargs(processor, messages)
     kwargs["video"] = [str(video_path)]
+    # Explicit determinism knobs. mlx-vlm's DEFAULT_TEMPERATURE is already 0.0
+    # (greedy / argmax sampling), but we set it here for intent + safety against
+    # future default changes. Reset MLX's PRNG too — protects any video-frame
+    # subsampling / dropout path that might pull from mx.random.
+    kwargs.setdefault("temperature", 0.0)
+    kwargs.setdefault("top_p", 1.0)
+    mx.random.seed(0)
     t0 = time.time()
     result = _mlx_generate(
         model, processor, prompt=text, max_tokens=max_tokens, verbose=False,

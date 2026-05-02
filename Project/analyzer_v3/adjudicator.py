@@ -168,10 +168,14 @@ def adjudicate_candidates(
     return verdicts
 
 
-# Generic non-ad categories the VLM may identify in its `reason` field.
-# When matched, Fix D refuses to rescue (we believe the VLM here — these
-# categories are exactly the kind of judgment the VLM gets right).
-NON_AD_REASON_KEYWORDS = (
+# Generic non-ad categories the VLM names in its `reason` field. When the
+# VLM cites one of these, it is correctly identifying structural non-ad
+# content (credits, channel intros, watermarks). The rescue paths below
+# refuse to override the VLM in these cases — the VLM is right and the
+# signals (which can spike on the same content for unrelated reasons) are
+# wrong. Keywords are generic categories used across all videos, not
+# dev-set phrases.
+STRUCTURAL_NON_AD_VLM_REASONS = (
     # Closing / opening structural sequences
     "credit",       # closing credits, production credits, opening credits
     "intro",        # intro / opening intro / show intro
@@ -180,106 +184,127 @@ NON_AD_REASON_KEYWORDS = (
     "production logo", "show open", "end card",
     "thank you slate", "thank-you slate",
     "watermark", "channel logo", "host logo",
-    # VLM's topic-match phrasing (it explicitly says "matching the host
-    # video's TOPIC / topic keywords" when it's identifying program-content
-    # by subject rather than by visual style). When VLM cites topic-level
-    # match, it's much more reliable than when it cites only visual style.
-    # (Empirically validated on dev: present in 2 confirmed-non-ad reasons,
-    # absent in all confirmed-ad rescue reasons.)
+    # When the VLM cites topic-level match it has decided the segment is
+    # part of the host's main subject, not an inserted ad. (Empirically
+    # validated on dev: present only in confirmed-non-ad VLM responses.)
     "topic keyword", "topic keywords",
     "host video's topic", "host video's main topic",
 )
-# We deliberately do NOT include "matches host" / "matches the host video's
-# style" — those are exactly the VLM hallucinations Fix D was designed to
-# override (real ad disguised as host content / wrong visual judgement).
+# Deliberately NOT included: "matches host" / "matches the host video's
+# style". Those are the visual-style hallucinations the novelty rescue is
+# designed to override (real ad disguised as host content).
 
 
 def filter_kept_ads(verdicts: list[Verdict],
                      cfg: Stage2Config) -> list[Verdict]:
-    """Route each verdict based on TS bucket + VLM response quality.
+    """Decide which VLM verdicts to keep as ad predictions.
 
-    Fix A (ad bucket): VLM's `is_ad=false` with empty `brand_hint` is an
-    "I can't see anything specific" signal — observed wrong in 10/15
-    dropped-TP cases. VLM's `is_ad=false` WITH a named brand_hint (host's
-    logo / watermark / channel intro) is typically a legitimate FP filter.
-    So:
-      TS decision='ad': keep UNLESS VLM both says is_ad=false AND names a
-      specific host element. Don't let VLM override TS on an "I dunno".
+    Decision principles (3 lines, encoded in the table below):
+      1. VLM says ad with high confidence  →  KEEP
+         (unless VLM names a specific host element AND novelty is weak →
+          treat as VLM hallucinating host content; that branch is in the
+          downstream `_drop_host_keyword_hallucinations` filter.)
+      2. VLM says not-ad                   →  DROP, unless rescue fires.
+      3. Rescue fires when signals strongly disagree with VLM, AND the
+         VLM did NOT cite a structural non-ad category (credits / intro /
+         outro / title card / topic-match etc.). Three rescue paths
+         differ only in WHICH signals count as "strongly disagreeing".
 
-    Fix C (sub bucket rescue): VLM is the sole judge for sub by default,
-    but it goes blind on style-mimicry ads (ad disguised as host content).
-    Use TS multi-signal evidence (scene_cuts + clap_audio) as a
-    second-opinion: if it's strong AND the candidate is long enough, keep
-    even when VLM said is_ad=false. Threshold tuned on dev set so the
-    rescue collects only candidates clearly above the FP-distribution gap.
+    Decision table (`dec` = TS-stage 1 routing bucket):
 
-    Fix D (novelty rescue, v3 addition): when the host video has an
-    unusual visual / audio style (animation, lecture) the VLM
-    systematically rejects ads as "matches host". The new clip_novelty +
-    clap_novelty signals are video-adaptive — they ignore the host style
-    entirely and ask "does this region look like the rest of THIS video?"
-    If BOTH novelty signals are strong AND the candidate is long enough,
-    rescue the candidate even when VLM rejected it. Acts on both the
-    `ad` and `sub` buckets (Fix D supersedes A's "specific reason" trap
-    only when novelty is strong).
+      | dec=ad branch (TS already strongly suggested ad)
+      |---
+      | VLM is_ad=True                                    →  KEEP   (trust agreement)
+      | VLM is_ad=False, brand_hint=""                    →  KEEP   (VLM "I dunno", trust TS)
+      | VLM is_ad=False, brand_hint=X (specific)          →  DROP   (VLM identified non-ad)
+      |   …unless dual_novelty_rescue() fires              →  KEEP   (signals override hallucination)
 
-    Fix D guard: VLM is **right** about non-ad categories like credits,
-    intros, outros, title cards, channel watermarks. When VLM's reason
-    explicitly identifies one of these categories (regardless of whether
-    `brand_hint` is filled), we honor that and DON'T rescue — even if
-    novelty is strong. This protects against false-positives from
-    documentaries' closing credits sequences (high novelty due to
-    text-overlay style) being misidentified as ads.
+      | dec=sub branch (TS uncertain, VLM is sole judge by default)
+      |---
+      | VLM is_ad=True (conf ≥ keep_threshold)            →  KEEP
+      | VLM is_ad=False, multi_signal_rescue() fires       →  KEEP
+      | VLM is_ad=False, near_miss_combined_rescue() fires →  KEEP   (multi-signal-just-misses-by-a-few-seconds case)
+      | VLM is_ad=False, dual_novelty_rescue() fires       →  KEEP
+      | otherwise                                         →  DROP
+
+    See helper functions below for each rescue's signal criteria.
     """
     kept: list[Verdict] = []
     for v in verdicts:
         c = v.candidate
         dec = c.get("decision", "sub")
-        vlm_confident_ad = v.is_ad and v.ad_confidence >= cfg.keep_threshold
-        has_specific_reason = bool(v.brand_hint.strip())
-
-        # Fix D — dual-novelty rescue (applies to both buckets)
         contrib = c.get("contributions") or {}
-        clip_novelty = float(contrib.get("clip_novelty", 0.0))
-        clap_novelty = float(contrib.get("clap_novelty", 0.0))
         duration = float(c.get("duration", 0.0))
-        # Fix D guard: VLM reason naming a specific non-ad category overrides
-        # rescue. Keywords are generic categories the VLM uses across all
-        # videos, not test-set-specific.
-        reason_lc = (v.reason or "").lower()
-        vlm_specific_non_ad = any(
-            kw in reason_lc for kw in NON_AD_REASON_KEYWORDS
-        )
-        novelty_rescue = (
-            clip_novelty >= cfg.fix_d_novelty_min
-            and clap_novelty >= cfg.fix_d_novelty_min
-            and duration >= cfg.fix_d_min_duration
-            and not vlm_specific_non_ad
-        )
+
+        vlm_confident_ad = v.is_ad and v.ad_confidence >= cfg.keep_threshold
+        vlm_named_specific_non_ad = bool(v.brand_hint.strip())  # e.g. host's logo
+        vlm_cited_structural_category = _vlm_cited_structural_non_ad(v.reason)
+
+        # Rescue gates (each = "signals say ad strongly enough to override VLM").
+        # All rescues refuse to fire when VLM cited a structural non-ad reason.
+        can_rescue = not vlm_cited_structural_category
+        dual_novelty_ok    = can_rescue and _dual_novelty_rescue(contrib, duration, cfg)
+        multi_signal_ok    = can_rescue and _multi_signal_rescue(contrib, duration, cfg)
+        near_miss_combo_ok = can_rescue and _near_miss_combined_rescue(contrib, duration, cfg)
 
         if dec == "ad":
-            # Fix A
-            if v.is_ad or not has_specific_reason:
-                kept.append(v)
-            elif novelty_rescue:
-                # Fix D overrides Fix A's "VLM with specific reason" drop —
-                # if the novelty signals are unambiguous, the VLM's
-                # "matches host" rejection is structurally wrong (e.g.
-                # animation host, live-action ad).
-                kept.append(v)
+            if v.is_ad or not vlm_named_specific_non_ad:
+                kept.append(v)              # VLM agrees, OR "I dunno" → trust TS
+            elif dual_novelty_ok:
+                kept.append(v)              # signals override host-mimicry hallucination
         elif dec == "sub":
-            if vlm_confident_ad:
-                kept.append(v)
-                continue
-            # Fix C — multi-signal rescue
-            scene_score = float(contrib.get("scene_cuts", 0.0))
-            clap_score = float(contrib.get("clap_audio", 0.0))
-            evidence = scene_score + clap_score
-            if (duration >= cfg.sub_rescue_min_duration
-                    and evidence >= cfg.sub_rescue_score_threshold):
-                kept.append(v)
-                continue
-            # Fix D — novelty rescue for sub bucket too
-            if novelty_rescue:
+            if vlm_confident_ad or multi_signal_ok or near_miss_combo_ok or dual_novelty_ok:
                 kept.append(v)
     return kept
+
+
+# ─── Rescue gates ───────────────────────────────────────────────────────
+# Each gate answers: "are signals strong enough to override the VLM's
+# is_ad=False?" Different gates index different signal subsets so we can
+# rescue different failure modes (style-mimicry ads / boundary-case ads /
+# multi-evidence ads).
+
+def _vlm_cited_structural_non_ad(reason: str) -> bool:
+    """True if VLM's reason names a generic non-ad category (credit/intro/...).
+    When the VLM is THIS specific, we trust it over any signal evidence."""
+    reason_lc = (reason or "").lower()
+    return any(kw in reason_lc for kw in STRUCTURAL_NON_AD_VLM_REASONS)
+
+
+def _dual_novelty_rescue(contrib: dict, duration: float,
+                          cfg: Stage2Config) -> bool:
+    """Both clip_novelty and clap_novelty exceed video-adaptive threshold.
+
+    Catches ads in style-mismatched hosts (animation/lecture) where the
+    VLM rejects them as "matches host". Per-video novelty signals ignore
+    host style — they only ask "is this region different from the rest
+    of THIS specific video?"
+    """
+    return (float(contrib.get("clip_novelty", 0.0)) >= cfg.fix_d_novelty_min
+            and float(contrib.get("clap_novelty", 0.0)) >= cfg.fix_d_novelty_min
+            and duration >= cfg.fix_d_min_duration)
+
+
+def _multi_signal_rescue(contrib: dict, duration: float,
+                          cfg: Stage2Config) -> bool:
+    """Strong fused signal evidence (scene_cuts + clap_audio) on a long
+    candidate. The classic Stage-1 "many signals fired" pattern that the
+    VLM blindly rejected because the ad mimicked host style."""
+    evidence = (float(contrib.get("scene_cuts", 0.0))
+                + float(contrib.get("clap_audio", 0.0)))
+    return (duration >= cfg.sub_rescue_min_duration
+            and evidence >= cfg.sub_rescue_score_threshold)
+
+
+def _near_miss_combined_rescue(contrib: dict, duration: float,
+                                 cfg: Stage2Config) -> bool:
+    """Looser duration cutoff (25s vs 30s) than _multi_signal_rescue, but
+    we additionally require novelty signals to confirm. Catches ads that
+    just miss the multi-signal duration floor (e.g. 29.4s) when novelty
+    independently agrees."""
+    evidence = (float(contrib.get("scene_cuts", 0.0))
+                + float(contrib.get("clap_audio", 0.0)))
+    return (duration >= cfg.sub_rescue_combined_min_duration
+            and evidence >= cfg.sub_rescue_score_threshold
+            and float(contrib.get("clip_novelty", 0.0)) >= cfg.fix_d_novelty_min
+            and float(contrib.get("clap_novelty", 0.0)) >= cfg.fix_d_novelty_min)

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multimodal Video Content Map Player</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+
+  <!-- ─── App header ──────────────────────────────────────────── -->
+  <div class="app-header">
+    <div class="app-title">Multimodal Video Content Map Player</div>
+    <span id="status" class="status-badge idle">Loading...</span>
+    <div class="app-actions">
+      <button class="btn" id="btnUpload">
+        <span class="ico">↑</span>Upload Video
+      </button>
+      <button class="btn" id="btnUploadJson">
+        <span class="ico">{ }</span>Upload Metadata JSON
+      </button>
+      <button class="btn primary" id="btnProcess">Process Videos</button>
+      <button class="btn danger" id="btnCancel" title="Kill running analyzer + clear queued/errored jobs (DONE results preserved)">Cancel All</button>
+      <button class="btn danger" id="btnClearAll" title="Delete EVERY uploaded video + its segments + caches. Reset to factory.">Clear All Videos</button>
+    </div>
+  </div>
+  <!-- Hidden file inputs driven by the buttons above. multiple=true on the
+       video picker so the user can submit a batch in one go. -->
+  <input type="file" id="fileVideo" accept="video/mp4,video/*" multiple style="display:none">
+  <input type="file" id="fileJson"  accept="application/json,.json" multiple style="display:none">
+
+  <!-- ─── Main grid ───────────────────────────────────────────── -->
+  <div class="main-grid">
+
+    <!-- ─── LEFT ──────────────────────────────────────────────── -->
+    <div>
+      <div class="video-panel">
+
+        <!-- video header (selector, filename, dur, segs, queue dots) -->
+        <div class="video-header">
+          <select class="vh-select" id="vidSelect" title="Switch video"></select>
+          <span class="vh-name" id="vid-name">—</span>
+          <button class="vh-delete" id="vidDelete" title="Delete this video + its segments + caches" style="display:none;">
+            <svg viewBox="0 0 16 16"><line x1="3" y1="3" x2="13" y2="13"/><line x1="13" y1="3" x2="3" y2="13"/></svg>
+          </button>
+          <span class="vh-meta" id="vid-dur">0:00</span>
+          <span class="vh-meta" id="vid-segs">0 segments</span>
+          <span class="vh-meta vh-proctime" id="vid-proctime" style="display:none;"></span>
+          <div class="vh-queue">
+            <span id="queue-count">0 / 0</span>
+            <div class="queue-dots" id="queue-dots"></div>
+          </div>
+        </div>
+
+        <!-- video stage -->
+        <div class="video-stage" id="videoStage">
+          <!-- The actual <video> tag is injected here when we have a video to play.
+               Hidden controls — the custom bar below drives playback. -->
+          <div class="play-overlay" id="playOverlay">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="caption-overlay" id="captionOverlay" style="display:none;"></div>
+          <div class="placeholder-text" id="placeholderText">No video loaded — click "Upload Video" to add one</div>
+        </div>
+
+        <!-- ContentMapTimeline (seek bar replacement) -->
+        <div class="timeline-wrap">
+          <div class="timeline" id="timeline">
+            <div class="timeline-track" id="timelineTrack">
+              <!-- seg blocks injected by JS -->
+            </div>
+            <div class="timeline-indicator" id="indicator" style="left: 0%"></div>
+            <div class="timeline-knob" id="knob" style="left: 0%"></div>
+            <div class="timeline-tip" id="tip" style="left: 0%">
+              <canvas class="tip-thumb" id="tip-thumb" width="160" height="90"></canvas>
+              <div class="tip-text">
+                <div class="tip-name" id="tip-name">—</div>
+                <div class="tip-meta" id="tip-meta">0:00</div>
+              </div>
+            </div>
+          </div>
+          <div class="timeline-times">
+            <span id="t-cur">0:00</span>
+            <span id="t-tot">0:00</span>
+          </div>
+        </div>
+
+        <!-- controls -->
+        <div class="controls">
+          <button class="ctl-btn" id="btnPrevVideo" title="Previous video"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6l-8.5 6z"/></svg></button>
+          <button class="ctl-btn play" id="btnPlay" title="Play / Pause">
+            <svg id="iconPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button class="ctl-btn" id="btnNextVideo" title="Next video"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zm-2.5 6l-8.5 6V6l8.5 6z"/></svg></button>
+          <span class="ctl-time"><span id="ctl-cur">0:00</span> / <span id="ctl-tot">0:00</span></span>
+          <span class="ctl-spacer"></span>
+          <div class="ctl-volume">
+            <button class="ctl-btn" id="btnMute" title="Mute / Unmute">
+              <svg id="iconVol" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+            </button>
+            <input type="range" id="volume" min="0" max="100" value="100">
+          </div>
+          <button class="ctl-btn" id="btnCC" title="Toggle subtitles (Whisper transcript)" disabled>
+            <svg viewBox="0 0 24 24"><path d="M19 4H5c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1zm7 0h-1.5v-.5h-2v3h2V13H18v1c0 .55-.45 1-1 1h-3c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1z"/></svg>
+          </button>
+          <button class="ctl-btn" id="btnFullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
+        </div>
+      </div>
+
+      <!-- quick action buttons -->
+      <div class="actions-row">
+        <button class="action-btn green" id="btnPCO">▶ Play Content Only</button>
+        <button class="action-btn blue"  id="btnSNC">⏭ Skip Non-Content</button>
+        <button class="action-btn"       id="btnPrevSeg">◀ Previous Segment</button>
+        <button class="action-btn"       id="btnNextSeg">Next Segment ▶</button>
+      </div>
+
+      <!-- summary stats -->
+      <div class="summary">
+        <h3>Summary Statistics</h3>
+        <div class="stats-row">
+          <div class="stat">
+            <div class="stat-label">Total Duration</div>
+            <div class="stat-value" id="stat-total">0:00</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Core Content</div>
+            <div class="stat-value green" id="stat-core">0:00</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Non-Content</div>
+            <div class="stat-value orange" id="stat-nc">0:00</div>
+          </div>
+        </div>
+        <div class="breakdown" id="breakdown">
+          <b>Non-content breakdown:</b> —
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── RIGHT: Segment Control Panel ─────────────────────── -->
+    <aside class="panel">
+      <div class="panel-header">
+        <h2>Segment Control Panel</h2>
+        <div class="sub">Click any segment to jump · current segment auto-expands</div>
+      </div>
+      <div class="seg-list" id="segList">
+        <div class="empty">Waiting for segmentation results.</div>
+      </div>
+      <div class="panel-footer">
+        <div class="pf-row">
+          <div class="pf-current">Current: <b id="pf-current-name">—</b></div>
+          <div id="pf-current-badge"></div>
+        </div>
+        <div class="pf-skip" id="pf-skip" style="display:none;">⚠ Skip suggested</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

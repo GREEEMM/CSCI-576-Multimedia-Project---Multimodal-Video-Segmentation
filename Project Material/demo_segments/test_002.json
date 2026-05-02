@@ -1,0 +1,99 @@
+{
+  "video_id": "test_002",
+  "duration": 1350.64,
+  "analyzer_version": "v3.0",
+  "processingMs": 243322,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 128.228,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Artemis II Moon Launch",
+      "confidence": 0.7
+    },
+    {
+      "start": 128.228,
+      "end": 274.9,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Astronauts Sleep and Eat in Space",
+      "confidence": 0.7
+    },
+    {
+      "start": 274.9,
+      "end": 327.7,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: Starbucks logo and coffee shop interior",
+      "confidence": 0.95,
+      "_orig_duration": 50.3
+    },
+    {
+      "start": 327.7,
+      "end": 500.202,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Astronauts Reflect on Unity and Earth",
+      "confidence": 0.7
+    },
+    {
+      "start": 500.202,
+      "end": 679.9,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Honoring Carol on the Moon",
+      "confidence": 0.7
+    },
+    {
+      "start": 679.9,
+      "end": 708.0,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: Pepsi soda can with logo",
+      "confidence": 0.98,
+      "_orig_duration": 28.1
+    },
+    {
+      "start": 708.0,
+      "end": 870.405,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Artemis II Crew Returns Home",
+      "confidence": 0.7
+    },
+    {
+      "start": 870.405,
+      "end": 993.828,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Integrity Capsule Parachute Descent",
+      "confidence": 0.7
+    },
+    {
+      "start": 993.828,
+      "end": 1122.4,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Integrity Astronauts Splashdown",
+      "confidence": 0.7
+    },
+    {
+      "start": 1122.4,
+      "end": 1171.7,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: Dove logo and text 'Together we can keep girls playing' with",
+      "confidence": 0.98,
+      "_orig_duration": 47.8
+    },
+    {
+      "start": 1171.7,
+      "end": 1350.64,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Astronauts Recovered by Helicopter",
+      "confidence": 0.7
+    }
+  ]
+}

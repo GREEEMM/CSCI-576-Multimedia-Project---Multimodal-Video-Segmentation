@@ -1,0 +1,131 @@
+{
+  "video_id": "test_001",
+  "duration": 1458.603,
+  "analyzer_version": "v3.0",
+  "processingMs": 182285,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 15.0,
+      "category": "non-content",
+      "type": "intro",
+      "title": "Montage of celebrity faces on screens",
+      "confidence": 0.968
+    },
+    {
+      "start": 15.0,
+      "end": 106.4,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Human Brain Evolution and Prefrontal Cortex",
+      "confidence": 0.7
+    },
+    {
+      "start": 106.4,
+      "end": 225.0,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: iPhone advertisement with split-screen comparing 'your phone",
+      "confidence": 0.95,
+      "_orig_duration": 118.6
+    },
+    {
+      "start": 225.0,
+      "end": 353.234,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Lottery Winners vs Paraplegics Happiness",
+      "confidence": 0.7
+    },
+    {
+      "start": 353.234,
+      "end": 466.605,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Synthesizing Happiness Through Psychology",
+      "confidence": 0.7
+    },
+    {
+      "start": 466.605,
+      "end": 629.2,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "People Who Found Happiness After Loss",
+      "confidence": 0.7
+    },
+    {
+      "start": 629.2,
+      "end": 661.2,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: Lay's chips and Pepsi products prominently displayed",
+      "confidence": 0.95,
+      "_orig_duration": 30.0
+    },
+    {
+      "start": 661.2,
+      "end": 808.023,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Synthetic Happiness Experiment",
+      "confidence": 0.7
+    },
+    {
+      "start": 808.023,
+      "end": 911.185,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Monet Prints Experiment with Amnesic Patients",
+      "confidence": 0.7
+    },
+    {
+      "start": 911.185,
+      "end": 1093.5,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Psychological Immune System",
+      "confidence": 0.7
+    },
+    {
+      "start": 1093.5,
+      "end": 1117.1,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: Doritos bag held by a child",
+      "confidence": 0.95,
+      "_orig_duration": 21.1
+    },
+    {
+      "start": 1117.1,
+      "end": 1211.6,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Students Choose Between Two Photos",
+      "confidence": 0.7
+    },
+    {
+      "start": 1211.6,
+      "end": 1318.377,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Students Prefer Reversible Photography Course",
+      "confidence": 0.7
+    },
+    {
+      "start": 1318.377,
+      "end": 1452.96,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Adam Smith on Overrated Differences",
+      "confidence": 0.7
+    },
+    {
+      "start": 1452.96,
+      "end": 1458.603,
+      "category": "non-content",
+      "type": "outro",
+      "title": "TED closing screen with logo and website",
+      "confidence": 0.98
+    }
+  ]
+}

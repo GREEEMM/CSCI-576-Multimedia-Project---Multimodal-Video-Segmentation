@@ -21,10 +21,16 @@ Project Material/videos_with_ads/
 Project Material/videos_with_ads_synthetic/
 Project Material/videos_with_ads_external/
 Project Material/videos_with_ads_spliced/
+# frontend user uploads (large) + their stub GTs
+Project Material/videos_with_ads_uploaded/
+Project Material/video_info_uploaded/
 Project Material/_sources/_normalized/   # splice intermediate cache (regen-able)
 *.mp4
 *.mov
 *.mkv
+
+# ─── Frontend build artifacts ───────────────────────────────────────────
+Project/frontend/target/
 
 # ─── External dataset working files (regen via experiments/) ───────────────
 Project/experiments/sponsorblock_dataset/candidates.jsonl

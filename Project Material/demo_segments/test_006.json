@@ -1,0 +1,115 @@
+{
+  "video_id": "test_006",
+  "duration": 1103.866,
+  "analyzer_version": "v3.0",
+  "processingMs": 367899,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 35.0,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "MKBHD Builds PC Using YouTuber Merch",
+      "confidence": 0.7
+    },
+    {
+      "start": 35.0,
+      "end": 94.5,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: Linus Tech Tips screwdriver product box and branding",
+      "confidence": 0.92,
+      "_orig_duration": 52.0
+    },
+    {
+      "start": 94.5,
+      "end": 188.974,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Corsair 4000X RGB PC Build",
+      "confidence": 0.7
+    },
+    {
+      "start": 188.974,
+      "end": 288.045,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Asus ProArt Z690 Motherboard Setup",
+      "confidence": 0.7
+    },
+    {
+      "start": 288.045,
+      "end": 389.0,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Installing CPU RAM and SSDs",
+      "confidence": 0.7
+    },
+    {
+      "start": 389.0,
+      "end": 418.6,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: O'Farrell & Hyde sign, San Francisco cable car",
+      "confidence": 0.92,
+      "_orig_duration": 28.6
+    },
+    {
+      "start": 418.6,
+      "end": 575.523,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Installing M.2 SSDs in PC Case",
+      "confidence": 0.7
+    },
+    {
+      "start": 575.523,
+      "end": 681.861,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Installing ROG Power Supply Cables",
+      "confidence": 0.7
+    },
+    {
+      "start": 681.861,
+      "end": 779.0,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Installing 360mm Radiator in Non-Compatible Case",
+      "confidence": 0.7
+    },
+    {
+      "start": 779.0,
+      "end": 809.0,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: person holding a white bottle with blue label",
+      "confidence": 0.92,
+      "_orig_duration": 29.0
+    },
+    {
+      "start": 809.0,
+      "end": 920.438,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Installing Intel ARC A770 GPU",
+      "confidence": 0.7
+    },
+    {
+      "start": 920.438,
+      "end": 1099.98,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "First PC Build Completion",
+      "confidence": 0.7
+    },
+    {
+      "start": 1099.98,
+      "end": 1103.866,
+      "category": "non-content",
+      "type": "outro",
+      "title": "YouTube channel end screen",
+      "confidence": 0.99
+    }
+  ]
+}

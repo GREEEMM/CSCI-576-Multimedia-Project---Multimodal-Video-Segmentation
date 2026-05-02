@@ -1,0 +1,144 @@
+package edu.usc.csci576.player.service;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BiConsumer;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import edu.usc.csci576.player.config.AnalyzerProperties;
+import edu.usc.csci576.player.model.Job;
+
+/**
+ * Wraps the {@code python -m analyzer_v3.run <video_id>} subprocess. The
+ * Python pipeline prints prefixed lines per stage; we map those to UI labels
+ * and push them onto the {@link Job} via the supplied stage-callback.
+ *
+ * <p>This class is stateless — one shared instance across the executor.
+ */
+@Service
+public class AnalyzerRunner {
+    private static final Logger log = LoggerFactory.getLogger(AnalyzerRunner.class);
+
+    /**
+     * Ordered list (most-specific prefix first) of stdout-prefix → UI-label
+     * mappings. The matcher walks the list in order and uses the first hit
+     * so {@code "  [intro_outro] candidate"} doesn't collide with
+     * {@code "  [intro_outro] transcript"}.
+     */
+    private static final List<Map.Entry<String, String>> STAGE_RULES = List.of(
+            Map.entry("  [silence_black]",          "Detecting silence + black frames"),
+            Map.entry("  [repetition]",             "Detecting repetitions"),
+            Map.entry("  [intro_outro] transcript", "Whisper transcription"),
+            Map.entry("  [intro_outro] candidate",  "Intro/outro VLM scan"),
+            Map.entry("  [intro_outro] intro sub",  "Intro/outro VLM scan"),
+            Map.entry("  [intro_outro] outro sub",  "Intro/outro VLM scan"),
+            Map.entry("  [intro_outro]",            "Intro/outro detection"),
+            Map.entry("  [ad_refine]",              "Refining ad boundaries"),
+            Map.entry("  [ads]",                    "Ad pipeline"),
+            Map.entry("  [content]",                "Generating chapter titles"),
+            Map.entry("  wrote:",                   "Done")
+    );
+
+    private final AnalyzerProperties props;
+
+    @Autowired
+    public AnalyzerRunner(AnalyzerProperties props) { this.props = props; }
+
+    /**
+     * Run the analyzer to completion.
+     *
+     * @param job          job whose state we update
+     * @param onStageChange notified once per UI-stage transition with
+     *                      {@code (job, newStageLabel)}
+     * @return process exit code (0 == success, non-zero == failure)
+     */
+    public int run(Job job, BiConsumer<Job, String> onStageChange)
+            throws IOException, InterruptedException {
+
+        List<String> cmd = List.of(
+                props.getPythonBin(),
+                "-u",                             // unbuffered stdout = real-time stages
+                "-m", "analyzer_v3.run",
+                job.getVideoId()
+        );
+        log.info("[job {}] launching: {} (cwd={})", job.getId(),
+                String.join(" ", cmd), props.getProjectRoot());
+
+        ProcessBuilder pb = new ProcessBuilder(cmd)
+                .directory(new File(props.getProjectRoot()))
+                .redirectErrorStream(true);   // stderr → stdout for unified stage parsing
+
+        Process p = pb.start();
+        // Stash on the Job so JobService.cancelAll() can destroyForcibly().
+        job.setProcess(p);
+
+        try (BufferedReader r = new BufferedReader(
+                new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
+            String line;
+            String currentStage = job.getStage();
+            while ((line = r.readLine()) != null) {
+                job.appendStdout(line);
+                String mapped = matchStage(line);
+                if (mapped != null && !mapped.equals(currentStage)) {
+                    currentStage = mapped;
+                    onStageChange.accept(job, mapped);
+                }
+            }
+        }
+
+        // Cap process wait — analyzer should finish in single-digit minutes
+        // per video; if it hangs longer, kill it and let the caller mark error.
+        boolean exited = p.waitFor(30, TimeUnit.MINUTES);
+        if (!exited) {
+            p.destroyForcibly();
+            throw new IOException("analyzer subprocess timeout (>30 min)");
+        }
+        return p.exitValue();
+    }
+
+    /** First matching prefix from {@link #STAGE_RULES} or {@code null}. */
+    private static String matchStage(String line) {
+        for (Map.Entry<String, String> e : STAGE_RULES) {
+            if (line.startsWith(e.getKey())) return e.getValue();
+        }
+        return null;
+    }
+
+    /**
+     * Read segments.json from disk. Returns {@code null} if missing or
+     * unreadable; the caller decides how to surface that to the user.
+     */
+    public String readSegmentsJson(java.nio.file.Path segmentsPath) {
+        if (!Files.isRegularFile(segmentsPath)) return null;
+        try {
+            return Files.readString(segmentsPath, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            log.warn("failed to read {}: {}", segmentsPath, e.toString());
+            return null;
+        }
+    }
+
+    // exposed for testing
+    static String matchStageForTest(String line) { return matchStage(line); }
+    static List<String> stagesForLines(List<String> lines) {
+        List<String> out = new ArrayList<>();
+        String last = null;
+        for (String l : lines) {
+            String m = matchStage(l);
+            if (m != null && !m.equals(last)) { out.add(m); last = m; }
+        }
+        return out;
+    }
+}

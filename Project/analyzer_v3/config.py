@@ -18,19 +18,16 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]   # …/Project
 REPO_ROOT = PROJECT_ROOT.parent                      # …/Multimedia Project
 MATERIAL = REPO_ROOT / "Project Material"
 
-# Source video / GT directories. We split teacher-provided originals from our
-# self-made synthetic variants so a future evaluator can run analyzer_v3 on
-# either subset alone (or both). Resolution is "first match wins" via
+# Source video / GT directories. Resolution is "first match wins" via
 # video_path() / gt_path() helpers below.
 VIDEOS_DIRS = [
-    MATERIAL / "videos_with_ads",            # teacher: test_001-005 (spliced)
-    MATERIAL / "videos_with_ads_synthetic",  # self-made: test_006-012 (spliced + synth)
-    MATERIAL / "videos_with_ads_spliced",    # spl_NNN: ext host + commercial ads spliced in
+    MATERIAL / "videos_with_ads",            # teacher: test_001-005
+    MATERIAL / "videos_with_ads_uploaded",   # Spring Boot frontend uploads (upload_NNNNN.mp4)
 ]
 GT_DIRS = [
     MATERIAL / "video_info",
-    MATERIAL / "video_info_synthetic",
-    MATERIAL / "video_info_spliced",
+    MATERIAL / "video_info_uploaded",  # Spring Boot frontend writes empty stubs here
+                                        # for user uploads so eval doesn't crash.
 ]
 # Back-compat aliases (some places still import these names directly).
 VIDEOS_DIR = VIDEOS_DIRS[0]
@@ -75,19 +72,25 @@ class Stage2Config:
     max_tokens_verdict: int = 512
     keep_threshold: float = 0.5      # is_ad && conf>=0.5 -> keep
     per_video_call_cap: int = 20     # if exceeded, rank by `combined` score
-    # Fix C — sub-bucket rescue rule (multi-signal override of VLM drop):
-    # promote a sub candidate even if VLM said is_ad=false, IF it is long
-    # enough AND its combined audio + visual-cut TS evidence is strong.
+    # Multi-signal rescue (`_multi_signal_rescue`) — promote a sub
+    # candidate even if VLM said is_ad=false, IF it is long enough AND
+    # its combined audio + visual-cut TS evidence is strong.
     sub_rescue_min_duration: float = 30.0
     sub_rescue_score_threshold: float = 1.2   # scene_cuts + clap_audio
-    # Fix D — dual-novelty rescue (v3): when CLIP novelty AND CLAP novelty
-    # both fire strongly on a candidate, override VLM's is_ad=false even
-    # if the candidate fell into Fix-A's "specific reason" trap. Targets
-    # the animation-host case (live-action ad inside cartoon) where VLM
-    # systematically rejects ads as "matches host visual style".
+    # Dual-novelty rescue (`_dual_novelty_rescue`) — when CLIP novelty
+    # AND CLAP novelty both fire strongly on a candidate, override VLM's
+    # is_ad=false. Targets style-mismatched hosts (e.g. animation host
+    # with live-action ad) where VLM systematically rejects ads as
+    # "matches host visual style".
     fix_d_novelty_min: float = 0.20      # both clip_novelty and clap_novelty
                                           # contribution mean must exceed this
     fix_d_min_duration: float = 20.0     # short = high false-positive risk
+    # Near-miss combined rescue (`_near_miss_combined_rescue`) — looser
+    # duration cutoff than _multi_signal_rescue (25s vs 30s), but additionally
+    # requires novelty to confirm. Catches ads at the 25-30s boundary where
+    # fused signals AND novelty both agree but the longer multi-signal
+    # rescue misses by a few seconds.
+    sub_rescue_combined_min_duration: float = 25.0
 
 
 @dataclass

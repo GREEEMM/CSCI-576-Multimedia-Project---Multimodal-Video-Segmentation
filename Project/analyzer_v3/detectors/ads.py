@@ -3,7 +3,7 @@
 v2.1 is frozen at F1@IoU≥0.7 = 0.781. v3's M4 lifts it whole-hog:
   Stage 1: 7 signals + FM Layer 1.5 refine + CLIP rerank → ad/sub/drop
   Stage 2a: video overview (Qwen3-VL)
-  Stage 2b/c: per-candidate VLM adjudicator + Fix A + Fix C
+  Stage 2b/c: per-candidate VLM adjudicator + filter_kept_ads decision table
 
 This wrapper:
   - Calls `analyzer_v2.main.run_one` with a v3-specific run_name
@@ -33,6 +33,9 @@ from analyzer_v3.detectors import ad_boundary_refine
 logger = logging.getLogger(__name__)
 
 
+NOVELTY_OVERRIDE_MIN = 0.20   # mirror Stage2Config.fix_d_novelty_min
+
+
 def _drop_host_keyword_hallucinations(ads_raw: list[dict], overview_path: Path,
                                         verbose: bool = True) -> list[dict]:
     """Filter VLM is_ad=True candidates whose brand_hint references host
@@ -49,6 +52,37 @@ def _drop_host_keyword_hallucinations(ads_raw: list[dict], overview_path: Path,
     Cross-reference VLM's brand_hint against `topic_keywords` from
     overview.json — if any keyword (≥ 4 chars to avoid generic-word
     coincidence) appears as a whole word in the brand_hint, drop.
+
+    Novelty escape (added after upload_00008 incident, refined after
+    test_008 cold-run regression): the overview generator can leak ad
+    content into topic_keywords when it samples a frame from inside an
+    ad region (it can't tell host vs ad apart, sparse sampling). When
+    that happens, real ads whose brand_hint contains the leaked keyword
+    would all be killed by this filter.
+
+    Mitigation: if `clip_novelty` is strong (≥ NOVELTY_OVERRIDE_MIN),
+    the candidate is visually distinct from the rest of the video — strong
+    evidence it's an inserted clip, not a host-content hallucination.
+
+    Why clip_novelty alone (not clip OR clap, not clip AND clap):
+      - Real ads have HIGH clip_n almost by definition — they're
+        independently-produced footage spliced into the host. Even if
+        audio happens to overlap with host themes (e.g. test_008's
+        football-game ad inserted into a USC student vlog where the
+        host already has stadium audio — clap_n=0.02), the visual
+        shot grammar / lighting / camera identity differs.
+      - In-universe hallucinations (e.g. test_006's "gaming PC
+        performance overlay" inside an MKBHD PC-build video) have LOW
+        clip_n — the host literally shot the same kind of content,
+        so the visual centroid doesn't move. clap_n can spike
+        misleadingly on a scene-cut audio change, so AND/OR with clap
+        is unreliable.
+      - clip_n is the cleanest discriminator on dev.
+
+    Mirrors `_dual_novelty_rescue`'s "strong novelty overrides VLM
+    text uncertainty" philosophy. Sits AFTER VLM accepted the ad, so
+    we deferentially override this text heuristic when there's hard
+    structural visual evidence.
     """
     if not overview_path.exists():
         return ads_raw
@@ -67,13 +101,25 @@ def _drop_host_keyword_hallucinations(ads_raw: list[dict], overview_path: Path,
              if re.search(r"\b" + re.escape(k) + r"\b", bh)),
             None,
         )
-        if match is not None:
-            if verbose:
-                print(f"  [ads] drop hallucination ad [{a['start']:.1f},"
-                      f"{a['end']:.1f}] — brand_hint cites host topic keyword "
-                      f"{match!r}: {a.get('brand_hint','')[:60]!r}")
+        if match is None:
+            out.append(a)
             continue
-        out.append(a)
+        # brand cites host keyword — check novelty escape before dropping
+        contrib = a.get("contributions") or {}
+        clip_n = float(contrib.get("clip_novelty", 0.0) or 0.0)
+        clap_n = float(contrib.get("clap_novelty", 0.0) or 0.0)
+        if clip_n >= NOVELTY_OVERRIDE_MIN:
+            if verbose:
+                print(f"  [ads] keep ad [{a['start']:.1f},{a['end']:.1f}] "
+                      f"despite brand_hint citing host keyword {match!r} — "
+                      f"novelty override (clip={clip_n:.2f}, clap={clap_n:.2f}); "
+                      f"likely overview leaked ad content into topic_keywords")
+            out.append(a)
+            continue
+        if verbose:
+            print(f"  [ads] drop hallucination ad [{a['start']:.1f},"
+                  f"{a['end']:.1f}] — brand_hint cites host topic keyword "
+                  f"{match!r}: {a.get('brand_hint','')[:60]!r}")
     return out
 
 
@@ -118,7 +164,7 @@ def detect(video_id: str, *, force: bool = False,
             "confidence": round(float(a.get("confidence", 0.9)), 3),
             # Original duration before any v3 refinement — used by run.py's
             # spurious-ad guard so that a refiner expansion can't slip a
-            # short Fix-A artifact past the "short + empty brand" rule.
+            # short VLM-I-dunno artifact past the "short + empty brand" rule.
             "_orig_duration": round(float(a["end"]) - float(a["start"]), 3),
         })
     # v3 boundary refinement: walk outward from the original prediction
@@ -126,7 +172,7 @@ def detect(video_id: str, *, force: bool = False,
     # embedding similarity). Fixes the inward bias from frame_match
     # snapping past fades. We refine ALL surviving candidates; run.py's
     # spurious-ad guard uses _orig_duration to make pre-refine decisions
-    # so an expansion can't sneak short Fix-A artifacts past the guard.
+    # so an expansion can't sneak short VLM-I-dunno artifacts past the guard.
     ad_boundary_refine.refine_all(out, video_id, verbose=verbose)
     if verbose:
         print(f"  [ads] {len(out)} ads (post-refine):")

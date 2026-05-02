@@ -44,16 +44,20 @@ logger = logging.getLogger(__name__)
 # Tunables
 MIN_INTRO_S = 3.0          # candidate must be at least this long
 MAX_INTRO_S = 90.0         # cap; intros beyond 90s are vanishingly rare
-MIN_OUTRO_S = 4.0          # short outros (e.g. TED 5-8s applause+logo) need this
+MIN_OUTRO_S = 3.0          # short silent end-cards (e.g. MKBHD's ~3.8s
+                            # "youtube.com/KBHD" text-on-black) sit just under
+                            # the previous 4s threshold. Outro is still gated
+                            # by VLM is_match so this doesn't fire on random
+                            # end-of-video pauses — the VLM has to call it.
 MAX_OUTRO_S = 180.0
 SUB_WINDOW_S = 15.0        # binary scan resolution; clips shorter than this
                             # become a single sub-window
 SUB_WINDOW_MIN_S = 4.0     # don't bother scanning sub-windows shorter than this
-INTRO_SUB_WINDOW_S = 5.0   # intro candidate now spans [0, MAX_INTRO_S=90s] so we
-                            # need finer granularity to bound boundary error.
-                            # 5s ≈ ±5s overshoot, keeps IoU≥0.5 for intros ≥10s
-                            # and ~0.33 for 5s intros (still useful for the
-                            # binary classifier's first-FALSE truncation).
+INTRO_SUB_WINDOW_S = 3.0   # 3s gives finer granularity for short logos.
+                            # At 5s, a 2s logo (MKBHD bowtie, NBC News stinger)
+                            # gets diluted by 3s of host content in the same
+                            # window and the VLM votes False. 3s ≈ ±3s
+                            # overshoot, IoU≥0.5 down to ~6s intros.
 MAX_INTRO_LEAD_IN_SUBWINDOWS = 1   # _build_intro_from_verdicts: allow intro to
                             # start at sub-window 0 OR 1 (=5s lead-in). Anchors
                             # the intro definition: "lead-in is part of intro

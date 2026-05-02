@@ -1,0 +1,131 @@
+{
+  "video_id": "test_005",
+  "duration": 1419.823,
+  "analyzer_version": "v3.0",
+  "processingMs": 249966,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 18.0,
+      "category": "non-content",
+      "type": "intro",
+      "title": "National Geographic Documentary logo",
+      "confidence": 0.98
+    },
+    {
+      "start": 18.0,
+      "end": 151.7,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Julian Baylis Discovers Lost Forest",
+      "confidence": 0.7
+    },
+    {
+      "start": 151.7,
+      "end": 196.4,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: price tag overlay reading '1200?'",
+      "confidence": 0.95,
+      "_orig_duration": 44.2
+    },
+    {
+      "start": 196.4,
+      "end": 287.042,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Mount Lyco Climate Change Expedition",
+      "confidence": 0.7
+    },
+    {
+      "start": 287.042,
+      "end": 429.081,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Jules and Mike Rigging Climb",
+      "confidence": 0.7
+    },
+    {
+      "start": 429.081,
+      "end": 565.274,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Setting Up Camp in the Rainforest",
+      "confidence": 0.7
+    },
+    {
+      "start": 565.274,
+      "end": 676.8,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Mount Lico Forest Climate Study",
+      "confidence": 0.7
+    },
+    {
+      "start": 676.8,
+      "end": 708.0,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: fast-food restaurant commercial with people ordering food",
+      "confidence": 0.95,
+      "_orig_duration": 31.2
+    },
+    {
+      "start": 708.0,
+      "end": 819.079,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Searching for New Butterfly Species",
+      "confidence": 0.7
+    },
+    {
+      "start": 819.079,
+      "end": 913.545,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Naming Butterfly After Daughter",
+      "confidence": 0.7
+    },
+    {
+      "start": 913.545,
+      "end": 1054.7,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Discovering New Species in Forest",
+      "confidence": 0.7
+    },
+    {
+      "start": 1054.7,
+      "end": 1085.0,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: green gemstone ring on man's finger",
+      "confidence": 0.92,
+      "_orig_duration": 29.8
+    },
+    {
+      "start": 1085.0,
+      "end": 1233.704,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Discovering New Species in Rainforest",
+      "confidence": 0.7
+    },
+    {
+      "start": 1233.704,
+      "end": 1346.18,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Daddy's Day on the Mountain",
+      "confidence": 0.7
+    },
+    {
+      "start": 1346.18,
+      "end": 1419.823,
+      "category": "non-content",
+      "type": "outro",
+      "title": "Credits rolling on black screen",
+      "confidence": 0.98
+    }
+  ]
+}

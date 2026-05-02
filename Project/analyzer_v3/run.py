@@ -48,8 +48,9 @@ def _filter_spurious_ads(ads: list[dict], non_content: list[dict]) -> list[dict]
         intro/outro region".
       - Rule A (low conf < 0.5): overlap with silence_black/repetition ≥ 1s →
         the silence/rep detector already explains the Stage 1 signal.
-      - Rule C (low conf < 0.5): empty brand_hint AND short (< 20s) → Fix-A on
-        a quiet moment with no concrete brand recognition.
+      - Rule C (low conf < 0.5): empty brand_hint AND short (< 20s) → ad
+        was kept by adjudicator's "VLM I-dunno + dec=ad" path on a quiet
+        moment with no concrete brand recognition; treat as artifact.
     """
     out: list[dict] = []
     for a in ads:
@@ -74,8 +75,8 @@ def _filter_spurious_ads(ads: list[dict], non_content: list[dict]) -> list[dict]
             out.append(a)
             continue
         # Use the ORIGINAL pre-refine duration so the boundary refiner
-        # can't sneak short Fix-A artifacts past this guard by widening
-        # them past 20s.
+        # can't sneak short artifacts past this guard by widening them
+        # past 20s.
         ad_dur = max(0.001, float(a.get("_orig_duration", a["end"] - a["start"])))
         title = a.get("title", "")
         empty_brand = title == "Advertisement"   # ads.detect emits this when brand_hint is empty
@@ -98,11 +99,13 @@ def _filter_spurious_ads(ads: list[dict], non_content: list[dict]) -> list[dict]
         if spurious:
             continue
 
-        # Rule C: short Fix-A pattern with no brand recognition
+        # Rule C: short, empty brand_hint — likely a "VLM I-dunno + dec=ad"
+        # artifact (adjudicator kept on a quiet moment without recognizing a
+        # specific brand).
         if empty_brand and ad_dur < 20.0:
             print(f"  [ads] drop low-conf ad [{a['start']:.1f},"
                   f"{a['end']:.1f}] conf={conf:.2f} — short ({ad_dur:.0f}s) "
-                  f"with no brand_hint (Fix-A artifact pattern)")
+                  f"with no brand_hint (likely VLM-I-dunno artifact)")
             continue
 
         out.append(a)
@@ -185,14 +188,19 @@ def run_one(video_id: str, *,
     out_dir = OUT_ROOT / video_id
     out_dir.mkdir(parents=True, exist_ok=True)
     seg_path = out_dir / "segments.json"
+    elapsed_ms = int((time.time() - t_total) * 1000)
+    # `processingMs` lets the Spring Boot frontend show "processed in M:SS"
+    # for offline analyzer outputs uploaded as JSON (without the in-process
+    # JobService that normally writes the .processing.json sidecar).
     seg_path.write_text(json.dumps({
         "video_id": video_id,
         "duration": round(duration, 3),
         "analyzer_version": "v3.0",
+        "processingMs": elapsed_ms,
         "segments": all_segs,
     }, indent=2))
     print(f"\n  wrote: {seg_path} ({len(all_segs)} segments)")
-    print(f"  total: {time.time() - t_total:.1f}s")
+    print(f"  total: {elapsed_ms / 1000:.1f}s")
 
     report = eval_mod.evaluate(seg_path, info)
     eval_mod.print_report(report)
