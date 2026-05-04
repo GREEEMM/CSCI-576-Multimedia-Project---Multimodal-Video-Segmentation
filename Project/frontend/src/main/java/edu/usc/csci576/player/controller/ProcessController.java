@@ -51,7 +51,9 @@ public class ProcessController {
     }
 
     @PostMapping("/process")
-    public ResponseEntity<?> processAll(@RequestParam(value = "ids", required = false) String ids) {
+    public ResponseEntity<?> processAll(
+            @RequestParam(value = "ids", required = false) String ids,
+            @RequestParam(value = "quality", required = false) String quality) {
         Path uploadsDir = Paths.get(props.getVideosUploadedDir());
         if (!Files.isDirectory(uploadsDir)) {
             return ResponseEntity.ok(Map.of("queued", List.of(),
@@ -61,6 +63,15 @@ public class ProcessController {
         List<String> idFilter = ids == null || ids.isBlank()
                 ? null
                 : List.of(ids.split(","));
+        // Normalize quality. Accept "fast" / "standard" / "high"; default = standard.
+        String chosenQuality;
+        if ("fast".equalsIgnoreCase(quality)) {
+            chosenQuality = "fast";
+        } else if ("high".equalsIgnoreCase(quality)) {
+            chosenQuality = "high";
+        } else {
+            chosenQuality = "standard";
+        }
 
         List<Job> queued = new ArrayList<>();
         List<Map<String, String>> skipped = new ArrayList<>();
@@ -82,18 +93,31 @@ public class ProcessController {
                     skipped.add(entry);
                     continue;
                 }
+                // Dedupe: if a QUEUED / RUNNING job already exists for this
+                // videoId (e.g. user double-clicked Process Videos), skip
+                // re-queuing instead of stacking duplicates in the executor.
+                if (jobs.activeByVideoId(videoId) != null) {
+                    log.info("skipping {} — already queued/running", videoId);
+                    Map<String, String> entry = new LinkedHashMap<>();
+                    entry.put("videoId", videoId);
+                    entry.put("reason", "already-queued");
+                    skipped.add(entry);
+                    continue;
+                }
                 String origName = readOriginalName(uploadsDir.resolve(videoId + ".meta.json"))
                                   .orElse(videoId + ".mp4");
-                queued.add(jobs.submit(videoId, origName));
+                queued.add(jobs.submit(videoId, origName, chosenQuality));
             }
         } catch (IOException e) {
             return ResponseEntity.internalServerError()
                     .body(Map.of("error", "cannot scan uploads: " + e.getMessage()));
         }
-        log.info("/api/process queued {} jobs, skipped {}", queued.size(), skipped.size());
+        log.info("/api/process queued {} jobs (quality={}), skipped {}",
+                 queued.size(), chosenQuality, skipped.size());
         Map<String, Object> resp = new LinkedHashMap<>();
         resp.put("queued", queued);
         resp.put("skipped", skipped);
+        resp.put("quality", chosenQuality);
         return ResponseEntity.ok(resp);
     }
 

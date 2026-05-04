@@ -79,10 +79,10 @@ def _drop_host_keyword_hallucinations(ads_raw: list[dict], overview_path: Path,
         is unreliable.
       - clip_n is the cleanest discriminator on dev.
 
-    Mirrors `_dual_novelty_rescue`'s "strong novelty overrides VLM
-    text uncertainty" philosophy. Sits AFTER VLM accepted the ad, so
-    we deferentially override this text heuristic when there's hard
-    structural visual evidence.
+    Mirrors the signal-reviewer's "strong novelty overrides VLM text
+    uncertainty" philosophy (see `_signal_score` in adjudicator.py). Sits
+    AFTER VLM accepted the ad, so we deferentially override this text
+    heuristic when there's hard structural visual evidence.
     """
     if not overview_path.exists():
         return ads_raw

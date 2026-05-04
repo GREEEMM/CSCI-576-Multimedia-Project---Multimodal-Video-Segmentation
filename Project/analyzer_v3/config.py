@@ -8,6 +8,7 @@ Paths:
 - v3-internal cache + output sit next to this file at `analyzer_v3/`
 """
 from __future__ import annotations
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -48,7 +49,20 @@ for _d in (OUTPUT_DIR, SHOTS_CACHE_DIR, CLIP_EMB_CACHE_DIR, CLAP_EMB_CACHE_DIR,
     _d.mkdir(parents=True, exist_ok=True)
 
 # ─── Model IDs ────────────────────────────────────────────────────────────
-VLM_MODEL = "lmstudio-community/Qwen3-VL-8B-Instruct-MLX-6bit"
+# Override via env var VLM_MODEL to swap quantization / size without
+# editing this file. Frontend's quality selector plumbs the choice
+# through here when spawning the analyzer subprocess.
+#
+# Default = 8B-Instruct-4bit. May 2026 sweep on dev (8 videos, cold) showed:
+#   8B-4bit:  F1=0.911, 22 min total, 2x faster than 8B-6bit
+#   8B-6bit:  F1=0.911, 44 min total
+#   4B-4bit:  F1=0.841, 19 min total
+# 8B-4bit pareto-dominates 8B-6bit (same F1, half the time). 4B-4bit is the
+# "fast" option — sub-1% additional speedup vs 8B-4bit but loses 7 F1 points.
+VLM_MODEL = os.environ.get(
+    "VLM_MODEL",
+    "mlx-community/Qwen3-VL-8B-Instruct-4bit",
+)
 CLIP_MODEL = "openai/clip-vit-base-patch32"
 
 
@@ -70,27 +84,15 @@ class Stage2Config:
     candidate_clip_max_pixels: int = 360 * 360
     max_tokens_overview: int = 1024
     max_tokens_verdict: int = 512
-    keep_threshold: float = 0.5      # is_ad && conf>=0.5 -> keep
+    keep_threshold: float = 0.5      # VLM is_ad && conf>=0.5 → keep
     per_video_call_cap: int = 20     # if exceeded, rank by `combined` score
-    # Multi-signal rescue (`_multi_signal_rescue`) — promote a sub
-    # candidate even if VLM said is_ad=false, IF it is long enough AND
-    # its combined audio + visual-cut TS evidence is strong.
-    sub_rescue_min_duration: float = 30.0
-    sub_rescue_score_threshold: float = 1.2   # scene_cuts + clap_audio
-    # Dual-novelty rescue (`_dual_novelty_rescue`) — when CLIP novelty
-    # AND CLAP novelty both fire strongly on a candidate, override VLM's
-    # is_ad=false. Targets style-mismatched hosts (e.g. animation host
-    # with live-action ad) where VLM systematically rejects ads as
-    # "matches host visual style".
-    fix_d_novelty_min: float = 0.20      # both clip_novelty and clap_novelty
-                                          # contribution mean must exceed this
-    fix_d_min_duration: float = 20.0     # short = high false-positive risk
-    # Near-miss combined rescue (`_near_miss_combined_rescue`) — looser
-    # duration cutoff than _multi_signal_rescue (25s vs 30s), but additionally
-    # requires novelty to confirm. Catches ads at the 25-30s boundary where
-    # fused signals AND novelty both agree but the longer multi-signal
-    # rescue misses by a few seconds.
-    sub_rescue_combined_min_duration: float = 25.0
+    # `_signal_score` reference values used by `_signal_reviewer_votes_ad`.
+    # The unified threshold itself (UNIFIED_SIGNAL_THRESHOLD = 4.7) lives
+    # in adjudicator.py, picked by LOO-CV on dev. These per-signal
+    # references are the points at which each term contributes 1.0 to
+    # the score (capped at 1.5x to prevent any one signal from dominating).
+    fix_d_novelty_min: float = 0.20      # clip_novelty / clap_novelty reference
+    sub_rescue_score_threshold: float = 1.2   # (scene_cuts + clap_audio) reference
 
 
 @dataclass

@@ -766,7 +766,17 @@ function highlightCurrent(idx) {
   const row = document.querySelector(`.seg-row[data-idx="${idx}"]`);
   if (row) {
     row.classList.add("current");
-    row.scrollIntoView({ behavior: "smooth", block: "center" });
+    // Manually scroll the seg-list container only. row.scrollIntoView()
+    // can propagate to the document scroll when the panel is sticky,
+    // jumping the whole page on segment transitions.
+    const list = row.closest(".seg-list");
+    if (list) {
+      const target = Math.max(
+        0,
+        row.offsetTop - (list.clientHeight - row.clientHeight) / 2,
+      );
+      list.scrollTo({ top: target, behavior: "smooth" });
+    }
   }
   const s = state.video.segments[idx];
   if (!s) return;
@@ -1274,18 +1284,25 @@ function wireUI() {
     updateVolumeIcon();
   });
 
-  // Mute toggle (click speaker icon). Restores last non-zero volume on unmute.
+  // Mute toggle (click speaker icon). Slider snaps to 0 on mute (visual
+  // feedback) and restores its prior position on unmute. The prior
+  // position is stashed on btnMute itself so it survives across renders.
   document.getElementById("btnMute").addEventListener("click", () => {
     if (!videoEl) return;
     const slider = document.getElementById("volume");
+    const btn = document.getElementById("btnMute");
     if (videoEl.muted || videoEl.volume === 0) {
+      // Unmute: restore stashed value (or 100 if no stash)
+      const restore = parseInt(btn.dataset.preMuteVolume || "100", 10);
       videoEl.muted = false;
-      // If slider was dragged to 0 then unmute clicked, snap back to 100.
-      const restore = parseInt(slider.value, 10) > 0 ? parseInt(slider.value, 10) : 100;
       slider.value = String(restore);
       videoEl.volume = restore / 100;
     } else {
+      // Mute: stash current slider position, slide to 0
+      btn.dataset.preMuteVolume = slider.value;
       videoEl.muted = true;
+      slider.value = "0";
+      videoEl.volume = 0;
     }
     updateVolumeIcon();
   });
@@ -1414,25 +1431,55 @@ function wireUI() {
   });
 
   // ─── Process Videos: queue every unprocessed upload ──
+  // Quality selector — persists in localStorage so the user's choice
+  // survives a page refresh. Default = standard.
+  const qSel = document.getElementById("qualitySelect");
+  if (qSel) {
+    const saved = localStorage.getItem("analyzerQuality");
+    if (saved === "fast" || saved === "standard" || saved === "high") qSel.value = saved;
+    qSel.addEventListener("change", () => {
+      localStorage.setItem("analyzerQuality", qSel.value);
+    });
+  }
+
   document.getElementById("btnProcess").addEventListener("click", async () => {
+    const btn = document.getElementById("btnProcess");
+    if (btn.disabled) return;   // belt-and-suspenders against double-fire
+    btn.disabled = true;
     try {
-      const r = await fetch("/api/process", { method: "POST" });
+      const quality = (qSel && qSel.value) || "standard";
+      const r = await fetch(`/api/process?quality=${encodeURIComponent(quality)}`,
+                             { method: "POST" });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
       const queued  = j.queued  || [];
       const skipped = j.skipped || [];
+      const qLabel = j.quality === "fast"
+          ? "Qwen3-VL-4B-Instruct-MLX-4bit"
+          : j.quality === "high"
+          ? "Qwen3-VL-8B-Instruct-MLX-6bit"
+          : "Qwen3-VL-8B-Instruct-4bit";
       if (queued.length === 0 && skipped.length === 0) {
         showToast("No uploads found. Click \"Upload Video\" to add one.");
       } else if (queued.length === 0) {
-        showToast(`Nothing to do — ${skipped.length} upload${skipped.length>1?"s":""} already processed.`);
+        // All skipped — could be already-processed OR already-queued (the
+        // latter happens on rapid double-click). Surface the breakdown.
+        const dupQueued = skipped.filter(s => s.reason === "already-queued").length;
+        if (dupQueued > 0) {
+          showToast(`Already queued — ${dupQueued} job${dupQueued>1?"s":""} still in flight.`);
+        } else {
+          showToast(`Nothing to do — ${skipped.length} upload${skipped.length>1?"s":""} already processed.`);
+        }
       } else {
         const skipMsg = skipped.length > 0 ? ` (${skipped.length} already done)` : "";
-        showToast(`Queued ${queued.length} video${queued.length > 1 ? "s" : ""} for analysis${skipMsg}.`);
+        showToast(`Queued ${queued.length} video${queued.length > 1 ? "s" : ""} for ${qLabel} analysis${skipMsg}.`);
         startPolling();
         pollJobs();
       }
     } catch (e) {
       showToast(`Process failed: ${e.message}`);
+    } finally {
+      btn.disabled = false;
     }
   });
 

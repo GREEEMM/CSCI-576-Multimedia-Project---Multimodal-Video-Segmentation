@@ -192,14 +192,22 @@ def run_one(video_id: str, *,
     # `processingMs` lets the Spring Boot frontend show "processed in M:SS"
     # for offline analyzer outputs uploaded as JSON (without the in-process
     # JobService that normally writes the .processing.json sidecar).
-    seg_path.write_text(json.dumps({
+    payload = json.dumps({
         "video_id": video_id,
         "duration": round(duration, 3),
         "analyzer_version": "v3.0",
         "processingMs": elapsed_ms,
         "segments": all_segs,
-    }, indent=2))
+    }, indent=2)
+    seg_path.write_text(payload)
+    # Also drop a flat-dir copy so all per-video segments.json are in one
+    # place (easier to grab N JSONs at once for the frontend's batch
+    # JSON upload, instead of hopping per-video subfolders).
+    flat_dir = OUT_ROOT / "_all_segments"
+    flat_dir.mkdir(parents=True, exist_ok=True)
+    (flat_dir / f"{video_id}.json").write_text(payload)
     print(f"\n  wrote: {seg_path} ({len(all_segs)} segments)")
+    print(f"  flat:  {flat_dir / (video_id + '.json')}")
     print(f"  total: {elapsed_ms / 1000:.1f}s")
 
     report = eval_mod.evaluate(seg_path, info)

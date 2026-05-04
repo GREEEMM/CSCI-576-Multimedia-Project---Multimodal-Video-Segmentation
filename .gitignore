@@ -67,3 +67,6 @@ Project/experiments/**/output/**/*.mp4
 *.log
 scratch/
 tmp/
+
+# ─── Release staging (uploaded to GitHub Release, not committed) ─────────
+release_artifacts/

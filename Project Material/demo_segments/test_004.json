@@ -2,7 +2,7 @@
   "video_id": "test_004",
   "duration": 1935.971,
   "analyzer_version": "v3.0",
-  "processingMs": 282746,
+  "processingMs": 267372,
   "segments": [
     {
       "start": 0.0,
@@ -42,19 +42,19 @@
       "end": 391.274,
       "category": "core-content",
       "type": "chapter",
-      "title": "Autonomous Farming Device Data Challenges",
+      "title": "Autonomous Farming AI Limitations",
       "confidence": 0.7
     },
     {
       "start": 391.274,
-      "end": 513.926,
+      "end": 504.043,
       "category": "core-content",
       "type": "chapter",
-      "title": "LLM Challenges in Social Media and Enterprise Use",
+      "title": "LLMs Struggle with New Trends",
       "confidence": 0.7
     },
     {
-      "start": 513.926,
+      "start": 504.043,
       "end": 614.105,
       "category": "core-content",
       "type": "chapter",
@@ -66,7 +66,7 @@
       "end": 733.372,
       "category": "core-content",
       "type": "chapter",
-      "title": "Why Augment LLMs for Specific Tasks",
+      "title": "Why Augment LLMs for Tasks",
       "confidence": 0.7
     },
     {
@@ -82,7 +82,7 @@
       "end": 1102.7,
       "category": "core-content",
       "type": "chapter",
-      "title": "RAG vs. Foundation Model Improvements",
+      "title": "RAG vs Foundation Model Improvement",
       "confidence": 0.7
     },
     {
@@ -90,8 +90,8 @@
       "end": 1142.4,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: Nike logo",
-      "confidence": 0.95,
+      "title": "Advertisement",
+      "confidence": 0.0,
       "_orig_duration": 35.7
     },
     {
@@ -99,7 +99,7 @@
       "end": 1389.985,
       "category": "core-content",
       "type": "chapter",
-      "title": "Prompt Engineering for LLMs",
+      "title": "Prompt Engineering Basics",
       "confidence": 0.7
     },
     {
@@ -107,7 +107,7 @@
       "end": 1533.147,
       "category": "core-content",
       "type": "chapter",
-      "title": "Improved Prompt Design Techniques",
+      "title": "Improving Prompt Design Techniques",
       "confidence": 0.7
     },
     {
@@ -115,7 +115,7 @@
       "end": 1635.4,
       "category": "core-content",
       "type": "chapter",
-      "title": "Chain of Thoughts and Prompt Templates",
+      "title": "Prompt Templates and Chain of Thoughts",
       "confidence": 0.7
     },
     {
@@ -123,8 +123,8 @@
       "end": 1692.5,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: All New Vanilla Pro",
-      "confidence": 0.92,
+      "title": "Advertisement",
+      "confidence": 0.0,
       "_orig_duration": 55.6
     },
     {
@@ -132,7 +132,7 @@
       "end": 1803.495,
       "category": "core-content",
       "type": "chapter",
-      "title": "Prompt Templates in HR Systems",
+      "title": "Prompt Templates in AI",
       "confidence": 0.7
     },
     {
@@ -140,7 +140,7 @@
       "end": 1935.971,
       "category": "core-content",
       "type": "chapter",
-      "title": "Zero Shot vs Few Shot Prompting",
+      "title": "Zero shot vs Few shot prompting",
       "confidence": 0.7
     }
   ]

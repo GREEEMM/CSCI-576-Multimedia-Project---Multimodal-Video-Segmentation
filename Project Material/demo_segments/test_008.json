@@ -2,7 +2,7 @@
   "video_id": "test_008",
   "duration": 742.54,
   "analyzer_version": "v3.0",
-  "processingMs": 342755,
+  "processingMs": 376676,
   "segments": [
     {
       "start": 0.0,
@@ -17,7 +17,7 @@
       "end": 89.5,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: Kellogg's Raisin Bran",
+      "title": "Ad: dog wearing a 'WILL' tag, with text overlay 'Get Ready 9 AM'",
       "confidence": 0.98,
       "_orig_duration": 27.0
     },
@@ -26,7 +26,7 @@
       "end": 213.501,
       "category": "core-content",
       "type": "chapter",
-      "title": "Anthony's Typical Day at USC",
+      "title": "Anthony's Typical USC Day",
       "confidence": 0.7
     },
     {
@@ -34,7 +34,7 @@
       "end": 329.6,
       "category": "core-content",
       "type": "chapter",
-      "title": "Student's Daily Schedule and Lunch Plans",
+      "title": "Student Tours Dining Halls",
       "confidence": 0.7
     },
     {
@@ -42,8 +42,8 @@
       "end": 361.1,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: computer screen displaying a website with 'ramp.com' and a b",
-      "confidence": 0.92,
+      "title": "Ad: computer screen displaying a campus building",
+      "confidence": 0.85,
       "_orig_duration": 31.0
     },
     {
@@ -51,7 +51,7 @@
       "end": 541.6,
       "category": "core-content",
       "type": "chapter",
-      "title": "Student Skates Campus for Study",
+      "title": "Student Studies Campus",
       "confidence": 0.7
     },
     {
@@ -59,8 +59,8 @@
       "end": 595.5,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: TV screen showing a football game with a juicer product",
-      "confidence": 0.98,
+      "title": "Ad: football-themed TV screen overlay with crowd",
+      "confidence": 0.95,
       "_orig_duration": 48.9
     },
     {
@@ -68,7 +68,7 @@
       "end": 742.54,
       "category": "core-content",
       "type": "chapter",
-      "title": "Photographer at USC vs UCLA Volleyball Game",
+      "title": "USC vs UCLA Volleyball Game",
       "confidence": 0.7
     }
   ]

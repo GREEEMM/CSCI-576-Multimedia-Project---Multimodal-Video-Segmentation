@@ -144,6 +144,14 @@
       <div class="panel-header">
         <h2>Segment Control Panel</h2>
         <div class="sub">Click any segment to jump · current segment auto-expands</div>
+        <div class="panel-setting">
+          <label for="qualitySelect">Analyzer model</label>
+          <select id="qualitySelect" title="Picks which Qwen3-VL variant the analyzer subprocess loads. Persisted in localStorage.">
+            <option value="standard">mlx-community/Qwen3-VL-8B-Instruct-4bit  (standard)</option>
+            <option value="fast">lmstudio-community/Qwen3-VL-4B-Instruct-MLX-4bit  (fast)</option>
+            <option value="high">lmstudio-community/Qwen3-VL-8B-Instruct-MLX-6bit  (high)</option>
+          </select>
+        </div>
       </div>
       <div class="seg-list" id="segList">
         <div class="empty">Waiting for segmentation results.</div>

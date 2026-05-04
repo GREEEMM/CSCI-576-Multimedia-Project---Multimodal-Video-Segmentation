@@ -111,13 +111,20 @@ public class JobService {
      * even after a successful retry kicks off.
      */
     public Job submit(String videoId, String filename) {
+        return submit(videoId, filename, "standard");
+    }
+
+    /** Submit with explicit quality ("fast", "standard", or "high"). The
+     *  analyzer subprocess loads the matching VLM via VLM_MODEL env var. */
+    public Job submit(String videoId, String filename, String quality) {
         clearJobsByVideoId(videoId, JobStatus.ERROR);
         ensureStubGtIfNeeded(videoId);
-        Job job = new Job(videoId, filename);
+        Job job = new Job(videoId, filename, quality);
         jobs.put(job.getId(), job);
         order.add(job.getId());
         worker.submit(() -> runJob(job));
-        log.info("queued job {} for video {}", job.getId(), videoId);
+        log.info("queued job {} for video {} (quality={})",
+                 job.getId(), videoId, job.getQuality());
         return job;
     }
 
@@ -248,6 +255,19 @@ public class JobService {
             }
         }
         return latest;
+    }
+
+    /** Any active (QUEUED or RUNNING) job for this videoId, or null.
+     *  Used by ProcessController to dedupe rapid re-clicks of "Process
+     *  Videos" — a second click shouldn't queue a duplicate job for a
+     *  video that's already in flight. */
+    public Job activeByVideoId(String videoId) {
+        for (Job j : jobs.values()) {
+            if (!videoId.equals(j.getVideoId())) continue;
+            JobStatus s = j.getStatus();
+            if (s == JobStatus.QUEUED || s == JobStatus.RUNNING) return j;
+        }
+        return null;
     }
 
     /** Drop all jobs for the given videoId in the given status. */

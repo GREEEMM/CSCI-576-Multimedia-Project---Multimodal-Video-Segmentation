@@ -81,31 +81,54 @@ md5 一致）。但**不同 cache 的两次冷生成**（如 test_001 vs upload_
 部分视频里 detector 正确识别为"非节目主体的结构性插入"，但 GT 没标对应类型。
 是 spec 边界问题，不是算法 bug。
 
-## 仲裁决策表（`filter_kept_ads`）
+## 仲裁架构：双评审 + OR 投票（`filter_kept_ads`）
 
-每个 candidate 的 keep/drop 决策由 VLM 输出（`is_ad` / `ad_confidence` / `brand_hint` / `reason`）+ stage1 信号 contributions 联合决定。decision table（`dec` 是 stage1 路由桶）：
+**两个独立 ad 评审员** 投票，任一说 yes → KEEP：
+
+### VLM 评审员
 
 ```
-dec=ad 桶（stage1 信号已强烈倾向 ad）:
-  VLM is_ad=True                                    →  KEEP
-  VLM is_ad=False, brand_hint 空（"I dunno"）       →  KEEP   信号已经强，VLM 不知道也算
-  VLM is_ad=False, brand_hint=X（指明 host 元素）   →  DROP   除非 _dual_novelty_rescue → 救
-                                                              （VLM 把 host 内容描成 ad 的幻觉 case）
-dec=sub 桶（stage1 信号弱，VLM 主审）:
-  VLM is_ad=True (conf ≥ 0.5)                       →  KEEP
-  VLM is_ad=False:
-    _multi_signal_rescue 触发（scene+clap≥1.20, dur≥30s）          → KEEP
-    _near_miss_combined_rescue 触发（同上但 dur≥25s + 双 novelty）   → KEEP
-    _dual_novelty_rescue 触发（clip_n+clap_n≥0.20, dur≥20s）        → KEEP
-    否则                                                            → DROP
+VLM_reviewer = (VLM is_ad=True AND ad_confidence ≥ 0.5)
 ```
 
-**所有 rescue 的总闸门**：VLM 的 reason 含 `STRUCTURAL_NON_AD_VLM_REASONS` 之一（credit/intro/outro/title card/topic keyword/...）时 **不 rescue**——VLM 在这些 case 上是对的。
+### 信号评审员
 
-**3 行原则**（demo 用）：
-1. VLM 高置信说 ad → KEEP（除非看着像 host 幻觉）
-2. VLM 说 not-ad → DROP，除非信号强烈反对
-3. "信号强烈反对" 由 3 个 rescue path 之一定义；任何一个 rescue 都不能 override "VLM 说这是 credit/intro/title card 等结构性非 ad"
+```
+Signal_reviewer = (dec='ad' AND brand_hint 空)             ← VLM "I dunno" 但信号强
+                  OR
+                  (NOT structural_veto AND _signal_score ≥ 4.7)
+```
+
+`_signal_score` 是 5 项归一化求和（每项 capped at 1.5）：
+
+```
+score = min(clip_novelty / 0.20, 1.5)
+      + min(clap_novelty / 0.20, 1.5)
+      + min((scene_cuts + clap_audio) / 1.20, 1.5)
+      + min(duration / 25s, 1.5)
+      + (1.0 if dec='ad' else 0)
+```
+
+`UNIFIED_SIGNAL_THRESHOLD = 4.7` 由 LOO-CV 选定（8 视频 dev set，7/8 fold 独立选 4.7，generalization gap 2%）。早期版本是 3 sub-test OR-of-AND（`_dual_novelty_selector` / `_multi_signal_selector` / `_near_miss_combined_selector`），统一后字节级一致 + 调参单一化。
+
+### Structural veto
+
+```
+V_structural_non_ad = VLM 的 reason 含 'credit'/'intro'/'outro'/'title card'/
+                       'topic keyword'/'host video's topic'/...
+```
+
+只抑制 Signal_reviewer 的 _signal_score 路径（因为 VLM 在这些类别上判断是对的）。**不**抑制：
+- VLM_reviewer（VLM 自己的肯定票，跟自己一致）
+- Signal_reviewer 的 "dec='ad' VLM 沉默" 路径（VLM 是沉默不是 specific reject）
+
+### 第二个 veto（下游）
+
+[`detectors/ads.py:_drop_host_keyword_hallucinations`](Project/analyzer_v3/detectors/ads.py)：当 VLM_reviewer 投 yes 但 brand_hint 撞 overview topic_keyword + clip_novelty 弱 → 撤票（VLM 把 host 内容幻觉成 ad）。
+
+### Demo 一句话总结
+
+> "VLM 评审员 + 信号评审员独立判断，OR 投票。信号评审员是 5 项归一化求和过 4.7。测试集越大，4.7 调得越准；VLM 越强，VLM 评审员越准。"
 
 ## v3 在 v2.1 之上加了什么
 

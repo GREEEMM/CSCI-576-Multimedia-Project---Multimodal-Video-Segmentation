@@ -79,6 +79,11 @@ public class AnalyzerRunner {
         ProcessBuilder pb = new ProcessBuilder(cmd)
                 .directory(new File(props.getProjectRoot()))
                 .redirectErrorStream(true);   // stderr → stdout for unified stage parsing
+        // Plumb the user's quality choice → VLM_MODEL env var so the analyzer
+        // (config.py reads `os.environ["VLM_MODEL"]`) loads the right model.
+        // Default ("standard") matches config.py's hardcoded default; we still
+        // set it explicitly so logs show what was used.
+        pb.environment().put("VLM_MODEL", vlmModelFor(job.getQuality()));
 
         Process p = pb.start();
         // Stash on the Job so JobService.cancelAll() can destroyForcibly().
@@ -114,6 +119,20 @@ public class AnalyzerRunner {
             if (line.startsWith(e.getKey())) return e.getValue();
         }
         return null;
+    }
+
+    /**
+     * Map the user-facing quality label to an MLX VLM model identifier.
+     * Both pre-downloaded; see RELEASE.md for the speed/F1 sweep numbers.
+     */
+    private static String vlmModelFor(String quality) {
+        if ("fast".equalsIgnoreCase(quality)) {
+            return "lmstudio-community/Qwen3-VL-4B-Instruct-MLX-4bit";
+        }
+        if ("high".equalsIgnoreCase(quality)) {
+            return "lmstudio-community/Qwen3-VL-8B-Instruct-MLX-6bit";
+        }
+        return "mlx-community/Qwen3-VL-8B-Instruct-4bit";
     }
 
     /**

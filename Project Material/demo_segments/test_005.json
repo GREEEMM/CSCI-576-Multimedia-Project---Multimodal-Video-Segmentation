@@ -2,7 +2,7 @@
   "video_id": "test_005",
   "duration": 1419.823,
   "analyzer_version": "v3.0",
-  "processingMs": 249966,
+  "processingMs": 235035,
   "segments": [
     {
       "start": 0.0,
@@ -10,14 +10,14 @@
       "category": "non-content",
       "type": "intro",
       "title": "National Geographic Documentary logo",
-      "confidence": 0.98
+      "confidence": 0.965
     },
     {
       "start": 18.0,
       "end": 151.7,
       "category": "core-content",
       "type": "chapter",
-      "title": "Julian Baylis Discovers Lost Forest",
+      "title": "Julian Bayliss Discovers Lost Forest",
       "confidence": 0.7
     },
     {
@@ -25,8 +25,8 @@
       "end": 196.4,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: price tag overlay reading '1200?'",
-      "confidence": 0.95,
+      "title": "Ad: price tag reading '1200?'",
+      "confidence": 0.85,
       "_orig_duration": 44.2
     },
     {
@@ -34,7 +34,7 @@
       "end": 287.042,
       "category": "core-content",
       "type": "chapter",
-      "title": "Mount Lyco Climate Change Expedition",
+      "title": "Mount Lyko Climate Expedition",
       "confidence": 0.7
     },
     {
@@ -50,7 +50,7 @@
       "end": 565.274,
       "category": "core-content",
       "type": "chapter",
-      "title": "Setting Up Camp in the Rainforest",
+      "title": "Setting Up Camp in Rainforest",
       "confidence": 0.7
     },
     {
@@ -58,7 +58,7 @@
       "end": 676.8,
       "category": "core-content",
       "type": "chapter",
-      "title": "Mount Lico Forest Climate Study",
+      "title": "Mount Lico Forest Study",
       "confidence": 0.7
     },
     {
@@ -66,8 +66,8 @@
       "end": 708.0,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: fast-food restaurant commercial with people ordering food",
-      "confidence": 0.95,
+      "title": "Ad: fast food restaurant interior with customers ordering",
+      "confidence": 0.92,
       "_orig_duration": 31.2
     },
     {
@@ -80,18 +80,18 @@
     },
     {
       "start": 819.079,
-      "end": 913.545,
+      "end": 923.316,
       "category": "core-content",
       "type": "chapter",
-      "title": "Naming Butterfly After Daughter",
+      "title": "Father Shares Butterfly Discovery",
       "confidence": 0.7
     },
     {
-      "start": 913.545,
+      "start": 923.316,
       "end": 1054.7,
       "category": "core-content",
       "type": "chapter",
-      "title": "Discovering New Species in Forest",
+      "title": "Discovering Musk Shrew",
       "confidence": 0.7
     },
     {
@@ -99,8 +99,8 @@
       "end": 1085.0,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: green gemstone ring on man's finger",
-      "confidence": 0.92,
+      "title": "Ad: man wearing a large green gemstone ring",
+      "confidence": 0.85,
       "_orig_duration": 29.8
     },
     {
@@ -116,7 +116,7 @@
       "end": 1346.18,
       "category": "core-content",
       "type": "chapter",
-      "title": "Daddy's Day on the Mountain",
+      "title": "Daddy in the mountain",
       "confidence": 0.7
     },
     {

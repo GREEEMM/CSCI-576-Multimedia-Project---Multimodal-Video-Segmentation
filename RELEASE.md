@@ -12,7 +12,23 @@ You have two ways to use this project:
 
 For the demo presentation you only need **demo mode**. The pre-baked
 `segments.json` files in this release are produced by the full analyzer
-running cold on a M3 Pro (8 videos, sponsorship F1 = 0.91 @ IoU≥0.7).
+running cold on a M3 Pro (8 videos, sponsorship F1 ≈ 0.91 @ IoU≥0.7
+across cold runs; this release ships a 0.958 roll). The architecture is
+described in §4.
+
+### What's new in 1.0.1
+
+- **Quality selector now offers 3 models** (was 2): `fast` (4B-4bit) /
+  `standard` (8B-4bit, default) / `high` (8B-6bit). Same selector,
+  same persistence — just one more option in the dropdown.
+- **Demo segments refreshed** from a fresh 8B-4bit cold run (macro F1 =
+  0.958 vs the 1.0.0 ship's 0.923 — pure VLM-roll variance, same
+  architecture).
+- **Adjudicator refactor**: 3 independent rescue sub-tests (`_dual_novelty`
+  / `_multi_signal` / `_near_miss_combined`) collapsed into one unified
+  signal score with a single LOO-CV-tuned threshold (`UNIFIED_SIGNAL_THRESHOLD = 4.7`).
+  Selector behaviour byte-identical on dev (verified across two
+  independent verdict sets); easier to tune as the test set grows.
 
 ---
 
@@ -38,7 +54,7 @@ cd Project/frontend
 mvn -DskipTests package
 
 # 2) Start the server
-java -jar target/player-1.0.0.jar
+java -jar target/player-1.0.1.jar
 # wait for "Started PlayerApplication in N seconds"
 
 # 3) Open browser
@@ -65,10 +81,10 @@ open http://localhost:8080      # macOS
 
 ### Skip the build
 
-If your team's release attached a pre-built `player-1.0.0.jar`, just:
+If your team's release attached a pre-built `player-1.0.1.jar`, just:
 
 ```bash
-java -jar player-1.0.0.jar
+java -jar player-1.0.1.jar
 ```
 
 Same browser flow as above.
@@ -76,7 +92,7 @@ Same browser flow as above.
 ### Troubleshooting
 
 - **"Address already in use" port 8080** → another process is on 8080. Run
-  with `java -jar player-1.0.0.jar --server.port=8090` and open `:8090`.
+  with `java -jar player-1.0.1.jar --server.port=8090` and open `:8090`.
 - **Video doesn't play** → check the file actually exists at
   `Project Material/videos_with_ads/test_NNN.mp4`. Filename must match
   exactly (case-sensitive on Linux).
@@ -230,11 +246,14 @@ table, intro/outro detector) is pure-Python and unaffected.
 │  • Stage 2a: video overview from sparse sampling → topic_keywords│
 │  • Stage 2b: per-candidate clip → {is_ad, ad_confidence,         │
 │    brand_hint, reason}                                           │
-│  • filter_kept_ads decision table (adjudicator.py):              │
-│    - VLM agrees + high conf → KEEP                               │
-│    - VLM disagrees → 3 rescue paths (dual_novelty /              │
-│      multi_signal / near_miss_combined), all gated by            │
-│      structural-non-ad reason check (credit/intro/outro/...)     │
+│  • filter_kept_ads two-reviewer ensemble (adjudicator.py):       │
+│    - VLM reviewer:    is_ad=True AND ad_confidence ≥ 0.5         │
+│    - Signal reviewer: dec='ad' I-dunno bypass, OR                │
+│                       _signal_score ≥ 4.7 (5-term unified score; │
+│                       LOO-CV optimum, gap < 3%)                  │
+│    - OR vote keeps the candidate                                 │
+│    - Structural veto on signal-score path when VLM cites a       │
+│      generic non-ad category (credit / intro / outro / ...)      │
 └──────────────────────────────────────────────────────────────────┘
                                │
                                ▼

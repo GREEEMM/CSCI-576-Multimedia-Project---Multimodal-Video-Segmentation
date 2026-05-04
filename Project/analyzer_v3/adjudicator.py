@@ -197,114 +197,137 @@ STRUCTURAL_NON_AD_VLM_REASONS = (
 
 def filter_kept_ads(verdicts: list[Verdict],
                      cfg: Stage2Config) -> list[Verdict]:
-    """Decide which VLM verdicts to keep as ad predictions.
+    """Two independent ad reviewers, OR-vote, with VLM structural veto.
 
-    Decision principles (3 lines, encoded in the table below):
-      1. VLM says ad with high confidence  →  KEEP
-         (unless VLM names a specific host element AND novelty is weak →
-          treat as VLM hallucinating host content; that branch is in the
-          downstream `_drop_host_keyword_hallucinations` filter.)
-      2. VLM says not-ad                   →  DROP, unless rescue fires.
-      3. Rescue fires when signals strongly disagree with VLM, AND the
-         VLM did NOT cite a structural non-ad category (credits / intro /
-         outro / title card / topic-match etc.). Three rescue paths
-         differ only in WHICH signals count as "strongly disagreeing".
+    Reviewer architecture (NOT a "primary VLM + rescue patches" design):
 
-    Decision table (`dec` = TS-stage 1 routing bucket):
+      VLM reviewer
+        └─ Has the VLM, given the slice + overview, said "yes this is an
+           ad" with confidence ≥ keep_threshold? (one yes/no vote)
 
-      | dec=ad branch (TS already strongly suggested ad)
-      |---
-      | VLM is_ad=True                                    →  KEEP   (trust agreement)
-      | VLM is_ad=False, brand_hint=""                    →  KEEP   (VLM "I dunno", trust TS)
-      | VLM is_ad=False, brand_hint=X (specific)          →  DROP   (VLM identified non-ad)
-      |   …unless dual_novelty_rescue() fires              →  KEEP   (signals override hallucination)
+      Signal reviewer
+        └─ Have the per-video signals (scene_cuts, novelty, audio_loudness,
+           ...) given enough independent evidence to call this an ad?
+           (4 signal-based sub-tests, OR-combined; each catches a
+           different failure mode; see _signal_reviewer_votes_ad below)
 
-      | dec=sub branch (TS uncertain, VLM is sole judge by default)
-      |---
-      | VLM is_ad=True (conf ≥ keep_threshold)            →  KEEP
-      | VLM is_ad=False, multi_signal_rescue() fires       →  KEEP
-      | VLM is_ad=False, near_miss_combined_rescue() fires →  KEEP   (multi-signal-just-misses-by-a-few-seconds case)
-      | VLM is_ad=False, dual_novelty_rescue() fires       →  KEEP
-      | otherwise                                         →  DROP
+    Final decision per candidate:
+      KEEP if VLM_reviewer == YES OR Signal_reviewer == YES.
+      DROP otherwise.
 
-    See helper functions below for each rescue's signal criteria.
+    Structural veto:
+      When VLM's reason cites a generic non-ad category (credit / intro /
+      outro / title card / topic-keyword match), the Signal reviewer's
+      signal-based sub-tests are SUPPRESSED. The VLM-reviewer's positive
+      vote and the dec='ad' fallback are unaffected (VLM is consistent
+      with itself there).
+
+    Why this scales: as test data grows, the Signal reviewer's thresholds
+    can be tuned more reliably (fewer overfit artifacts). As VLMs improve,
+    the VLM reviewer's vote becomes more reliable. The two-reviewer OR
+    means improvements on either side directly improve the system.
+
+    A second veto (V_host_keyword_hallucination) lives downstream in
+    `detectors/ads.py:_drop_host_keyword_hallucinations` — it demotes a
+    VLM-reviewer YES vote when brand_hint cites an overview topic_keyword
+    AND clip_novelty is weak (likely VLM hallucinating host content as ad).
     """
     kept: list[Verdict] = []
     for v in verdicts:
-        c = v.candidate
-        dec = c.get("decision", "sub")
-        contrib = c.get("contributions") or {}
-        duration = float(c.get("duration", 0.0))
-
-        vlm_confident_ad = v.is_ad and v.ad_confidence >= cfg.keep_threshold
-        vlm_named_specific_non_ad = bool(v.brand_hint.strip())  # e.g. host's logo
-        vlm_cited_structural_category = _vlm_cited_structural_non_ad(v.reason)
-
-        # Rescue gates (each = "signals say ad strongly enough to override VLM").
-        # All rescues refuse to fire when VLM cited a structural non-ad reason.
-        can_rescue = not vlm_cited_structural_category
-        dual_novelty_ok    = can_rescue and _dual_novelty_rescue(contrib, duration, cfg)
-        multi_signal_ok    = can_rescue and _multi_signal_rescue(contrib, duration, cfg)
-        near_miss_combo_ok = can_rescue and _near_miss_combined_rescue(contrib, duration, cfg)
-
-        if dec == "ad":
-            if v.is_ad or not vlm_named_specific_non_ad:
-                kept.append(v)              # VLM agrees, OR "I dunno" → trust TS
-            elif dual_novelty_ok:
-                kept.append(v)              # signals override host-mimicry hallucination
-        elif dec == "sub":
-            if vlm_confident_ad or multi_signal_ok or near_miss_combo_ok or dual_novelty_ok:
-                kept.append(v)
+        if _vlm_reviewer_votes_ad(v, cfg) or _signal_reviewer_votes_ad(v, cfg):
+            kept.append(v)
     return kept
 
 
-# ─── Rescue gates ───────────────────────────────────────────────────────
-# Each gate answers: "are signals strong enough to override the VLM's
-# is_ad=False?" Different gates index different signal subsets so we can
-# rescue different failure modes (style-mimicry ads / boundary-case ads /
-# multi-evidence ads).
+# ─── Reviewers ──────────────────────────────────────────────────────────
+
+def _vlm_reviewer_votes_ad(v: Verdict, cfg: Stage2Config) -> bool:
+    """VLM reviewer: did the VLM directly call this an ad with confidence?"""
+    return v.is_ad and v.ad_confidence >= cfg.keep_threshold
+
+
+UNIFIED_SIGNAL_THRESHOLD = 4.7  # LOO-CV optimum, May 2026, 8 dev videos
+                                # 7/8 folds picked T*=4.7; 1 fold picked 4.1.
+                                # Generalization gap (in-sample - LOO) = +0.02.
+
+
+SIGNAL_SCORE_DURATION_REF = 25.0   # duration in seconds at which the
+                                    # duration term contributes 1.0
+SIGNAL_SCORE_TERM_CAP = 1.5         # per-term cap; prevents any single
+                                    # signal from running away with the score
+
+
+def _signal_score(contrib: dict, duration: float, dec: str,
+                   cfg: Stage2Config) -> float:
+    """Unified signal evidence score in [0, ~7]. Sum of 5 normalized terms,
+    each capped at SIGNAL_SCORE_TERM_CAP so no single signal dominates:
+
+      clip_novelty / fix_d_novelty_min          — visual distinctness
+      clap_novelty / fix_d_novelty_min          — audio distinctness
+      (scene_cuts + clap_audio) / sub_rescue_score_threshold
+                                                  — fused traditional signals
+      duration / SIGNAL_SCORE_DURATION_REF      — duration heft
+      +1 if dec=='ad'                            — Stage 1 favored ad
+
+    Threshold `UNIFIED_SIGNAL_THRESHOLD` was selected by LOO-CV on dev:
+    stable across folds (7/8 folds picked T*=4.7), generalization gap
+    < 3% from in-sample to LOO, full-pipeline F1 byte-identical to the
+    prior OR-of-3-sub-tests design.
+    """
+    cn = float(contrib.get("clip_novelty", 0.0))
+    kn = float(contrib.get("clap_novelty", 0.0))
+    sc = float(contrib.get("scene_cuts", 0.0))
+    ca = float(contrib.get("clap_audio", 0.0))
+    cap = SIGNAL_SCORE_TERM_CAP
+    return (min(cn / cfg.fix_d_novelty_min, cap)
+            + min(kn / cfg.fix_d_novelty_min, cap)
+            + min((sc + ca) / cfg.sub_rescue_score_threshold, cap)
+            + min(duration / SIGNAL_SCORE_DURATION_REF, cap)
+            + (1.0 if dec == "ad" else 0.0))
+
+
+def _signal_reviewer_votes_ad(v: Verdict, cfg: Stage2Config) -> bool:
+    """Signal reviewer: do the per-video signals back an ad call?
+
+    Two ways to vote yes:
+
+      (A) `dec='ad'` bucket + VLM gave no specific brand_hint
+          ("I dunno" — Stage 1 already strongly suggested ad, don't let
+          the VLM's silence drop a strong-signal candidate). Not
+          suppressed by structural veto — VLM is silent, no claim to
+          override.
+
+      (B) Unified signal score >= UNIFIED_SIGNAL_THRESHOLD
+          (5-term sum, see `_signal_score`). Suppressed by structural-
+          non-ad veto: when the VLM cites a generic non-ad category
+          (credit / intro / outro / title card / topic-keyword match),
+          we trust it over signals.
+
+    Replaced the prior OR-of-3-sub-tests design (`_dual_novelty_selector`,
+    `_multi_signal_selector`, `_near_miss_combined_selector`) after LOO-CV
+    showed the unified score generalizes equally well (gap < 3%) with one
+    threshold instead of three sets of conjunction thresholds.
+    """
+    c = v.candidate
+    dec = c.get("decision", "sub")
+    contrib = c.get("contributions") or {}
+    duration = float(c.get("duration", 0.0))
+
+    # (A) VLM uncertain on strong-signal candidate
+    if dec == "ad" and not v.brand_hint.strip():
+        return True
+
+    # (B) Unified signal score, gated by structural veto
+    if _vlm_cited_structural_non_ad(v.reason):
+        return False
+    return _signal_score(contrib, duration, dec, cfg) >= UNIFIED_SIGNAL_THRESHOLD
+
+
+# ─── Helpers ────────────────────────────────────────────────────────────
 
 def _vlm_cited_structural_non_ad(reason: str) -> bool:
     """True if VLM's reason names a generic non-ad category (credit/intro/...).
-    When the VLM is THIS specific, we trust it over any signal evidence."""
+    When the VLM is THIS specific, we trust it over signal evidence — used
+    by `_signal_reviewer_votes_ad` to suppress the signal-score path."""
     reason_lc = (reason or "").lower()
     return any(kw in reason_lc for kw in STRUCTURAL_NON_AD_VLM_REASONS)
-
-
-def _dual_novelty_rescue(contrib: dict, duration: float,
-                          cfg: Stage2Config) -> bool:
-    """Both clip_novelty and clap_novelty exceed video-adaptive threshold.
-
-    Catches ads in style-mismatched hosts (animation/lecture) where the
-    VLM rejects them as "matches host". Per-video novelty signals ignore
-    host style — they only ask "is this region different from the rest
-    of THIS specific video?"
-    """
-    return (float(contrib.get("clip_novelty", 0.0)) >= cfg.fix_d_novelty_min
-            and float(contrib.get("clap_novelty", 0.0)) >= cfg.fix_d_novelty_min
-            and duration >= cfg.fix_d_min_duration)
-
-
-def _multi_signal_rescue(contrib: dict, duration: float,
-                          cfg: Stage2Config) -> bool:
-    """Strong fused signal evidence (scene_cuts + clap_audio) on a long
-    candidate. The classic Stage-1 "many signals fired" pattern that the
-    VLM blindly rejected because the ad mimicked host style."""
-    evidence = (float(contrib.get("scene_cuts", 0.0))
-                + float(contrib.get("clap_audio", 0.0)))
-    return (duration >= cfg.sub_rescue_min_duration
-            and evidence >= cfg.sub_rescue_score_threshold)
-
-
-def _near_miss_combined_rescue(contrib: dict, duration: float,
-                                 cfg: Stage2Config) -> bool:
-    """Looser duration cutoff (25s vs 30s) than _multi_signal_rescue, but
-    we additionally require novelty signals to confirm. Catches ads that
-    just miss the multi-signal duration floor (e.g. 29.4s) when novelty
-    independently agrees."""
-    evidence = (float(contrib.get("scene_cuts", 0.0))
-                + float(contrib.get("clap_audio", 0.0)))
-    return (duration >= cfg.sub_rescue_combined_min_duration
-            and evidence >= cfg.sub_rescue_score_threshold
-            and float(contrib.get("clip_novelty", 0.0)) >= cfg.fix_d_novelty_min
-            and float(contrib.get("clap_novelty", 0.0)) >= cfg.fix_d_novelty_min)

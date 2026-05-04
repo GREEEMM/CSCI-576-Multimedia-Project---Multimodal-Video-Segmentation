@@ -2,22 +2,22 @@
   "video_id": "test_002",
   "duration": 1350.64,
   "analyzer_version": "v3.0",
-  "processingMs": 243322,
+  "processingMs": 201450,
   "segments": [
     {
       "start": 0.0,
-      "end": 128.228,
+      "end": 180.603,
       "category": "core-content",
       "type": "chapter",
-      "title": "Artemis II Moon Launch",
+      "title": "Artemis II Rocket Liftoff",
       "confidence": 0.7
     },
     {
-      "start": 128.228,
+      "start": 180.603,
       "end": 274.9,
       "category": "core-content",
       "type": "chapter",
-      "title": "Astronauts Sleep and Eat in Space",
+      "title": "Sleeping in Weightlessness",
       "confidence": 0.7
     },
     {
@@ -25,7 +25,7 @@
       "end": 327.7,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: Starbucks logo and coffee shop interior",
+      "title": "Ad: Starbucks logo on wall",
       "confidence": 0.95,
       "_orig_duration": 50.3
     },
@@ -34,7 +34,7 @@
       "end": 500.202,
       "category": "core-content",
       "type": "chapter",
-      "title": "Astronauts Reflect on Unity and Earth",
+      "title": "Astronauts Reflect on Unity and Purpose",
       "confidence": 0.7
     },
     {
@@ -42,7 +42,7 @@
       "end": 679.9,
       "category": "core-content",
       "type": "chapter",
-      "title": "Honoring Carol on the Moon",
+      "title": "Honoring Carol on Moon",
       "confidence": 0.7
     },
     {
@@ -51,7 +51,7 @@
       "type": "sponsorship",
       "category": "non-content",
       "title": "Ad: Pepsi soda can with logo",
-      "confidence": 0.98,
+      "confidence": 0.95,
       "_orig_duration": 28.1
     },
     {
@@ -59,23 +59,23 @@
       "end": 870.405,
       "category": "core-content",
       "type": "chapter",
-      "title": "Artemis II Crew Returns Home",
+      "title": "Orion Crew Enters Atmosphere",
       "confidence": 0.7
     },
     {
       "start": 870.405,
-      "end": 993.828,
+      "end": 967.181,
       "category": "core-content",
       "type": "chapter",
-      "title": "Integrity Capsule Parachute Descent",
+      "title": "Parachutes Deploying for Splashdown",
       "confidence": 0.7
     },
     {
-      "start": 993.828,
+      "start": 967.181,
       "end": 1122.4,
       "category": "core-content",
       "type": "chapter",
-      "title": "Integrity Astronauts Splashdown",
+      "title": "Integrity Lunar Mission Splashdown",
       "confidence": 0.7
     },
     {
@@ -83,7 +83,7 @@
       "end": 1171.7,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: Dove logo and text 'Together we can keep girls playing' with",
+      "title": "Ad: Dove logo and text promoting 'Dove Body Confident Sport prog",
       "confidence": 0.98,
       "_orig_duration": 47.8
     },
@@ -92,7 +92,7 @@
       "end": 1350.64,
       "category": "core-content",
       "type": "chapter",
-      "title": "Astronauts Recovered by Helicopter",
+      "title": "Astronauts Recovered from Ship",
       "confidence": 0.7
     }
   ]

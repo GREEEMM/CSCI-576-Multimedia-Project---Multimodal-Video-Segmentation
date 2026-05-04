@@ -17,6 +17,10 @@ public class Job {
     private final String id = UUID.randomUUID().toString();
     private final String videoId;
     private final String filename;
+    /** "fast", "standard", or "high" — picks the VLM model the analyzer
+     *  subprocess loads. Set by ProcessController from the user's frontend
+     *  choice. Maps to (4B-4bit / 8B-4bit / 8B-6bit) in AnalyzerRunner. */
+    private final String quality;
     private final long createdAt = System.currentTimeMillis();
 
     private volatile JobStatus status = JobStatus.QUEUED;
@@ -41,8 +45,13 @@ public class Job {
     private static final int STDOUT_TAIL_MAX = 80;
 
     public Job(String videoId, String filename) {
+        this(videoId, filename, "standard");
+    }
+
+    public Job(String videoId, String filename, String quality) {
         this.videoId = videoId;
         this.filename = filename;
+        this.quality = (quality == null || quality.isBlank()) ? "standard" : quality;
     }
 
     /** Append a stdout line, capped to {@link #STDOUT_TAIL_MAX}. */
@@ -61,6 +70,7 @@ public class Job {
     public String getId() { return id; }
     public String getVideoId() { return videoId; }
     public String getFilename() { return filename; }
+    public String getQuality() { return quality; }
     @JsonProperty("createdAt") public long getCreatedAt() { return createdAt; }
     public JobStatus getStatus() { return status; }
     public String getStage() { return stage; }

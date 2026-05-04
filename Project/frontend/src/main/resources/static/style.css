@@ -26,11 +26,25 @@ button:focus { outline: none; }
   letter-spacing: 0.2px;
 }
 .status-badge {
-  padding: 4px 10px;
+  /* Fixed width slot. Text length varies a lot across states
+     (Idle / Processing test_001 - Whisper transcription · 1m 23s / ...).
+     Without this, header reflows + buttons jump to a second row each
+     time the badge grows. min-width holds the slot stable; ellipsis on
+     .badge-text caps the longest texts at one line. */
+  min-width: 280px;
+  max-width: 480px;
+  padding: 4px 12px;
   border-radius: 999px;
   font-size: 12px; font-weight: 500;
   display: inline-flex; align-items: center; gap: 6px;
-  max-width: 60ch;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.status-badge .badge-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 .status-badge.error span {
   /* Long analyzer error tails get truncated rather than ballooning the
@@ -38,7 +52,6 @@ button:focus { outline: none; }
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 50ch;
 }
 .badge-x {
   background: transparent;
@@ -100,24 +113,31 @@ button:focus { outline: none; }
   color: #cbd5e1;
   font-size: 13px;
 }
-/* Fix #6: dropdown video selector. Sits LEFT of filename so the user's eye
-   lands on it when scanning the video header. Styled to match the dark
-   theme — native <select> arrow, but bordered + monospace digits inside. */
+/* Video selector. Compact ▾ trigger on the LEFT (far from the right-side
+   delete ✕ — fewer mis-clicks). Closed state shows only the arrow; the
+   filename is rendered separately by `.vh-name` to its right. Native
+   dropdown popup still shows full option text (filename + " · raw" tag). */
 .vh-select {
-  background: #1c2540;
-  color: #f3f4f6;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 28px;
+  height: 26px;
+  background: #1c2540 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23cbd5e1' stroke-width='1.6'><path d='M3 4.5l3 3 3-3'/></svg>") center/12px no-repeat;
   border: 1px solid #2a3556;
   border-radius: 6px;
-  padding: 4px 8px;
-  font: inherit;
-  font-size: 12px;
   cursor: pointer;
-  max-width: 200px;
-  text-overflow: ellipsis;
+  font-size: 0;            /* hide selected option text in closed state */
+  padding: 0;
+  flex-shrink: 0;
 }
 .vh-select:hover { border-color: #3a4a78; }
 .vh-select:focus { outline: none; border-color: #2563eb; }
-.vh-select option { background: #131a2c; color: #e5e7eb; }
+.vh-select option {
+  font-size: 12px;          /* restore for the popup menu */
+  background: #131a2c;
+  color: #e5e7eb;
+  padding: 4px 8px;
+}
 .vh-name { color: #f3f4f6; font-weight: 500; }
 .vh-meta { color: #94a3b8; }
 .vh-meta::before { content: " · "; padding: 0 4px; color: #475569; }
@@ -418,9 +438,37 @@ button:focus { outline: none; }
 .panel-header .sub {
   font-size: 11px; color: #64748b; margin-top: 2px;
 }
+.panel-setting {
+  margin-top: 8px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px;
+}
+.panel-setting label {
+  color: #94a3b8; white-space: nowrap;
+}
+.panel-setting select {
+  flex: 1;
+  background: #0f1530;
+  color: #e5e7eb;
+  border: 1px solid #2a3556;
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  /* Wide model names — let browser truncate the visible portion gracefully. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panel-setting select:focus { outline: 1px solid #3b82f6; }
 .seg-list {
   flex: 1;
   overflow-y: auto;
+  /* Always reserve scrollbar gutter so content width doesn't jump 8px
+     when scrollbar appears/disappears (segments added on poll, segment
+     expand/collapse, etc.). Eliminates the right-panel "twitch". */
+  scrollbar-gutter: stable;
   padding: 8px;
 }
 .seg-list::-webkit-scrollbar { width: 8px; }

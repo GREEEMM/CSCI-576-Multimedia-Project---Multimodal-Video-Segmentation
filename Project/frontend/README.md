@@ -63,7 +63,7 @@ flips early.
 ```bash
 cd Project/frontend
 mvn -DskipTests package
-java -jar target/player-1.0.0.jar
+java -jar target/player-1.0.1.jar
 # open http://localhost:8080
 ```
 

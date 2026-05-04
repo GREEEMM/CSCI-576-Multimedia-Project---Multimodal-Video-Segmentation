@@ -2,22 +2,22 @@
   "video_id": "test_001",
   "duration": 1458.603,
   "analyzer_version": "v3.0",
-  "processingMs": 182285,
+  "processingMs": 247848,
   "segments": [
     {
       "start": 0.0,
       "end": 15.0,
       "category": "non-content",
       "type": "intro",
-      "title": "Montage of celebrity faces on screens",
-      "confidence": 0.968
+      "title": "Blurred TED logo animation",
+      "confidence": 0.972
     },
     {
       "start": 15.0,
       "end": 106.4,
       "category": "core-content",
       "type": "chapter",
-      "title": "Human Brain Evolution and Prefrontal Cortex",
+      "title": "Human Brain Evolution",
       "confidence": 0.7
     },
     {
@@ -25,7 +25,7 @@
       "end": 225.0,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: iPhone advertisement with split-screen comparing 'your phone",
+      "title": "Ad: iPhone advertisement comparing 'your phone' vs 'iPhone'",
       "confidence": 0.95,
       "_orig_duration": 118.6
     },
@@ -34,7 +34,7 @@
       "end": 353.234,
       "category": "core-content",
       "type": "chapter",
-      "title": "Lottery Winners vs Paraplegics Happiness",
+      "title": "Impact Bias: Lottery vs Paraplegia",
       "confidence": 0.7
     },
     {
@@ -42,7 +42,7 @@
       "end": 466.605,
       "category": "core-content",
       "type": "chapter",
-      "title": "Synthesizing Happiness Through Psychology",
+      "title": "Synthesizing Happiness",
       "confidence": 0.7
     },
     {
@@ -50,7 +50,7 @@
       "end": 629.2,
       "category": "core-content",
       "type": "chapter",
-      "title": "People Who Found Happiness After Loss",
+      "title": "People's Secret to Happiness",
       "confidence": 0.7
     },
     {
@@ -58,7 +58,7 @@
       "end": 661.2,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: Lay's chips and Pepsi products prominently displayed",
+      "title": "Ad: Lay's chips product shots and Pepsi branding visible",
       "confidence": 0.95,
       "_orig_duration": 30.0
     },
@@ -75,7 +75,7 @@
       "end": 911.185,
       "category": "core-content",
       "type": "chapter",
-      "title": "Monet Prints Experiment with Amnesic Patients",
+      "title": "Monet Print Experiment with Amnesic Patients",
       "confidence": 0.7
     },
     {
@@ -91,8 +91,8 @@
       "end": 1117.1,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: Doritos bag held by a child",
-      "confidence": 0.95,
+      "title": "Ad: Doritos snack bag",
+      "confidence": 0.92,
       "_orig_duration": 21.1
     },
     {
@@ -100,7 +100,7 @@
       "end": 1211.6,
       "category": "core-content",
       "type": "chapter",
-      "title": "Students Choose Between Two Photos",
+      "title": "Students Choose One Photo to Keep",
       "confidence": 0.7
     },
     {
@@ -108,7 +108,7 @@
       "end": 1318.377,
       "category": "core-content",
       "type": "chapter",
-      "title": "Students Prefer Reversible Photography Course",
+      "title": "Students Prefer Reversible Course",
       "confidence": 0.7
     },
     {
@@ -116,7 +116,7 @@
       "end": 1452.96,
       "category": "core-content",
       "type": "chapter",
-      "title": "Adam Smith on Overrated Differences",
+      "title": "Adam Smith's Turgid Truth",
       "confidence": 0.7
     },
     {
@@ -124,7 +124,7 @@
       "end": 1458.603,
       "category": "non-content",
       "type": "outro",
-      "title": "TED closing screen with logo and website",
+      "title": "TED closing screen with website",
       "confidence": 0.98
     }
   ]

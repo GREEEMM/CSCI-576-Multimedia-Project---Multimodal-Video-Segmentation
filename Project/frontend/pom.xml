@@ -14,7 +14,7 @@
 
     <groupId>edu.usc.csci576</groupId>
     <artifactId>player</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <packaging>jar</packaging>
     <name>Multimodal Video Content Map Player</name>
     <description>Spring Boot wrapper for analyzer_v3 — browser playback + per-segment overlay.</description>

@@ -2,14 +2,14 @@
   "video_id": "test_003",
   "duration": 1826.657,
   "analyzer_version": "v3.0",
-  "processingMs": 315696,
+  "processingMs": 306856,
   "segments": [
     {
       "start": 0.0,
       "end": 112.994,
       "category": "core-content",
       "type": "chapter",
-      "title": "Gru Announces Shrink Ray Heist",
+      "title": "Gru Plans to Steal with Shrink Ray",
       "confidence": 0.7
     },
     {
@@ -17,7 +17,7 @@
       "end": 236.309,
       "category": "core-content",
       "type": "chapter",
-      "title": "Gru Explains New Weapon",
+      "title": "Gru Presents New Weapon",
       "confidence": 0.7
     },
     {
@@ -25,7 +25,7 @@
       "end": 411.5,
       "category": "core-content",
       "type": "chapter",
-      "title": "Gru Competes for Fluffy Unicorn",
+      "title": "Gru Competes for Unicorn",
       "confidence": 0.7
     },
     {
@@ -42,7 +42,7 @@
       "end": 587.693,
       "category": "core-content",
       "type": "chapter",
-      "title": "Gru holds moon in space",
+      "title": "Gru Holds Moon in Space",
       "confidence": 0.7
     },
     {
@@ -50,7 +50,7 @@
       "end": 727.656,
       "category": "core-content",
       "type": "chapter",
-      "title": "Cruz Zinkerbell Fairy Princess Birthday",
+      "title": "Fairy Princess Cruz Zinkerbell",
       "confidence": 0.7
     },
     {
@@ -58,7 +58,7 @@
       "end": 847.0,
       "category": "core-content",
       "type": "chapter",
-      "title": "Gru's Dating Disaster",
+      "title": "Gru's Restaurant Booby Trap Chaos",
       "confidence": 0.7
     },
     {
@@ -75,7 +75,7 @@
       "end": 1112.126,
       "category": "core-content",
       "type": "chapter",
-      "title": "Margo and the Chicken Incident",
+      "title": "Agnes and the Unicorn",
       "confidence": 0.7
     },
     {
@@ -83,7 +83,7 @@
       "end": 1263.7,
       "category": "core-content",
       "type": "chapter",
-      "title": "Dr. Nefario Presents Antidote",
+      "title": "Gru Battles El Macho",
       "confidence": 0.7
     },
     {
@@ -105,35 +105,26 @@
     },
     {
       "start": 1479.6,
-      "end": 1574.631,
+      "end": 1608.842,
       "category": "core-content",
       "type": "chapter",
-      "title": "Minions Dancing on Stage",
+      "title": "Minions Singing on Stage",
       "confidence": 0.7
     },
     {
-      "start": 1574.631,
-      "end": 1744.5,
+      "start": 1608.842,
+      "end": 1704.522,
       "category": "core-content",
       "type": "chapter",
-      "title": "Minions and Gru's Laser Battle",
+      "title": "Minions Escape Prison",
       "confidence": 0.7
     },
     {
-      "start": 1744.5,
-      "end": 1771.5,
-      "type": "sponsorship",
-      "category": "non-content",
-      "title": "Ad: weapon sales overlay with diamond icon",
-      "confidence": 0.95,
-      "_orig_duration": 8.0
-    },
-    {
-      "start": 1771.5,
+      "start": 1704.522,
       "end": 1826.657,
       "category": "core-content",
       "type": "chapter",
-      "title": "Lucy Saves Falling Characters",
+      "title": "Brad Pack Gets Barf Bag",
       "confidence": 0.7
     }
   ]
