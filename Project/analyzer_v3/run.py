@@ -24,7 +24,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 OUT_ROOT = Path(__file__).resolve().parent / "output"
 
-from analyzer_v3.config import gt_path, video_path
+from analyzer_v3.config import gt_path, video_path, set_video_path_override
 from analyzer_v3.detectors import silence_black as det_sb
 from analyzer_v3.detectors import repetition as det_rep
 from analyzer_v3.detectors import intro_outro as det_io
@@ -118,8 +118,12 @@ def run_one(video_id: str, *,
              skip_intro_outro: bool = False,
              skip_ads: bool = False,
              skip_content: bool = False,
-             force_ads: bool = False) -> dict:
+             force_ads: bool = False,
+             segments_out_override: Path | None = None) -> dict:
     print(f"\n{'='*70}\n>>> {video_id}")
+    # video_path() honors the process-level override registry set by main()
+    # when --video-path is provided (frontend mode). Falls back to the
+    # VIDEOS_DIRS search for the maintainer-CLI flow.
     video = video_path(video_id)
     info = gt_path(video_id)
     if not video.exists():
@@ -208,8 +212,23 @@ def run_one(video_id: str, *,
     (flat_dir / f"{video_id}.json").write_text(payload)
     print(f"\n  wrote: {seg_path} ({len(all_segs)} segments)")
     print(f"  flat:  {flat_dir / (video_id + '.json')}")
+    # Mirror to the frontend-owned segments dir when the wrapper passed an
+    # explicit out path (e.g. ~/.../segments/upload_NNNNN.json next to the
+    # jar). The CLI / standalone path-less invocation skips this.
+    if segments_out_override is not None:
+        segments_out_override.parent.mkdir(parents=True, exist_ok=True)
+        segments_out_override.write_text(payload)
+        print(f"  out:   {segments_out_override}")
     print(f"  total: {elapsed_ms / 1000:.1f}s")
 
+    # Skip eval gracefully when the GT JSON is missing (frontend-uploaded
+    # videos have no ground truth). Saves having to write a stub GT just
+    # so eval doesn't crash.
+    if not info.exists():
+        print(f"  eval: skipped (no GT at {info})")
+        return {"video_id": video_id, "by_type": {}, "chapter_count": 0,
+                "pred_path": str(seg_path), "gt_path": str(info),
+                "note": "no GT — eval skipped"}
     report = eval_mod.evaluate(seg_path, info)
     eval_mod.print_report(report)
     eval_path = out_dir / "eval.json"
@@ -228,7 +247,25 @@ def main():
                      help="skip chapter subdivision + titler")
     ap.add_argument("--force-ads", action="store_true",
                      help="re-run v2 ad pipeline even if cached output exists")
+    # Frontend-injected paths (only valid with a single video_id). Let the
+    # Spring Boot wrapper store uploads + segments wherever it likes (e.g.
+    # next to the released jar) without us coupling to its layout.
+    ap.add_argument("--video-path", default=None,
+                     help="absolute path to the input mp4 (overrides VIDEOS_DIRS lookup)")
+    ap.add_argument("--segments-out", default=None,
+                     help="absolute path to ALSO write the final segments.json "
+                          "(in addition to the analyzer's own output dir)")
     args = ap.parse_args()
+    if (args.video_path or args.segments_out) and len(args.video_ids) != 1:
+        sys.exit("--video-path / --segments-out only valid with a single video_id")
+    segments_out_override = Path(args.segments_out).resolve() if args.segments_out else None
+    if args.video_path:
+        # Register the override BEFORE importing/calling any analyzer code so
+        # every downstream `video_path(video_id)` call (including the ones
+        # inside the v2 ad pipeline + signals.pipeline + content.subdivide)
+        # picks it up automatically.
+        set_video_path_override(args.video_ids[0],
+                                 Path(args.video_path).resolve())
     reports = []
     for vid in args.video_ids:
         reports.append(run_one(
@@ -239,6 +276,7 @@ def main():
             skip_ads=args.skip_ads,
             skip_content=args.skip_content,
             force_ads=args.force_ads,
+            segments_out_override=segments_out_override,
         ))
     print(f"\n{'='*70}\nAGGREGATE")
     print(f"{'video':<14} {'sponsorship':>12} {'intro':>8} {'outro':>8} "

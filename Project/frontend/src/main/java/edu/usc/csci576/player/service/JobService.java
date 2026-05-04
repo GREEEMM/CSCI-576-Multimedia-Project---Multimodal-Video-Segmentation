@@ -78,7 +78,7 @@ public class JobService {
      */
     @PostConstruct
     public void initUploadCounter() {
-        Path uploads = Paths.get(props.getVideosUploadedDir());
+        Path uploads = Paths.get(props.getVideosDir());
         if (!Files.isDirectory(uploads)) {
             return;
         }
@@ -118,7 +118,6 @@ public class JobService {
      *  analyzer subprocess loads the matching VLM via VLM_MODEL env var. */
     public Job submit(String videoId, String filename, String quality) {
         clearJobsByVideoId(videoId, JobStatus.ERROR);
-        ensureStubGtIfNeeded(videoId);
         Job job = new Job(videoId, filename, quality);
         jobs.put(job.getId(), job);
         order.add(job.getId());
@@ -278,34 +277,6 @@ public class JobService {
                 order.remove(j.getId());
                 log.info("cleared prior {} job {} for video {}", status, j.getId(), videoId);
             }
-        }
-    }
-
-    /**
-     * Write an empty stub GT json next to the analyzer's GT search path so
-     * {@code analyzer_v3.eval} doesn't crash when run on user uploads (which
-     * have no ground truth). No-op if a real GT already exists.
-     *
-     * <p>The schema is the v3 video_info JSON: {@code inserted_ads},
-     * {@code non_content_segments}, {@code output_duration_seconds}. An
-     * empty stub yields zeroed P/R/F1 in the eval report — harmless.
-     */
-    private void ensureStubGtIfNeeded(String videoId) {
-        Path existing = paths.findGt(videoId);
-        if (existing != null) {
-            return;
-        }
-        Path stub = paths.uploadedGtPath(videoId);
-        try {
-            Files.createDirectories(stub.getParent());
-            String json = "{\"video_id\":\"" + videoId + "\","
-                        + "\"inserted_ads\":[],"
-                        + "\"non_content_segments\":[],"
-                        + "\"output_duration_seconds\":0}\n";
-            Files.writeString(stub, json, StandardCharsets.UTF_8);
-            log.info("wrote stub GT for upload {} → {}", videoId, stub);
-        } catch (IOException e) {
-            log.warn("could not write stub GT for {}: {}", videoId, e.toString());
         }
     }
 

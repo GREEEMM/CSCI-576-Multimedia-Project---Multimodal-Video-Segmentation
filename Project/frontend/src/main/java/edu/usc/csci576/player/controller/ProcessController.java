@@ -54,7 +54,7 @@ public class ProcessController {
     public ResponseEntity<?> processAll(
             @RequestParam(value = "ids", required = false) String ids,
             @RequestParam(value = "quality", required = false) String quality) {
-        Path uploadsDir = Paths.get(props.getVideosUploadedDir());
+        Path uploadsDir = Paths.get(props.getVideosDir());
         if (!Files.isDirectory(uploadsDir)) {
             return ResponseEntity.ok(Map.of("queued", List.of(),
                                             "skipped", List.of(),

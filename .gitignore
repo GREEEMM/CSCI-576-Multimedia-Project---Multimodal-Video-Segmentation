@@ -29,8 +29,13 @@ Project Material/_sources/_normalized/   # splice intermediate cache (regen-able
 *.mov
 *.mkv
 
-# ─── Frontend build artifacts ───────────────────────────────────────────
+# ─── Frontend build artifacts + runtime user state ─────────────────────
 Project/frontend/target/
+# Runtime base dir for jar-relative uploads (created at first server start;
+# default base = jar's parent, with the target/ suffix stripped → these dirs
+# live next to pom.xml so `mvn clean` doesn't wipe them).
+Project/frontend/videos/
+Project/frontend/segments/
 
 # ─── External dataset working files (regen via experiments/) ───────────────
 Project/experiments/sponsorblock_dataset/candidates.jsonl

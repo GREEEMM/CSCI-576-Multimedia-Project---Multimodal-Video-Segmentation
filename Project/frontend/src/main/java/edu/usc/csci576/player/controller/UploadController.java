@@ -60,7 +60,7 @@ public class UploadController {
         if (files == null || files.length == 0) {
             return ResponseEntity.badRequest().body(Map.of("error", "no files"));
         }
-        Path uploadsDir = Paths.get(props.getVideosUploadedDir());
+        Path uploadsDir = Paths.get(props.getVideosDir());
         try {
             Files.createDirectories(uploadsDir);
         } catch (IOException e) {
@@ -101,7 +101,7 @@ public class UploadController {
      */
     @GetMapping("/uploads")
     public ResponseEntity<?> list() {
-        Path uploadsDir = Paths.get(props.getVideosUploadedDir());
+        Path uploadsDir = Paths.get(props.getVideosDir());
         if (!Files.isDirectory(uploadsDir)) {
             return ResponseEntity.ok(Map.of("uploads", List.of()));
         }
@@ -163,7 +163,7 @@ public class UploadController {
         // Kill any running subprocess + clear all queued/error jobs first.
         jobs.cancelAll();
         // Now safe to delete files (no analyzer holding handles).
-        Path uploadsDir = Paths.get(props.getVideosUploadedDir());
+        Path uploadsDir = Paths.get(props.getVideosDir());
         List<String> videoIds = new ArrayList<>();
         if (Files.isDirectory(uploadsDir)) {
             try (var stream = Files.list(uploadsDir)) {
@@ -196,19 +196,24 @@ public class UploadController {
      */
     private int nukeVideo(String videoId) {
         Path projectRoot = Paths.get(props.getProjectRoot());
-        Path materialDir = projectRoot.resolve("../Project Material").normalize();
-        // Single files to remove
+        Path videosDir = Paths.get(props.getVideosDir());
+        Path segmentsDir = Paths.get(props.getSegmentsDir());
+        // Single files to remove. The first 4 are user-visible (jar-relative
+        // by default); the last 5 are analyzer-internal cache files that only
+        // exist if the user actually ran the full pipeline.
         Path[] singleFiles = {
-            materialDir.resolve("videos_with_ads_uploaded").resolve(videoId + ".mp4"),
-            materialDir.resolve("videos_with_ads_uploaded").resolve(videoId + ".meta.json"),
-            materialDir.resolve("video_info_uploaded").resolve(videoId + ".json"),
+            videosDir.resolve(videoId + ".mp4"),
+            videosDir.resolve(videoId + ".meta.json"),
+            segmentsDir.resolve(videoId + ".json"),
+            segmentsDir.resolve(videoId + ".processing.json"),
             projectRoot.resolve("analyzer_v3/cache/transcripts").resolve(videoId + ".json"),
             projectRoot.resolve("analyzer_v3/cache/clip_embeddings").resolve("clip_img_emb_" + videoId + ".npz"),
             projectRoot.resolve("analyzer_v3/cache/clap_embeddings").resolve("clap_emb_" + videoId + ".npz"),
             projectRoot.resolve("analyzer_v3/cache/shots").resolve(videoId + ".shots.json"),
             projectRoot.resolve("analyzer_v3/cache/ts_signals").resolve(videoId + ".json"),
         };
-        // Directories to remove recursively
+        // Analyzer's own per-video output dirs (only present if Process Videos
+        // ran). Demo-only users won't have these.
         Path[] dirs = {
             projectRoot.resolve("analyzer_v3/output").resolve(videoId),
             projectRoot.resolve("analyzer_v3/output").resolve("v3_" + videoId),

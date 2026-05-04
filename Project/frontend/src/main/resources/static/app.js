@@ -44,7 +44,8 @@ function displayDesc(seg) {
     // Strip the "Ad: " prefix if present. Empty brand_hint case: title is
     // literally "Advertisement" — call this out so users don't think it's
     // a render bug. (Honest signal that the VLM flagged but didn't extract
-    // a brand — these are often FPs, e.g. test_003 Fix-C cartoon rescue.)
+    // a brand — these are often signal-reviewer rescues without strong VLM
+    // text grounding, see the segment's "Note" below.)
     const stripped = (seg.title || "").replace(/^Ad:\s*/i, "").trim();
     if (!stripped || stripped.toLowerCase() === "advertisement") {
       return "(no brand identified — see VLM verdict for context)";
@@ -242,10 +243,9 @@ function renderList() {
       extra += `<div class="row"><div class="lbl">Repeats from</div><div class="val">${fmt(s.ref_start)} – ${fmt(s.ref_end)}</div></div>
                 <div class="extra-action" data-action="seek-ref" data-t="${s.ref_start}">→ Jump to source segment</div>`;
     }
-    // Fix #6 (full): for sponsorship, show the matching VLM verdict from
-    // verdicts.json — explains "Advertisement" empty-brand cases (which are
-    // typically Fix-C / Fix-D rescues where VLM rejected but multi-signal
-    // evidence overrode the verdict).
+    // For sponsorship, show the matching VLM verdict from verdicts.json —
+    // explains "Advertisement" empty-brand cases (signal-reviewer kept the
+    // segment after the VLM voted no_ad).
     if (s.type === "sponsorship" && state.video && state.video.verdicts) {
       const v = findBestVerdict(s, state.video.verdicts);
       if (v) {
@@ -260,11 +260,11 @@ function renderList() {
         extra += `<div class="row"><div class="lbl">Brand hint</div><div class="val">${escapeHtml(brand)}</div></div>`;
         extra += `<div class="row"><div class="lbl">VLM reason</div><div class="val" style="font-style: italic; color: #cbd5e1;">${escapeHtml(reason)}</div></div>`;
         if (!isAd) {
-          // Honest framing: VLM rejected, multi-signal rescue kept it.
-          // We can't tell TP vs FP from the frontend (no GT). For test_003
-          // specifically, ALL 3 sponsorships fail this VLM check — and 1 of
-          // 2 such "rescued" segments is a real ad in our cold-run baseline.
-          extra += `<div class="row"><div class="lbl">Note</div><div class="val" style="color:#fbbf24;">⚠ VLM said "not ad", but multi-signal rescue (Fix-C / Fix-D) kept it. Could be a true ad VLM missed, or a false positive. Check the candidate's signal contributions to decide.</div></div>`;
+          // Honest framing: VLM voted no_ad, but the signal reviewer's
+          // unified score crossed threshold and kept it. We can't tell TP
+          // vs FP from the frontend (no GT) — show the user the strongest
+          // signal contributions so they can sanity-check.
+          extra += `<div class="row"><div class="lbl">Note</div><div class="val" style="color:#fbbf24;">⚠ VLM voted "not ad", but the signal reviewer (unified score ≥ 4.7) kept it. Could be a true ad VLM missed, or a false positive. Check the signal contributions below to decide.</div></div>`;
           // Show the strongest signal contributions for debugging.
           const c = v.candidate || {};
           const contrib = c.contributions || {};

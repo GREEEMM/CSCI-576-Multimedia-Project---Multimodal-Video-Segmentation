@@ -22,16 +22,24 @@ Browser ── HTTP ──▶ Spring Boot 3 (Java 17, embedded Tomcat, port 8080
 ### Lifecycle of an upload
 
 1. User clicks **Upload Video** → multipart POST to `/api/upload`
-2. File saved to `Project Material/videos_with_ads_uploaded/<id>.mp4` + `.meta.json`
-   sidecar (original filename) — **no analyzer triggered**, video is immediately
-   playable
-3. User clicks **Process Videos** → POST `/api/process` scans uploads dir,
-   skips entries with existing `segments.json`, queues the rest
-4. Single-thread executor calls analyzer; stdout parsed for stage progress
-   (`[silence_black]`, `[ads]`, `[content]`, …) → polled via `/api/jobs`
-5. On exit, worker reads `analyzer_v3/output/<id>/segments.json` and writes a
-   `.processing.json` sidecar (`{startedAt, finishedAt, processingMs}`)
-   so "processed in M:SS" survives a server restart
+2. File saved to `<base>/videos/<id>.mp4` + `.meta.json` sidecar (original
+   filename). `<base>` = the jar's parent dir, except when the jar lives
+   in a `target/` dir (mvn build output) we step up one level so videos
+   survive `mvn clean`. Override via `BASE_DIR` env var. **No analyzer
+   triggered**, video is immediately playable.
+3. User clicks **Process Videos** → POST `/api/process` scans `<base>/videos/`,
+   skips entries with existing `<base>/segments/<id>.json`, queues the rest
+4. Single-thread executor spawns
+   `python -m analyzer_v3.run <id> --video-path <abs> --segments-out <abs>`
+   so the analyzer reads from `<base>/videos/<id>.mp4` and mirrors its
+   `segments.json` to `<base>/segments/<id>.json`. Stdout parsed for stage
+   progress (`[silence_black]`, `[ads]`, `[content]`, …) → polled via
+   `/api/jobs`. The analyzer ALSO writes its own canonical copies under
+   `Project/analyzer_v3/output/<id>/` (and the flat `_all_segments/` mirror)
+   for the maintainer's CLI workflow; the frontend doesn't read those.
+5. On exit, worker checks `<base>/segments/<id>.json` exists and writes
+   `<base>/segments/<id>.processing.json` (`{startedAt, finishedAt, processingMs}`)
+   so "processed in M:SS" survives a server restart.
 
 ### JSON-attached flow (no analyzer needed)
 
@@ -63,7 +71,7 @@ flips early.
 ```bash
 cd Project/frontend
 mvn -DskipTests package
-java -jar target/player-1.0.1.jar
+java -jar target/player-1.0.2.jar
 # open http://localhost:8080
 ```
 
@@ -75,20 +83,24 @@ mvn spring-boot:run
 
 ## Configuration
 
-`src/main/resources/application.yml` — all paths absolute. Override via env vars:
+`src/main/resources/application.yml` — paths are jar-relative by default,
+no env vars needed for the demo flow. Overrides:
 
-| env var       | default                                                     |
-|---------------|-------------------------------------------------------------|
-| `PROJECT_ROOT`| `/Users/.../Project` (cwd for python subprocess)            |
-| `PYTHON_BIN`  | `/Users/.../Project/.venv/bin/python`                       |
-| `UPLOADS_DIR` | `/Users/.../Project Material/videos_with_ads_uploaded`      |
-| `GT_UPLOADED_DIR` | `/Users/.../Project Material/video_info_uploaded`       |
+| env var       | default                                                                 |
+|---------------|-------------------------------------------------------------------------|
+| `BASE_DIR`    | jar's parent dir (or one level up if it's `target/`)                    |
+| `VIDEOS_DIR`  | `<base>/videos`                                                         |
+| `SEGMENTS_DIR`| `<base>/segments`                                                       |
+| `PROJECT_ROOT`| `..` (relative to JVM cwd; only matters when running the analyzer)      |
+| `PYTHON_BIN`  | auto: `<project-root>/.venv/bin/python` (mac/linux), `Scripts/python.exe` (win) |
 
 `server.port` is `8080` — change in `application.yml` or pass `--server.port=N`.
 
-`videos-search-dirs` + `gt-search-dirs` mirror `analyzer_v3.config.VIDEOS_DIRS` /
-`GT_DIRS` so `/api/video/{id}` and the analyzer agree on which directories to
-search.
+`videos-search-dirs` extends `/api/video/{id}` lookup beyond `<base>/videos/`
+(maintainer-only fallback to `Project Material/videos_with_ads/` for the
+course's `test_NNN.mp4`). `gt-search-dirs` is read by the analyzer's eval
+phase only — frontend uploads have no GT and the analyzer skips eval
+gracefully when none is found, so demo users don't need this dir to exist.
 
 ## REST API
 

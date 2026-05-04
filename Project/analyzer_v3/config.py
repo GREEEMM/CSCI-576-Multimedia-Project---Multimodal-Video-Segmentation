@@ -91,7 +91,7 @@ class Stage2Config:
     # in adjudicator.py, picked by LOO-CV on dev. These per-signal
     # references are the points at which each term contributes 1.0 to
     # the score (capped at 1.5x to prevent any one signal from dominating).
-    fix_d_novelty_min: float = 0.20      # clip_novelty / clap_novelty reference
+    novelty_score_ref: float = 0.20      # clip_novelty / clap_novelty reference
     sub_rescue_score_threshold: float = 1.2   # (scene_cuts + clap_audio) reference
 
 
@@ -115,8 +115,26 @@ def gt_path(video_id: str) -> Path:
     return GT_DIRS[0] / f"{video_id}.json"
 
 
+# Process-level overrides honored by video_path() before the VIDEOS_DIRS
+# search. Set by run.py's main() when invoked with --video-path so the
+# Spring Boot frontend can store uploads anywhere on disk (e.g. next to
+# the jar) without coupling to VIDEOS_DIRS / `Project Material/`.
+_VIDEO_PATH_OVERRIDES: dict[str, Path] = {}
+
+
+def set_video_path_override(video_id: str, path: Path) -> None:
+    """Frontend-mode hook: tell {@link video_path} where this video lives
+    instead of searching VIDEOS_DIRS. Idempotent; calling again with the
+    same video_id replaces the prior override."""
+    _VIDEO_PATH_OVERRIDES[video_id] = path
+
+
 def video_path(video_id: str) -> Path:
-    """Return the path to the source .mp4. Searches VIDEOS_DIRS in order."""
+    """Return the path to the source .mp4. Honors process-level overrides
+    first, then searches VIDEOS_DIRS in order."""
+    override = _VIDEO_PATH_OVERRIDES.get(video_id)
+    if override is not None:
+        return override
     for d in VIDEOS_DIRS:
         p = d / f"{video_id}.mp4"
         if p.exists():

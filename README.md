@@ -42,11 +42,13 @@ Multimedia Project/
 │   └── experiments/              支撑性实验（每个独立 README）
 └── Project Material/             教师给的源素材
     ├── Project_Spring2026.pdf    课程规格
-    ├── video_info/               GT 标注 json（test_001-008）
-    ├── video_info_uploaded/      前端上传时写入的空 GT stub（让 eval 不崩）
+    ├── video_info/               GT 标注 json（test_001-008，maintainer CLI 用）
     ├── demo_segments/            预跑 segments.json（前端 demo mode 直接上传播放）
-    ├── videos_with_ads/          .gitignored（版权 + 体积）
-    └── videos_with_ads_uploaded/ 前端用户上传的视频
+    └── videos_with_ads/          .gitignored（版权 + 体积，maintainer CLI 用）
+
+# 前端运行时还会创建（jar 旁边的相对目录，自动创建，已 .gitignored）：
+# Project/frontend/videos/        前端用户上传的 mp4 + .meta.json sidecar
+# Project/frontend/segments/      analyzer 输出 / 用户上传的 segments.json + .processing.json sidecar
 ```
 
 ---
@@ -91,7 +93,7 @@ cd Project
 - `fast`: `lmstudio-community/Qwen3-VL-4B-Instruct-MLX-4bit` — F1=0.841, ~19 min/8 视频
 - `high`: `lmstudio-community/Qwen3-VL-8B-Instruct-MLX-6bit` — F1=0.911, ~44 min/8 视频（同 F1 但 2× 慢；保留给想试的人）
 
-详见 [`Project/analyzer_v3/README.md`](Project/analyzer_v3/README.md) + [`PLAN.md`](Project/analyzer_v3/PLAN.md) + [`ITERATION_LOG.md`](Project/analyzer_v3/ITERATION_LOG.md)。
+详见 [`Project/analyzer_v3/README.md`](Project/analyzer_v3/README.md) + [`ITERATION_LOG.md`](Project/analyzer_v3/ITERATION_LOG.md)。
 
 ---
 
@@ -102,7 +104,7 @@ Spring Boot 3 + Java 17 + 原生 HTML/CSS/JS（无 React/Vue），嵌入 Tomcat 
 ```bash
 cd Project/frontend
 mvn -DskipTests package
-java -jar target/player-1.0.1.jar
+java -jar target/player-1.0.2.jar
 # 浏览器开 http://localhost:8080
 ```
 
@@ -114,6 +116,7 @@ java -jar target/player-1.0.1.jar
 - **播放器交互**：单击 play/pause、双击全屏、CC 字幕（Whisper 一写完即激活，不等 ad pipeline）、音量滑块 + 静音、timeline 悬浮缩略图（YouTube 风格）
 - **片段控制面板**：自动展开当前段；Play Content Only / Skip Non-Content / Previous Segment / Next Segment
 - **状态持久化**：`.processing.json` sidecar 让"处理用时"能跨重启显示；JSON 上传时如带 `processingMs` 字段，后端写 sidecar → 离线预跑也显示徽章
+- **跨平台无配置**：jar 启动时在自己旁边自动建 `videos/` + `segments/`（jar 在 `target/` 里时上一层）。Mac/Linux/Windows 都通；同学下载 jar 放 `~/Downloads/` 跑即可，无需 `Project Material/` 也无需 env var。`BASE_DIR` env var 可覆盖。
 
 REST endpoints + 配置见 [`Project/frontend/README.md`](Project/frontend/README.md)。
 

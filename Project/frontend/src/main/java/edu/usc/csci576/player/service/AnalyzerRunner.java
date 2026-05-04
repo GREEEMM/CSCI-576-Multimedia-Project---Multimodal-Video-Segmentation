@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import edu.usc.csci576.player.config.AnalyzerProperties;
 import edu.usc.csci576.player.model.Job;
+import java.nio.file.Path;
 
 /**
  * Wraps the {@code python -m analyzer_v3.run <video_id>} subprocess. The
@@ -52,9 +53,13 @@ public class AnalyzerRunner {
     );
 
     private final AnalyzerProperties props;
+    private final PathResolver paths;
 
     @Autowired
-    public AnalyzerRunner(AnalyzerProperties props) { this.props = props; }
+    public AnalyzerRunner(AnalyzerProperties props, PathResolver paths) {
+        this.props = props;
+        this.paths = paths;
+    }
 
     /**
      * Run the analyzer to completion.
@@ -67,12 +72,26 @@ public class AnalyzerRunner {
     public int run(Job job, BiConsumer<Job, String> onStageChange)
             throws IOException, InterruptedException {
 
-        List<String> cmd = List.of(
+        // Pass the input video's abs path + the segments output abs path
+        // explicitly. This decouples the analyzer from the frontend's storage
+        // layout — uploaded videos live in baseDir/videos/, segments go to
+        // baseDir/segments/, and the analyzer doesn't need to know either.
+        Path videoIn = paths.findVideo(job.getVideoId());
+        Path segmentsOut = paths.segmentsPath(job.getVideoId());
+        List<String> cmd = new ArrayList<>(List.of(
                 props.getPythonBin(),
                 "-u",                             // unbuffered stdout = real-time stages
                 "-m", "analyzer_v3.run",
-                job.getVideoId()
-        );
+                job.getVideoId(),
+                "--segments-out", segmentsOut.toAbsolutePath().toString()
+        ));
+        if (videoIn != null) {
+            cmd.add("--video-path");
+            cmd.add(videoIn.toAbsolutePath().toString());
+        }
+        // Otherwise let the analyzer fall back to its own VIDEOS_DIRS lookup
+        // (covers the maintainer-CLI test_NNN flow with files in
+        // Project Material/videos_with_ads/).
         log.info("[job {}] launching: {} (cwd={})", job.getId(),
                 String.join(" ", cmd), props.getProjectRoot());
 

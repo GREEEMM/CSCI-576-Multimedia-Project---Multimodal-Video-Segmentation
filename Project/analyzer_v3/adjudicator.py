@@ -262,8 +262,8 @@ def _signal_score(contrib: dict, duration: float, dec: str,
     """Unified signal evidence score in [0, ~7]. Sum of 5 normalized terms,
     each capped at SIGNAL_SCORE_TERM_CAP so no single signal dominates:
 
-      clip_novelty / fix_d_novelty_min          — visual distinctness
-      clap_novelty / fix_d_novelty_min          — audio distinctness
+      clip_novelty / novelty_score_ref          — visual distinctness
+      clap_novelty / novelty_score_ref          — audio distinctness
       (scene_cuts + clap_audio) / sub_rescue_score_threshold
                                                   — fused traditional signals
       duration / SIGNAL_SCORE_DURATION_REF      — duration heft
@@ -279,8 +279,8 @@ def _signal_score(contrib: dict, duration: float, dec: str,
     sc = float(contrib.get("scene_cuts", 0.0))
     ca = float(contrib.get("clap_audio", 0.0))
     cap = SIGNAL_SCORE_TERM_CAP
-    return (min(cn / cfg.fix_d_novelty_min, cap)
-            + min(kn / cfg.fix_d_novelty_min, cap)
+    return (min(cn / cfg.novelty_score_ref, cap)
+            + min(kn / cfg.novelty_score_ref, cap)
             + min((sc + ca) / cfg.sub_rescue_score_threshold, cap)
             + min(duration / SIGNAL_SCORE_DURATION_REF, cap)
             + (1.0 if dec == "ad" else 0.0))

@@ -59,8 +59,8 @@ md5 一致）。但**不同 cache 的两次冷生成**（如 test_001 vs upload_
 
 ### A. test_003 双 FP (动画类视频，未解决)
 
-- `[1384, 1427]` "Advertisement" — Fix-C rescue 残留：动画的 scene_cuts + clap_audio
-  在节目段也偏高，多信号 fusion threshold 把一段非广告救上来
+- `[1384, 1427]` "Advertisement" — 信号评审残留：动画的 scene_cuts + clap_audio
+  在节目段也偏高，统一信号分数过 4.7 把一段非广告救上来
 - `[1745, 1772]` "weapon sales overlay" — VLM 幻觉 brand_hint：游戏画面里武器选择
   界面 VLM 给出 "weapon sales / diamond logo"，host_keyword 列表无对应词
 
@@ -156,7 +156,7 @@ V_structural_non_ad = VLM 的 reason 含 'credit'/'intro'/'outro'/'title card'/
 
 ```
 analyzer_v3/
-├── README.md PLAN.md ITERATION_LOG.md     设计契约 + 工程历史
+├── README.md ITERATION_LOG.md             设计契约 + 工程历史
 │
 ├── run.py                                 入口
 ├── pipeline.py                            共享 helper（PRIORITY, merge）
@@ -201,21 +201,26 @@ sponsor**（"This video is sponsored by Incogni..."，无视觉切换）**不适
 - **algorithm 主体不绑 dev**：self-centroid novelty / host-keyword 过滤 / VLM
   reason 关键词都是 video-adaptive 或 generic-vocabulary
 - **承认有 overfit 风险的小阈值**：`MIN_OUTRO_S=4`、Rule C `<20s` short-empty-brand drop、
-  `fix_d_novelty_min=0.20` / `novelty_direct_min=0.15` / `sub_rescue_combined_min_duration=25`
-  （per-video 归一化后阈值，应 generalize）
+  `novelty_score_ref=0.20` / `novelty_direct_min=0.15` / `UNIFIED_SIGNAL_THRESHOLD=4.7`
+  （per-video 归一化后阈值，4.7 由 LOO-CV 选定）
 - **没有 per-video hardcode**（如 "if vid==test_003 then..."），**没有用 GT 反向调参**
 
 详细 trade-off 见 [ITERATION_LOG.md](ITERATION_LOG.md)。
 
 ## 数据 / GT
 
-- 输入视频：`Project Material/videos_with_ads/<video_id>.mp4`
+- 输入视频（maintainer CLI 走这里）：`Project Material/videos_with_ads/<video_id>.mp4`
 - GT JSON：`Project Material/video_info/<video_id>.json`
   - 老 schema（test_001-005）：`inserted_ads` + `non_content_segments`
   - 新 schema（test_006-008）：`inserted_segments` (含 `segment_type=ad`) +
     `natural_segments` (含 `intro`/`outro`/`self_promotion`) + `timeline_segments`
-- 用户上传视频：`Project Material/videos_with_ads_uploaded/upload_NNNNN.mp4`
-  + `Project Material/video_info_uploaded/<id>.json` (空 stub，让 eval 不崩)
+- 用户上传视频（前端模式）：`<jar-base>/videos/upload_NNNNN.mp4`
+  - frontend 启子进程时附 `--video-path <abs>`，`run.py` 调
+    `config.set_video_path_override(video_id, abs_path)` 注册到进程级 dict，
+    后续任意层的 `video_path(video_id)` 都先查该 dict，找不到才回退到
+    `VIDEOS_DIRS` 搜索。这样 ad pipeline / ts signals / content subdivider
+    不用逐层改签名，自动认前端路径
+  - 前端上传的视频没有 GT，eval 阶段在 `gt_path()` 找不到时直接 skip（不写 stub）
 
 ## 进一步改进的方向
 

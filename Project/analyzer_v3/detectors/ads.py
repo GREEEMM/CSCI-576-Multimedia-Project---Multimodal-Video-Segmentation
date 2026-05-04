@@ -33,7 +33,7 @@ from analyzer_v3.detectors import ad_boundary_refine
 logger = logging.getLogger(__name__)
 
 
-NOVELTY_OVERRIDE_MIN = 0.20   # mirror Stage2Config.fix_d_novelty_min
+NOVELTY_OVERRIDE_MIN = 0.20   # mirror Stage2Config.novelty_score_ref
 
 
 def _drop_host_keyword_hallucinations(ads_raw: list[dict], overview_path: Path,

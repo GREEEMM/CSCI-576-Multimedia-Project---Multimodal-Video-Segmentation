@@ -16,6 +16,36 @@ running cold on a M3 Pro (8 videos, sponsorship F1 ≈ 0.91 @ IoU≥0.7
 across cold runs; this release ships a 0.958 roll). The architecture is
 described in §4.
 
+### What's new in 1.0.2
+
+- **Cross-platform layout — no more `/Users/mulin/...` hard-coded paths.**
+  On first start the jar creates `videos/` and `segments/` next to itself
+  (or one level up if the jar lives in `target/`). Mac, Linux, and Windows
+  all just work without env vars. Demo users can drop the jar in
+  `~/Downloads/` and run it — uploads land at `~/Downloads/videos/`,
+  segments at `~/Downloads/segments/`. Override via `BASE_DIR` env var.
+- **Analyzer decoupled from frontend storage.** `analyzer_v3.run` accepts
+  `--video-path <abs>` and `--segments-out <abs>`; the frontend passes
+  both so analyzer doesn't need to know about the jar's videos/ layout.
+  Mechanism: `--video-path` registers the abs path in a process-level
+  override dict in `analyzer_v3/config.py:set_video_path_override`, and
+  `video_path(video_id)` checks the registry before falling back to the
+  legacy `VIDEOS_DIRS` search. So every internal caller of `video_path()`
+  (ad pipeline, ts signals, content subdivider, etc.) picks up the
+  override automatically — no per-layer plumbing needed.
+- **No more stub-GT scaffolding.** Eval skips gracefully when the GT JSON
+  is missing (frontend uploads have no GT), so we no longer need to write
+  a fake `Project Material/video_info_uploaded/<id>.json` stub just to
+  keep eval from crashing.
+- **Python bin auto-detected per OS** (mac/linux: `<project-root>/.venv/bin/python`,
+  Windows: `<project-root>/.venv/Scripts/python.exe`). Override via `PYTHON_BIN`.
+- **Internal cleanup**: `Stage2Config.fix_d_novelty_min` →
+  `novelty_score_ref` (the field name was a leftover from the pre-unified
+  `_dual_novelty_rescue` Fix-D era; it's just the per-novelty-term
+  reference value now). UI's segment-card "Note" no longer says
+  "Fix-C / Fix-D rescue" — reads as "signal reviewer (unified score
+  ≥ 4.7) kept it" instead.
+
 ### What's new in 1.0.1
 
 - **Quality selector now offers 3 models** (was 2): `fast` (4B-4bit) /
@@ -54,7 +84,7 @@ cd Project/frontend
 mvn -DskipTests package
 
 # 2) Start the server
-java -jar target/player-1.0.1.jar
+java -jar target/player-1.0.2.jar
 # wait for "Started PlayerApplication in N seconds"
 
 # 3) Open browser
@@ -81,10 +111,10 @@ open http://localhost:8080      # macOS
 
 ### Skip the build
 
-If your team's release attached a pre-built `player-1.0.1.jar`, just:
+If your team's release attached a pre-built `player-1.0.2.jar`, just:
 
 ```bash
-java -jar player-1.0.1.jar
+java -jar player-1.0.2.jar
 ```
 
 Same browser flow as above.
@@ -92,7 +122,7 @@ Same browser flow as above.
 ### Troubleshooting
 
 - **"Address already in use" port 8080** → another process is on 8080. Run
-  with `java -jar player-1.0.1.jar --server.port=8090` and open `:8090`.
+  with `java -jar player-1.0.2.jar --server.port=8090` and open `:8090`.
 - **Video doesn't play** → check the file actually exists at
   `Project Material/videos_with_ads/test_NNN.mp4`. Filename must match
   exactly (case-sensitive on Linux).
@@ -225,52 +255,77 @@ table, intro/outro detector) is pure-Python and unaffected.
 
 ## 4. Architecture summary (what the analyzer does)
 
+The analyzer is a 4-pass pipeline. Order matches what the frontend's stage
+badge shows; each pass writes its output for the next to consume.
+
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│  STAGE 1 — signal extraction + candidate generation              │
-│  (per-video, signals cached at analyzer_v3/cache/)               │
-├──────────────────────────────────────────────────────────────────┤
-│  • 7 traditional signals: scene_cuts, audio_loudness,            │
-│    black_frames, repetition, speech_music, encoding_disc,        │
-│    clap_audio                                                    │
-│  • 2 video-adaptive novelty signals (v3 addition):               │
-│    clip_novelty + clap_novelty (per-video CLIP/CLAP centroid)    │
-│  • Layer 1.5: frame_match boundary refinement (dHash)            │
-│  → fused into windowed candidates with decision ∈ {ad, sub, drop}│
-└──────────────────────────────────────────────────────────────────┘
-                               │
-                               ▼
-┌──────────────────────────────────────────────────────────────────┐
-│  STAGE 2 — VLM adjudication (Qwen3-VL-8B)                        │
-├──────────────────────────────────────────────────────────────────┤
-│  • Stage 2a: video overview from sparse sampling → topic_keywords│
-│  • Stage 2b: per-candidate clip → {is_ad, ad_confidence,         │
-│    brand_hint, reason}                                           │
-│  • filter_kept_ads two-reviewer ensemble (adjudicator.py):       │
-│    - VLM reviewer:    is_ad=True AND ad_confidence ≥ 0.5         │
-│    - Signal reviewer: dec='ad' I-dunno bypass, OR                │
-│                       _signal_score ≥ 4.7 (5-term unified score; │
-│                       LOO-CV optimum, gap < 3%)                  │
-│    - OR vote keeps the candidate                                 │
-│    - Structural veto on signal-score path when VLM cites a       │
-│      generic non-ad category (credit / intro / outro / ...)      │
-└──────────────────────────────────────────────────────────────────┘
-                               │
-                               ▼
-┌──────────────────────────────────────────────────────────────────┐
-│  STAGE 3 — non-ad detectors + chapter generation                 │
+│  Pass 1 — cheap deterministic detectors (no VLM, no GPU)         │
 ├──────────────────────────────────────────────────────────────────┤
 │  • silence_black: ffmpeg blackdetect ∩ silencedetect             │
-│  • repetition: pHash + FFT audio cross-correlation               │
-│  • intro_outro: VLM 3s sub-window scan, [0,90s] / last_speech    │
-│  • content (chapter): boundary detection + VLM titler            │
+│  • repetition:    pHash + FFT audio cross-correlation            │
+│  → list of (start, end, type) for non-content already certain    │
+└──────────────────────────────────────────────────────────────────┘
+                               │
+                               ▼
+┌──────────────────────────────────────────────────────────────────┐
+│  Pass 2 — Whisper transcript + intro/outro VLM                   │
+├──────────────────────────────────────────────────────────────────┤
+│  • Whisper-large-v3-turbo (mlx_whisper) on full audio            │
+│  • intro:  VLM 3s sub-window scan over [0, 90s]                  │
+│  • outro:  VLM 3s sub-window scan over [last_speech, duration]   │
+│  → adds intro / outro to the non-content list                    │
+│  (Whisper transcript is also kept for the frontend's CC overlay) │
+└──────────────────────────────────────────────────────────────────┘
+                               │
+                               ▼
+┌──────────────────────────────────────────────────────────────────┐
+│  Pass 3 — Ad pipeline (the meat: candidate generation + VLM)     │
+├──────────────────────────────────────────────────────────────────┤
+│  3a. Signal extraction — per-video, cached at analyzer_v3/cache/ │
+│      • 7 traditional signals: scene_cuts, audio_loudness,        │
+│        black_frames, repetition, speech_music, encoding_disc,    │
+│        clap_audio                                                │
+│      • 2 video-adaptive novelty signals: clip_novelty +          │
+│        clap_novelty (per-video CLIP/CLAP centroid)               │
+│      • Layer 1.5: frame_match boundary refinement (dHash)        │
+│      → fused into windowed candidates {ad, sub, drop}            │
+│                                                                  │
+│  3b. VLM adjudication (Qwen3-VL)                                 │
+│      • Overview pass: sparse-sample whole video →                │
+│        {video_type, main_topic, topic_keywords, …}               │
+│      • Per-candidate pass: ±2s padded clip →                     │
+│        {is_ad, ad_confidence, brand_hint, reason}                │
+│                                                                  │
+│  3c. filter_kept_ads — two-reviewer ensemble                     │
+│      • VLM reviewer:    is_ad=True AND ad_confidence ≥ 0.5       │
+│      • Signal reviewer: dec='ad' I-dunno bypass, OR              │
+│                         _signal_score ≥ 4.7 (5-term unified      │
+│                         score; LOO-CV optimum, gap < 3%)         │
+│      • OR vote keeps the candidate                               │
+│      • Structural veto on signal-score path when VLM cites a     │
+│        generic non-ad category (credit / intro / outro / …)      │
+│                                                                  │
+│  3d. Outward boundary refinement (CLIP+CLAP walk past fades)     │
+│  → kept ads added to non-content list                            │
+└──────────────────────────────────────────────────────────────────┘
+                               │
+                               ▼
+┌──────────────────────────────────────────────────────────────────┐
+│  Pass 4 — Chapter generation for the remaining content gaps      │
+├──────────────────────────────────────────────────────────────────┤
+│  • Compute "gaps" left by Pass 1-3 (regions still un-typed)      │
+│  • Subdivide each gap on topic boundaries (CLIP + sentence-      │
+│    transformer max), VLM titler on each subdivision              │
 │  → assembled into segments.json covering [0, duration] with      │
 │    {start, end, type, title, confidence, processingMs}           │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
 Frontend reads `segments.json`, color-codes the timeline, lets the user
-play/scrub/skip-non-content/etc.
+play/scrub/skip-non-content/etc. The stage badge in the player corresponds
+1:1 to the four passes above (silence_black → repetition → Whisper +
+intro/outro → ad pipeline → chapter titler).
 
 ### Sponsorship F1 (8-video dev set, IoU ≥ 0.7)
 
@@ -299,6 +354,5 @@ Full source: <https://github.com/GREEEMM/CSCI-576-Multimedia-Project---Multimoda
 
 Per-module deep dives:
 - [Project/analyzer_v3/README.md](Project/analyzer_v3/README.md) — analyzer internals + decision table
-- [Project/analyzer_v3/PLAN.md](Project/analyzer_v3/PLAN.md) — design contract
 - [Project/analyzer_v3/ITERATION_LOG.md](Project/analyzer_v3/ITERATION_LOG.md) — full iteration history
 - [Project/frontend/README.md](Project/frontend/README.md) — REST API + frontend functionality

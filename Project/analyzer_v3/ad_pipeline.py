@@ -139,6 +139,10 @@ def run_one(video_id: str, run_name: str, cfg: Config,
             skip_eval: bool = False,
             resume_from_verdicts: bool = False) -> None:
     t_all = time.time()
+    # video_path() honors process-level overrides set by run.py's main()
+    # when invoked with --video-path (frontend mode), so the ad pipeline
+    # doesn't need to know whether the path comes from VIDEOS_DIRS or
+    # the frontend's <base>/videos/ dir.
     v_path = video_path(video_id)
     if not v_path.exists():
         raise FileNotFoundError(f"video not found: {v_path}")

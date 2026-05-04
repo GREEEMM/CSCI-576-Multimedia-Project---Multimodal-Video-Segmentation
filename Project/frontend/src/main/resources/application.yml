@@ -21,22 +21,39 @@ spring:
           no-cache: true
 
 analyzer:
-  # All paths absolute. Override via env vars for portable deploys.
-  project-root: ${PROJECT_ROOT:/Users/mulin/Workspace/Projects/Multimedia Project/Project}
-  python-bin: ${PYTHON_BIN:/Users/mulin/Workspace/Projects/Multimedia Project/Project/.venv/bin/python}
-  videos-uploaded-dir: ${UPLOADS_DIR:/Users/mulin/Workspace/Projects/Multimedia Project/Project Material/videos_with_ads_uploaded}
-  # All known directories where source .mp4 files might live; mirrors
-  # analyzer_v3.config.VIDEOS_DIRS so /api/video/{id} can stream any of them.
-  videos-search-dirs:
-    - /Users/mulin/Workspace/Projects/Multimedia Project/Project Material/videos_with_ads
-    - /Users/mulin/Workspace/Projects/Multimedia Project/Project Material/videos_with_ads_uploaded
-  # GT JSON search order; mirrors analyzer_v3.config.GT_DIRS. The "uploaded"
-  # entry is where we write empty stubs for user uploads so the analyzer's
-  # eval phase can find a (no-op) GT and not crash.
+  # ─── User-visible state (cross-platform, jar-relative by default) ───────
+  # base-dir: where the jar creates `videos/` and `segments/` on first start.
+  # Default = parent dir of the running jar; in dev mode (mvn spring-boot:run,
+  # no jar) defaults to JVM cwd. Override via BASE_DIR env var if you want
+  # uploads to land elsewhere.
+  base-dir: ${BASE_DIR:}
+  videos-dir: ${VIDEOS_DIR:}
+  segments-dir: ${SEGMENTS_DIR:}
+
+  # ─── Analyzer-side (only matters when the user clicks Process Videos) ───
+  # project-root: where the Python analyzer source + venv live.
+  # Default = `..` (one level up from JVM cwd; convention is to run the jar
+  # from Project/frontend/, so `..` = Project/). Demo-only users (no
+  # analyzer setup) can ignore this.
+  project-root: ${PROJECT_ROOT:..}
+  # python-bin: blank → AnalyzerProperties auto-detects per OS:
+  #   macOS / Linux:  <project-root>/.venv/bin/python
+  #   Windows:        <project-root>/.venv/Scripts/python.exe
+  python-bin: ${PYTHON_BIN:}
+
+  # GT search dir feeds the analyzer's eval phase ONLY for the maintainer's
+  # CLI flow (real GT json for the course videos at test_NNN.json). Frontend-
+  # uploaded videos have no GT — the analyzer detects this and skips eval
+  # gracefully (no stub GT needed).
   gt-search-dirs:
-    - /Users/mulin/Workspace/Projects/Multimedia Project/Project Material/video_info
-    - /Users/mulin/Workspace/Projects/Multimedia Project/Project Material/video_info_uploaded
-  gt-uploaded-dir: ${GT_UPLOADED_DIR:/Users/mulin/Workspace/Projects/Multimedia Project/Project Material/video_info_uploaded}
+    - ${PROJECT_ROOT:..}/../Project Material/video_info
+
+  # videos-search-dirs: extra locations to look for {videoId}.mp4. The
+  # baseDir/videos/ upload dir is auto-prepended in code, so this list is
+  # for the maintainer's dev workflow (course-provided test_NNN.mp4
+  # living in Project Material/videos_with_ads/).
+  videos-search-dirs:
+    - ${PROJECT_ROOT:..}/../Project Material/videos_with_ads
 
 logging:
   level:
