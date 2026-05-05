@@ -170,86 +170,9 @@ The Spring Boot frontend (§1) auto-discovers these outputs via the
 
 ## 3. Full analyzer on Windows / Linux + NVIDIA GPU
 
-The reference analyzer uses **MLX** (Apple-only). To run on CUDA you have to
-swap the model backends. Below is the porting path — **not yet officially
-supported**; treat as a sketch.
-
-### Hardware
-
-- NVIDIA GPU with **≥ 12 GB VRAM** (Qwen3-VL-8B in 4-bit fits in 8 GB; in
-  fp16 needs 16-20 GB)
-- CUDA 12.1+ + cuDNN
-- 16-32 GB system RAM
-
-### What needs replacing
-
-| MLX module | CUDA replacement |
-|---|---|
-| `mlx`, `mlx.core` | `torch` (PyTorch 2.2+ with CUDA build) |
-| `mlx_vlm` | `transformers` + `accelerate` + `bitsandbytes` (4-bit quant) |
-| `mlx_whisper` | `faster-whisper` (CT2 backend) or `openai-whisper` |
-
-### Files to edit
-
-1. **`Project/analyzer_v3/vlm.py`** — replaces the entire module.
-   Currently uses `mlx_vlm.generate` + `mx.array`. Replace with:
-   ```python
-   from transformers import AutoModelForVision2Seq, AutoProcessor
-   import torch
-   model = AutoModelForVision2Seq.from_pretrained(
-       "Qwen/Qwen3-VL-8B-Instruct",
-       torch_dtype=torch.float16,
-       device_map="cuda",
-       load_in_4bit=True,    # via bitsandbytes
-   )
-   processor = AutoProcessor.from_pretrained("Qwen/Qwen3-VL-8B-Instruct")
-   # ... call model.generate(do_sample=False, temperature=0)
-   ```
-2. **`Project/analyzer_v3/asr.py`** — replace `import mlx_whisper` with:
-   ```python
-   from faster_whisper import WhisperModel
-   model = WhisperModel("large-v3", device="cuda", compute_type="float16")
-   segments, info = model.transcribe(audio_path, beam_size=5)
-   ```
-3. **`Project/analyzer_v3/signals/clip_*.py`, `clap_*.py`** — these use
-   `mlx.core` + `mlx_vlm` for embeddings. Replace with:
-   ```python
-   from transformers import CLIPModel, CLIPProcessor
-   clip = CLIPModel.from_pretrained("openai/clip-vit-base-patch32").to("cuda")
-   # ... batch frames, model.get_image_features(...)
-   ```
-   Same idea for CLAP.
-4. **`requirements.txt`** — replace `mlx*` lines with:
-   ```
-   torch>=2.2.0
-   transformers>=4.45
-   accelerate>=0.30
-   bitsandbytes>=0.43
-   faster-whisper>=1.0
-   ```
-
-### Determinism gotcha
-
-The reference build pins `temperature=0` + `mx.random.seed(0)` for byte-stable
-output. PyTorch CUDA equivalent:
-
-```python
-import torch
-torch.manual_seed(0)
-torch.cuda.manual_seed_all(0)
-torch.use_deterministic_algorithms(True)   # may need CUBLAS_WORKSPACE_CONFIG=:4096:8
-# in generate(): do_sample=False  (greedy / argmax)
-```
-
-Even with all of this, CUDA cuBLAS + Flash Attention have non-deterministic
-reductions for some kernels. Cross-process determinism is unrealistic on
-NVIDIA without much more effort. Same-process re-runs should be stable.
-
-### Effort estimate
-
-A fluent PyTorch user can finish the port in **half a day** of focused work
-+ a few hours of testing. Most logic (the candidate generation, decision
-table, intro/outro detector) is pure-Python and unaffected.
+See [`WINDOWS_CUDA_PORT.md`](WINDOWS_CUDA_PORT.md) for the dedicated porting
+guide (≥ 12 GB VRAM, CUDA 12.1+; only 2 files need rewriting since CLIP and
+CLAP are already PyTorch-based and auto-detect CUDA). Frontend is OS-agnostic.
 
 ---
 
