@@ -2,7 +2,7 @@
   "video_id": "test_001",
   "duration": 1458.603,
   "analyzer_version": "v3.0",
-  "processingMs": 247848,
+  "processingMs": 226724,
   "segments": [
     {
       "start": 0.0,
@@ -50,7 +50,7 @@
       "end": 629.2,
       "category": "core-content",
       "type": "chapter",
-      "title": "People's Secret to Happiness",
+      "title": "Synthesis of Happiness",
       "confidence": 0.7
     },
     {
@@ -58,7 +58,7 @@
       "end": 661.2,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: Lay's chips product shots and Pepsi branding visible",
+      "title": "Ad: Lay's chips and Pepsi products prominently displayed",
       "confidence": 0.95,
       "_orig_duration": 30.0
     },
@@ -75,7 +75,7 @@
       "end": 911.185,
       "category": "core-content",
       "type": "chapter",
-      "title": "Monet Print Experiment with Amnesic Patients",
+      "title": "Amnesic Patients and Monet Prints",
       "confidence": 0.7
     },
     {
@@ -92,7 +92,7 @@
       "type": "sponsorship",
       "category": "non-content",
       "title": "Ad: Doritos snack bag",
-      "confidence": 0.92,
+      "confidence": 0.95,
       "_orig_duration": 21.1
     },
     {
@@ -100,7 +100,7 @@
       "end": 1211.6,
       "category": "core-content",
       "type": "chapter",
-      "title": "Students Choose One Photo to Keep",
+      "title": "Students Choose One Photo",
       "confidence": 0.7
     },
     {

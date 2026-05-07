@@ -39,6 +39,15 @@ public class AnalyzerRunner {
      * {@code "  [intro_outro] transcript"}.
      */
     private static final List<Map.Entry<String, String>> STAGE_RULES = List.of(
+            // [parallel] is checked FIRST and matches the wrapper print emitted
+            // by run.py's parallel pre-process (silence_black + repetition +
+            // Whisper running concurrently). Keep this above the per-detector
+            // rules — the inner detectors still emit `[silence_black]` /
+            // `[repetition]` / `[intro_outro] transcript` lines from their
+            // worker threads, but those are consumed AFTER the [parallel]
+            // banner so the badge briefly cycles through them, then settles
+            // on the next stage. Set DISABLE_PARALLEL_PREPROCESS=1 to skip.
+            Map.entry("  [parallel]",               "Pre-process (silence_black + repetition + whisper, parallel)"),
             Map.entry("  [silence_black]",          "Detecting silence + black frames"),
             Map.entry("  [repetition]",             "Detecting repetitions"),
             Map.entry("  [intro_outro] transcript", "Whisper transcription"),
@@ -112,10 +121,31 @@ public class AnalyzerRunner {
                 new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
             String line;
             String currentStage = job.getStage();
+            // Parallel-mode state: while inside the analyzer's parallel
+            // pre-process block (silence_black + repetition + Whisper running
+            // concurrently), worker threads still emit their per-detector
+            // [silence_black] / [repetition] / [intro_outro] transcript lines
+            // — without this state, the badge would flicker through those
+            // labels mid-block. We swallow them while in parallel mode and
+            // exit on the first line that maps to a stage outside the
+            // parallel set (e.g. [intro_outro] candidate / [ads]).
+            boolean inParallel = false;
             while ((line = r.readLine()) != null) {
                 job.appendStdout(line);
                 String mapped = matchStage(line);
-                if (mapped != null && !mapped.equals(currentStage)) {
+                if (mapped == null) continue;
+                if (mapped.startsWith("Pre-process")) {
+                    if (line.contains("running")) inParallel = true;
+                    // "all done" line: badge already shows Pre-process; no transition needed.
+                } else if (inParallel) {
+                    if (mapped.equals("Detecting silence + black frames")
+                            || mapped.equals("Detecting repetitions")
+                            || mapped.equals("Whisper transcription")) {
+                        continue;   // suppress, stay on Pre-process (parallel)
+                    }
+                    inParallel = false;   // a real next-stage marker — leave parallel mode
+                }
+                if (!mapped.equals(currentStage)) {
                     currentStage = mapped;
                     onStageChange.accept(job, mapped);
                 }

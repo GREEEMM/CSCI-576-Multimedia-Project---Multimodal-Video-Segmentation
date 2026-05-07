@@ -2,7 +2,7 @@
   "video_id": "test_005",
   "duration": 1419.823,
   "analyzer_version": "v3.0",
-  "processingMs": 235035,
+  "processingMs": 232620,
   "segments": [
     {
       "start": 0.0,
@@ -17,7 +17,7 @@
       "end": 151.7,
       "category": "core-content",
       "type": "chapter",
-      "title": "Julian Bayliss Discovers Lost Forest",
+      "title": "Julian Baylis Discovers Lost Forest",
       "confidence": 0.7
     },
     {
@@ -50,7 +50,7 @@
       "end": 565.274,
       "category": "core-content",
       "type": "chapter",
-      "title": "Setting Up Camp in Rainforest",
+      "title": "Team Sets Up Camp in Rainforest",
       "confidence": 0.7
     },
     {
@@ -58,7 +58,7 @@
       "end": 676.8,
       "category": "core-content",
       "type": "chapter",
-      "title": "Mount Lico Forest Study",
+      "title": "Carbon Baseline Study at Mt. Leco",
       "confidence": 0.7
     },
     {
@@ -72,14 +72,14 @@
     },
     {
       "start": 708.0,
-      "end": 819.079,
+      "end": 812.632,
       "category": "core-content",
       "type": "chapter",
-      "title": "Searching for New Butterfly Species",
+      "title": "Discovering New Butterfly Species",
       "confidence": 0.7
     },
     {
-      "start": 819.079,
+      "start": 812.632,
       "end": 923.316,
       "category": "core-content",
       "type": "chapter",
@@ -91,7 +91,7 @@
       "end": 1054.7,
       "category": "core-content",
       "type": "chapter",
-      "title": "Discovering Musk Shrew",
+      "title": "Discovering New Species in Forest",
       "confidence": 0.7
     },
     {
@@ -105,27 +105,27 @@
     },
     {
       "start": 1085.0,
-      "end": 1233.704,
+      "end": 1235.546,
       "category": "core-content",
       "type": "chapter",
       "title": "Discovering New Species in Rainforest",
       "confidence": 0.7
     },
     {
-      "start": 1233.704,
-      "end": 1346.18,
+      "start": 1235.546,
+      "end": 1343.0,
       "category": "core-content",
       "type": "chapter",
-      "title": "Daddy in the mountain",
+      "title": "Daddy in the Mountain",
       "confidence": 0.7
     },
     {
-      "start": 1346.18,
+      "start": 1343.0,
       "end": 1419.823,
       "category": "non-content",
       "type": "outro",
-      "title": "Credits rolling on black screen",
-      "confidence": 0.98
+      "title": "Credits roll thanking expedition team",
+      "confidence": 0.982
     }
   ]
 }

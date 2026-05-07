@@ -2,22 +2,31 @@
   "video_id": "test_003",
   "duration": 1826.657,
   "analyzer_version": "v3.0",
-  "processingMs": 306856,
+  "processingMs": 269851,
   "segments": [
     {
       "start": 0.0,
-      "end": 112.994,
+      "end": 41.9,
       "category": "core-content",
       "type": "chapter",
-      "title": "Gru Plans to Steal with Shrink Ray",
+      "title": "Gru Talks About His Achievements",
       "confidence": 0.7
     },
     {
-      "start": 112.994,
+      "start": 41.9,
+      "end": 59.0,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: NBC logo and 'JUMBOTRON 5' screen",
+      "confidence": 0.95,
+      "_orig_duration": 12.1
+    },
+    {
+      "start": 59.0,
       "end": 236.309,
       "category": "core-content",
       "type": "chapter",
-      "title": "Gru Presents New Weapon",
+      "title": "Gru Reveals Shrink Ray Plan",
       "confidence": 0.7
     },
     {
@@ -25,7 +34,7 @@
       "end": 411.5,
       "category": "core-content",
       "type": "chapter",
-      "title": "Gru Competes for Unicorn",
+      "title": "Unicorn Game Challenge",
       "confidence": 0.7
     },
     {
@@ -42,7 +51,7 @@
       "end": 587.693,
       "category": "core-content",
       "type": "chapter",
-      "title": "Gru Holds Moon in Space",
+      "title": "Gru holds moon in space",
       "confidence": 0.7
     },
     {
@@ -58,7 +67,7 @@
       "end": 847.0,
       "category": "core-content",
       "type": "chapter",
-      "title": "Gru's Restaurant Booby Trap Chaos",
+      "title": "Gru's Booby Trap Hunt",
       "confidence": 0.7
     },
     {
@@ -72,18 +81,26 @@
     },
     {
       "start": 941.0,
-      "end": 1112.126,
+      "end": 1032.177,
       "category": "core-content",
       "type": "chapter",
-      "title": "Agnes and the Unicorn",
+      "title": "Family Playing Board Game",
       "confidence": 0.7
     },
     {
-      "start": 1112.126,
+      "start": 1032.177,
+      "end": 1126.193,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Mario Returns With Antidote",
+      "confidence": 0.7
+    },
+    {
+      "start": 1126.193,
       "end": 1263.7,
       "category": "core-content",
       "type": "chapter",
-      "title": "Gru Battles El Macho",
+      "title": "Gru and Minions Fight El Macho",
       "confidence": 0.7
     },
     {
@@ -108,23 +125,32 @@
       "end": 1608.842,
       "category": "core-content",
       "type": "chapter",
-      "title": "Minions Singing on Stage",
+      "title": "Minions Singing Freedom Song",
       "confidence": 0.7
     },
     {
       "start": 1608.842,
-      "end": 1704.522,
+      "end": 1744.5,
       "category": "core-content",
       "type": "chapter",
-      "title": "Minions Escape Prison",
+      "title": "Minions Attack With Lasers",
       "confidence": 0.7
     },
     {
-      "start": 1704.522,
+      "start": 1744.5,
+      "end": 1771.5,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: weapon sell screen with 'WEAPON SELECT' and 'LARGE' text",
+      "confidence": 0.95,
+      "_orig_duration": 8.0
+    },
+    {
+      "start": 1771.5,
       "end": 1826.657,
       "category": "core-content",
       "type": "chapter",
-      "title": "Brad Pack Gets Barf Bag",
+      "title": "Character Escapes Danger",
       "confidence": 0.7
     }
   ]

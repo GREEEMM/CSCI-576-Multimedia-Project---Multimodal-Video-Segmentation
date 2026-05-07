@@ -2,7 +2,7 @@
   "video_id": "test_007",
   "duration": 1960.877,
   "analyzer_version": "v3.0",
-  "processingMs": 740416,
+  "processingMs": 692842,
   "segments": [
     {
       "start": 0.0,
@@ -17,7 +17,7 @@
       "end": 116.537,
       "category": "core-content",
       "type": "chapter",
-      "title": "Wallace Asks for Breakfast",
+      "title": "Wallace's Breakfast Turn",
       "confidence": 0.7
     },
     {
@@ -47,18 +47,18 @@
     },
     {
       "start": 420.645,
-      "end": 544.516,
+      "end": 536.682,
       "category": "core-content",
       "type": "chapter",
       "title": "Wallace Negotiates Rent",
       "confidence": 0.7
     },
     {
-      "start": 544.516,
+      "start": 536.682,
       "end": 643.0,
       "category": "core-content",
       "type": "chapter",
-      "title": "Gromit at Bathroom Door",
+      "title": "Dog laughs loudly",
       "confidence": 0.7
     },
     {
@@ -72,34 +72,26 @@
     },
     {
       "start": 673.4,
-      "end": 770.522,
+      "end": 795.823,
       "category": "core-content",
       "type": "chapter",
-      "title": "Wallace and Gromit Thank Guests",
+      "title": "Wallace and Gromit in Rain",
       "confidence": 0.7
     },
     {
-      "start": 770.522,
-      "end": 861.291,
+      "start": 795.823,
+      "end": 956.494,
       "category": "core-content",
       "type": "chapter",
-      "title": "Wallace and Gromit Escape",
+      "title": "Gromit Saves Wallace from Trousers",
       "confidence": 0.7
     },
     {
-      "start": 861.291,
-      "end": 993.128,
-      "category": "core-content",
-      "type": "chapter",
-      "title": "Gromby's Troublesome Trousers",
-      "confidence": 0.7
-    },
-    {
-      "start": 993.128,
+      "start": 956.494,
       "end": 1274.0,
       "category": "core-content",
       "type": "chapter",
-      "title": "Sausage Dog Under Blanket",
+      "title": "Meatadix Dog Food Exhibit",
       "confidence": 0.7
     },
     {
@@ -116,23 +108,15 @@
       "end": 1402.673,
       "category": "core-content",
       "type": "chapter",
-      "title": "Pigeon Sees Reflection",
+      "title": "Pigeon Laughing at Camera",
       "confidence": 0.7
     },
     {
       "start": 1402.673,
-      "end": 1520.877,
-      "category": "core-content",
-      "type": "chapter",
-      "title": "Chromie Responds to Alarm",
-      "confidence": 0.7
-    },
-    {
-      "start": 1520.877,
       "end": 1612.0,
       "category": "core-content",
       "type": "chapter",
-      "title": "Gromit and Wallace in Dream",
+      "title": "Man trapped in wardrobe",
       "confidence": 0.7
     },
     {
@@ -141,32 +125,32 @@
       "type": "sponsorship",
       "category": "non-content",
       "title": "Ad: Bosch appliances and power tools",
-      "confidence": 0.85,
+      "confidence": 0.92,
       "_orig_duration": 29.0
     },
     {
       "start": 1641.0,
-      "end": 1737.75,
+      "end": 1779.417,
       "category": "core-content",
       "type": "chapter",
-      "title": "Nick Rommid's chaotic chase",
+      "title": "Grummit and Train Chaos",
       "confidence": 0.7
     },
     {
-      "start": 1737.75,
-      "end": 1884.58,
+      "start": 1779.417,
+      "end": 1879.76,
       "category": "core-content",
       "type": "chapter",
-      "title": "Grommet Cheese Debate",
+      "title": "Wallace and Gromit celebrate",
       "confidence": 0.7
     },
     {
-      "start": 1884.58,
+      "start": 1879.76,
       "end": 1960.877,
       "category": "non-content",
       "type": "outro",
-      "title": "Credits rolling over sunset scene",
-      "confidence": 0.98
+      "title": "Credits rolling over animated scene",
+      "confidence": 0.975
     }
   ]
 }

@@ -37,21 +37,22 @@ md5 一致）。但**不同 cache 的两次冷生成**（如 test_001 vs upload_
 | v3 (Apr, 12 vids) | 12 | 38 | 2 | 1 | 0.962 | 老 GT (`inserted_ads`) + 已删 test_009-012 |
 | v3 (May, 8 vids) | 8 | 24 | 3 | 2 | 0.897 | 新 GT schema (`inserted_segments`) |
 | v3 (May, +Fix C+D combined) | 8 | 25 | 3 | 1 | 0.915 | 救回 test_007 Instacart |
-| **v3 (May, +novelty escape on host_keyword)** | **8** | **25** | **3** | **1** | **0.915** | 同 dev F1 不变；fix 是给 cascade 抖动兜底（同视频不同 cache 跑出的 polluted overview）|
+| v3 (May, 1.0.2 + novelty escape) | 8 | 25 | 3 | 1 | 0.915 | 给 cascade 抖动兜底 |
+| **v3 (May, 1.0.3 + parallel + rep-overlap fix)** | **8** | **24** | **3** | **1** | **0.927** | macro F1 算术平均（不是 micro），test_008 的 rep FP 消失 |
 
-### Per-video sponsorship 摘要（最新）
+### Per-video sponsorship 摘要（最新，1.0.3 cold）
 
-| 视频 | n_ad | TP | FP | FN | F1 | 备注 |
-|---|---|---|---|---|---|---|
-| test_001 | 3 | 3 | 0 | 0 | 1.000 | |
-| test_002 | 3 | 3 | 0 | 0 | 1.000 | |
-| test_003 | 3 | 3 | 2 | 0 | 0.750 | 动画双 FP（已知，未解决） |
-| test_004 | 3 | 3 | 0 | 0 | 1.000 | |
-| test_005 | 3 | 3 | 0 | 0 | 1.000 | |
-| test_006 | 3 | 2 | 1 | 2 | 0.571 | Pringles 候选窗 [38,90] 太宽（含 host LTT 内容）；漏 self_promotion 3.8s |
-| test_007 | 4 | 4 | 0 | 0 | 1.000 | Instacart 靠 Fix C+D combined 救回（VLM 幻觉 "host video's topic" 误伤） |
-| test_008 | 3 | 3 | 0 | 0 | 1.000 | |
-| **Σ** | **25** | **25** | **3** | **1** | **0.915** | |
+| 视频 | n_ad | TP | FP | FN | F1 | processingMs | 备注 |
+|---|---|---|---|---|---|---|---|
+| test_001 | 3 | 3 | 0 | 0 | 1.000 | 226.7 s | |
+| test_002 | 3 | 3 | 0 | 0 | 1.000 | 192.0 s | |
+| test_003 | 3 | 3 | 2 | 0 | 0.750 | 269.9 s | 动画双 FP，[41.9-59.0] + [1744.5-1771.5]（已知，未解决） |
+| test_004 | 3 | 3 | 0 | 0 | 1.000 | 247.6 s | |
+| test_005 | 3 | 3 | 0 | 0 | 1.000 | 232.6 s | |
+| test_006 | 3 | 2 | 1 | 1 | 0.667 | 371.2 s | Pringles 候选窗 [35-94.5] 太宽（含 host LTT 内容） |
+| test_007 | 4 | 4 | 0 | 0 | 1.000 | 692.8 s | (53-min 视频，最长) |
+| test_008 | 3 | 3 | 0 | 0 | 1.000 | 352.1 s | (rep-overlap fix 起作用) |
+| **Σ** | **25** | **24** | **3** | **1** | **macro 0.927** | **2585 s = 43.1 min** | |
 
 ## 已知困难
 

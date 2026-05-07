@@ -2,7 +2,7 @@
   "video_id": "test_004",
   "duration": 1935.971,
   "analyzer_version": "v3.0",
-  "processingMs": 267372,
+  "processingMs": 247586,
   "segments": [
     {
       "start": 0.0,
@@ -90,8 +90,8 @@
       "end": 1142.4,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Advertisement",
-      "confidence": 0.0,
+      "title": "Ad: Nike logo overlaid on fitness scene",
+      "confidence": 0.95,
       "_orig_duration": 35.7
     },
     {
@@ -99,7 +99,7 @@
       "end": 1389.985,
       "category": "core-content",
       "type": "chapter",
-      "title": "Prompt Engineering Basics",
+      "title": "Prompt Engineering Principles",
       "confidence": 0.7
     },
     {

@@ -8,7 +8,7 @@ USC CSCI-576 Spring 2026 课程项目。目标：**在长视频里自动定位�
 
 ## 当前状态
 
-- **analyzer_v3**：当前主线，sponsorship F1 @ IoU≥0.7 = **0.911** (8 视频 cold run, 8B-4bit)
+- **analyzer_v3**：当前主线，sponsorship F1 @ IoU≥0.7 = **0.927 macro** (8 视频 cold run, 8B-4bit, 1.0.3)
   - 输出：覆盖 `[0, duration]` 的 `segments.json`，6 类 type
   - 仲裁架构：双评审 ensemble（VLM + 信号），统一 signal_score + 单 threshold (`UNIFIED_SIGNAL_THRESHOLD=4.7`)，LOO-CV 验证 generalization gap < 3%
   - 详见 [`Project/analyzer_v3/README.md`](Project/analyzer_v3/README.md)
@@ -19,11 +19,12 @@ USC CSCI-576 Spring 2026 课程项目。目标：**在长视频里自动定位�
 | sweep | n_video | VLM model | F1 | total time |
 |---|---|---|---|---|
 | v3 (Apr) | 12 | 8B-6bit | 0.962 | — (老 dataset) |
-| v3 (May) | 8 | 8B-6bit | 0.911 | 44 min |
-| v3 (May) | 8 | 4B-4bit | 0.841 | 19 min |
-| **v3 (May, default)** | **8** | **8B-4bit** | **0.911** | **22 min** |
+| v3 (May, 1.0.1) | 8 | 8B-6bit | 0.911 | 44 min |
+| v3 (May, 1.0.1) | 8 | 4B-4bit | 0.841 | 19 min |
+| v3 (May, 1.0.2) | 8 | 8B-4bit | 0.911 | 串行 cold |
+| **v3 (May, 1.0.3 default)** | **8** | **8B-4bit** | **0.927** | **43 min cold (并行 pre-process)** |
 
-8B-4bit 是 pareto-dominant：同 F1，**速度 2× 8B-6bit**。已设为 default。
+8B-4bit pareto-dominant：同 F1，**速度 2× 8B-6bit**。1.0.3 加了 Pass 1+2 并行 + repetition overlap fix，单视频均 ~5.4 min。
 
 详细 per-video / per-type breakdown 在 [`Project/analyzer_v3/README.md`](Project/analyzer_v3/README.md)。
 
@@ -87,9 +88,10 @@ cd Project
 - **VLM determinism** —— `temperature=0` + `mx.random.seed(0)`，cold run 字节级可复现
 - **Eval GT schema 兼容** —— 同时支持老 (`inserted_ads`/`non_content_segments`) + 新 (`inserted_segments`/`natural_segments`)
 - **`segments.json` 内嵌 `processingMs`** —— 离线预跑 JSON 上传前端时也能显示 "processed in M:SS"
+- **Pass 1+2 并行 pre-process** —— silence_black + repetition + Whisper 三股 read-only 工作并发跑（`ThreadPoolExecutor`，max_workers=3），跑完通过 transcript cache 文件接力给 intro_outro。每个 video 省 ~40-90s，8 个累计 6-12 min。`DISABLE_PARALLEL_PREPROCESS=1` 可回退串行
 
 **VLM 模型可选**（前端 quality 选择器 + `VLM_MODEL` env var）：
-- `standard` (default): `mlx-community/Qwen3-VL-8B-Instruct-4bit` — F1=0.911, ~22 min/8 视频
+- `standard` (default): `mlx-community/Qwen3-VL-8B-Instruct-4bit` — F1=0.927, ~43 min/8 视频 (cold 并行)
 - `fast`: `lmstudio-community/Qwen3-VL-4B-Instruct-MLX-4bit` — F1=0.841, ~19 min/8 视频
 - `high`: `lmstudio-community/Qwen3-VL-8B-Instruct-MLX-6bit` — F1=0.911, ~44 min/8 视频（同 F1 但 2× 慢；保留给想试的人）
 
@@ -104,7 +106,7 @@ Spring Boot 3 + Java 17 + 原生 HTML/CSS/JS（无 React/Vue），嵌入 Tomcat 
 ```bash
 cd Project/frontend
 mvn -DskipTests package
-java -jar target/player-1.0.2.jar
+java -jar target/player-1.0.3.jar
 # 浏览器开 http://localhost:8080
 ```
 

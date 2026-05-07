@@ -75,11 +75,19 @@ public class UploadController {
             Path mp4Dest = uploadsDir.resolve(videoId + ".mp4");
             Path metaDest = uploadsDir.resolve(videoId + ".meta.json");
             try {
-                Files.copy(f.getInputStream(), mp4Dest, StandardCopyOption.REPLACE_EXISTING);
+                // Write the .meta.json sidecar FIRST (it's tiny — microseconds),
+                // then stream the mp4 body. The /api/uploads listing keys off
+                // .mp4 presence, so when a poll fires mid-upload it now sees
+                // the mp4 with its proper original-filename sidecar already
+                // in place — instead of falling back to "upload_NNNNN.mp4"
+                // and stickying that wrong name into the dropdown cache
+                // (the cache key in app.js was bumped too, but writing in
+                // this order also kills the race at the source).
                 String origName = f.getOriginalFilename() == null ? videoId + ".mp4"
                                                                   : f.getOriginalFilename();
                 String json = "{\"originalName\":" + jsonString(origName) + "}";
                 Files.writeString(metaDest, json, StandardCharsets.UTF_8);
+                Files.copy(f.getInputStream(), mp4Dest, StandardCopyOption.REPLACE_EXISTING);
                 long sz = Files.size(mp4Dest);
                 boolean hasSeg = Files.exists(paths.segmentsPath(videoId));
                 uploaded.add(new UploadedVideo(videoId, origName, sz, hasSeg,

@@ -12,9 +12,54 @@ You have two ways to use this project:
 
 For the demo presentation you only need **demo mode**. The pre-baked
 `segments.json` files in this release are produced by the full analyzer
-running cold on a M3 Pro (8 videos, sponsorship F1 ≈ 0.91 @ IoU≥0.7
-across cold runs; this release ships a 0.958 roll). The architecture is
-described in §4.
+running cold on a M3 Pro (8 videos, sponsorship F1 ≈ 0.91-0.93 macro
+@ IoU≥0.7 across cold runs; the 1.0.3 ship is a **0.927 roll** — see
+§4 for per-video breakdown). The architecture is described in §4.
+
+### What's new in 1.0.3
+
+- **Pass 1+2 parallel pre-process.** silence_black + repetition + Whisper
+  transcription now run concurrently in a 3-worker `ThreadPoolExecutor`
+  (Pass 1+2 in the architecture diagram). The three are read-only on the
+  same mp4 and don't share state; Whisper releases the GIL during MLX
+  inference so CPU-bound ffmpeg work overlaps. Saves ~40-90 s per video
+  on cold runs (≈ 6-12 min total over 8 dev videos). Frontend stage
+  badge shows "Pre-process (silence_black + repetition + whisper,
+  parallel)" during this phase. Set `DISABLE_PARALLEL_PREPROCESS=1` env
+  var to fall back to fully serial.
+- **Repetition false-positive fix.** The detector previously matched
+  ref/copy windows that overlapped in time — e.g. `[454, 823]` "matched"
+  by `[484, 853]` (offset only 30 s, windows share ~92% of audio
+  samples) — and audio cross-correlation trivially read 1.0 from the
+  overlap. Added an explicit `if copy_start < ref_end: continue` guard
+  in `find_repetitions()`. Real test_008 cold run: 9923 raw pHash
+  candidates → 0 surviving (was 2 spurious 6-min false positives).
+- **Frontend "processed in M:SS" badge stays in sync.** Two fixes:
+  (1) `refreshCatalog()` is now atomic — both `/api/uploads` and
+  `/api/jobs` must succeed to commit a state update, so a transient
+  network blip on either endpoint can't clobber `state.allJobs` /
+  `state.catalog` to `[]`. (2) `pollJobs()` now calls `renderHeader()`
+  on every tick when a video is loaded, so freshly-arrived processingMs
+  always lands in the badge — not just on the segments empty→non-empty
+  transition.
+- **Frontend VLM verdict panel auto-fills after job completes.** The
+  pollJobs auto-attach branch was fetching segments + transcript but
+  not verdicts, so the "VLM verdict / brand_hint / signal contributions"
+  section in the segment cards stayed empty until manual page refresh.
+  Now fetches verdicts alongside segments.
+- **Frontend stage badge state machine.** During the parallel pre-process
+  block, worker threads still emit `[silence_black]` / `[repetition]` /
+  `[intro_outro] transcript` lines that would otherwise flicker the
+  badge through those labels. `AnalyzerRunner` now tracks an
+  `inParallel` flag — while in parallel mode, those three stage
+  transitions are swallowed; the badge stays on "Pre-process (parallel)"
+  until the first real next-stage marker (e.g. `[intro_outro] candidate`,
+  `[ads]`).
+- **Demo segments refreshed** from a 1.0.3 cold-run snapshot:
+  macro F1 = **0.927** @ IoU ≥ 0.7 (24 TP / 3 FP / 1 FN), total
+  43.1 min for 8 videos (5.4 min/video avg) on a M3 Pro. Per-video
+  breakdown in §4 below. test_003's 2 cartoon-FP and test_006's
+  over-wide Pringles candidate remain known unsolved structural FPs.
 
 ### What's new in 1.0.2
 
@@ -84,7 +129,7 @@ cd Project/frontend
 mvn -DskipTests package
 
 # 2) Start the server
-java -jar target/player-1.0.2.jar
+java -jar target/player-1.0.3.jar
 # wait for "Started PlayerApplication in N seconds"
 
 # 3) Open browser
@@ -111,10 +156,10 @@ open http://localhost:8080      # macOS
 
 ### Skip the build
 
-If your team's release attached a pre-built `player-1.0.2.jar`, just:
+If your team's release attached a pre-built `player-1.0.3.jar`, just:
 
 ```bash
-java -jar player-1.0.2.jar
+java -jar player-1.0.3.jar
 ```
 
 Same browser flow as above.
@@ -122,7 +167,7 @@ Same browser flow as above.
 ### Troubleshooting
 
 - **"Address already in use" port 8080** → another process is on 8080. Run
-  with `java -jar player-1.0.2.jar --server.port=8090` and open `:8090`.
+  with `java -jar player-1.0.3.jar --server.port=8090` and open `:8090`.
 - **Video doesn't play** → check the file actually exists at
   `Project Material/videos_with_ads/test_NNN.mp4`. Filename must match
   exactly (case-sensitive on Linux).
@@ -250,24 +295,27 @@ play/scrub/skip-non-content/etc. The stage badge in the player corresponds
 1:1 to the four passes above (silence_black → repetition → Whisper +
 intro/outro → ad pipeline → chapter titler).
 
-### Sponsorship F1 (8-video dev set, IoU ≥ 0.7)
+### Sponsorship F1 (8-video dev set, IoU ≥ 0.7) — 1.0.3 cold
 
-| video | F1 | TP/FP/FN |
-|---|---|---|
-| test_001 | 1.000 | 3/0/0 |
-| test_002 | 1.000 | 3/0/0 |
-| test_003 | 0.857 | 3/1/0 |
-| test_004 | 1.000 | 3/0/0 |
-| test_005 | 1.000 | 3/0/0 |
-| test_006 | 0.571 | 2/1/2 (over-wide candidate, known) |
-| test_007 | 0.857 | 3/0/1 (Instacart cold-run noise) |
-| test_008 | 1.000 | 3/0/0 |
-| **MACRO** | **0.911** | |
+8B-4bit, parallel pre-process, repetition-overlap fix on. Per-video
+processingMs is the wall clock for the full Pass 1-4 pipeline (frontend
+upload mode, jar-spawned subprocess).
 
-VLM has cold-run-to-cold-run variance of ±1 candidate on close calls. Same
-cache → byte-stable. Different cache (e.g. test_001 vs upload_00001) →
-small variance. We address this via the rescue paths but can't fully
-eliminate it.
+| video | F1 | TP/FP/FN | processingMs | notes |
+|---|---|---|---|---|
+| test_001 | 1.000 | 3/0/0 | 226.7 s | |
+| test_002 | 1.000 | 3/0/0 | 192.0 s | |
+| test_003 | 0.750 | 3/2/0 | 269.9 s | 2 FPs at [41.9, 59.0] + [1744.5, 1771.5] (animation/cartoon — known) |
+| test_004 | 1.000 | 3/0/0 | 247.6 s | |
+| test_005 | 1.000 | 3/0/0 | 232.6 s | |
+| test_006 | 0.667 | 2/1/1 | 371.2 s | over-wide [35, 94.5] candidate (known structural) |
+| test_007 | 1.000 | 4/0/0 | 692.8 s | (53-min Linus Tech Tips PC build, longest video) |
+| test_008 | 1.000 | 3/0/0 | 352.1 s | (rep-overlap fix removed 2 spurious 6-min segs) |
+| **MACRO** | **0.927** | | **2585 s ≈ 43 min total / 5.4 min avg** | |
+
+VLM has cold-run-to-cold-run variance of ±1 candidate on close calls
+(MLX lazy graph + 4-bit quantization). Same cache → byte-stable. Different
+cache (e.g. test_001 vs upload_00001) → small variance.
 
 ---
 

@@ -380,8 +380,12 @@ function renderVideoSelector() {
   }
   sel.disabled = false;
   // Key includes hasSegments so the option text refreshes "… · raw" → "" when
-  // a job completes for an entry already in the dropdown.
-  const key = state.catalog.map(e => `${e.videoId}:${e.hasSegments?1:0}`).join("|");
+  // a job completes for an entry already in the dropdown. Also includes
+  // filename — without it, a poll race could cache the catalog with a
+  // fallback "upload_NNNNN.mp4" name (mp4 visible on disk but meta.json
+  // not yet written), and then a later poll's correct filename wouldn't
+  // re-render the dropdown.
+  const key = state.catalog.map(e => `${e.videoId}:${e.hasSegments?1:0}:${e.filename||""}`).join("|");
   if (key !== _lastSelectKey) {
     _lastSelectKey = key;
     sel.innerHTML = "";
@@ -1004,11 +1008,23 @@ function nextVideo() {
 // ────────────────────────────────────────────────────────────────
 
 /** Refresh state.catalog from /api/uploads + /api/jobs.
- *  Returns the new catalog so caller can pick what to load. */
+ *  Returns the new catalog so caller can pick what to load.
+ *
+ *  Atomicity: BOTH fetches must succeed to commit a state update. A
+ *  transient failure on either endpoint used to clobber state.allJobs /
+ *  state.catalog with [], which then made any subsequent renderHeader()
+ *  hide the per-video "processed in M:SS" badge — and pollJobs only
+ *  re-issues renderHeader() on the empty→non-empty segments transition,
+ *  so the badge stayed gone until the user manually refreshed. Now we
+ *  only commit on full success; on failure we keep last-good state. */
 async function refreshCatalog() {
-  let uploads = [], jobs = [];
-  try { uploads = (await fetchJson("/api/uploads")).uploads || []; } catch (e) {}
-  try { jobs = (await fetchJson("/api/jobs")).jobs || []; } catch (e) {}
+  let uploads, jobs;
+  try {
+    uploads = (await fetchJson("/api/uploads")).uploads || [];
+    jobs = (await fetchJson("/api/jobs")).jobs || [];
+  } catch (e) {
+    return state.catalog;
+  }
   state.allJobs = jobs;
 
   // Build catalog: every upload + every done-job not in uploads (e.g. test_001 demo).
@@ -1229,6 +1245,13 @@ async function pollJobs() {
         }
       } catch (_) { /* not ready yet — silent; we re-poll */ }
     }
+    // Re-run header after every tick so the per-video "processed in M:SS"
+    // badge picks up freshly-fetched processingMs (from state.allJobs's
+    // done-job entry or state.catalog's sidecar field) — even when
+    // state.video.segments is already populated and the auto-attach
+    // branch below doesn't fire. renderHeader is idempotent + cheap
+    // (just textContent / display toggles, no DOM rebuild).
+    if (state.video) renderHeader();
     // Auto-attach segments when a job completes for a video we're already viewing.
     if (state.video && (!state.video.segments || state.video.segments.length === 0)) {
       const e = state.catalog.find(x => x.videoId === state.video.videoId);
@@ -1237,6 +1260,15 @@ async function pollJobs() {
           const seg = await fetchJson(`/api/segments/${encodeURIComponent(state.video.videoId)}`);
           state.video.segments = Array.isArray(seg.segments) ? seg.segments : [];
           state.video.duration = seg.duration || state.video.duration;
+          // Also pull verdicts (per-candidate VLM reason / brand_hint /
+          // signal contributions) so the segment-card "VLM verdict" panel
+          // populates without a manual refresh. loadCatalogEntry already
+          // does this on a fresh select, but pollJobs needs to do it for
+          // the in-place job-done transition too.
+          try {
+            const v = await fetchJson(`/api/verdicts/${encodeURIComponent(state.video.videoId)}`);
+            state.video.verdicts = v;
+          } catch (_) { /* no verdicts (e.g., user-uploaded JSON) — fine */ }
           // Also pull transcript now that processing is done — enables CC.
           try {
             const t = await fetchJson(`/api/transcript/${encodeURIComponent(state.video.videoId)}`);

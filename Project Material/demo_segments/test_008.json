@@ -2,14 +2,14 @@
   "video_id": "test_008",
   "duration": 742.54,
   "analyzer_version": "v3.0",
-  "processingMs": 376676,
+  "processingMs": 352090,
   "segments": [
     {
       "start": 0.0,
       "end": 57.0,
       "category": "core-content",
       "type": "chapter",
-      "title": "USC Annenberg Campus Walk",
+      "title": "USC Annenberg Campus Tour",
       "confidence": 0.7
     },
     {
@@ -17,20 +17,20 @@
       "end": 89.5,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: dog wearing a 'WILL' tag, with text overlay 'Get Ready 9 AM'",
+      "title": "Ad: dog with 'WILL' tag and text overlay 'Get Ready 9 AM'",
       "confidence": 0.98,
       "_orig_duration": 27.0
     },
     {
       "start": 89.5,
-      "end": 213.501,
+      "end": 220.369,
       "category": "core-content",
       "type": "chapter",
-      "title": "Anthony's Typical USC Day",
+      "title": "Anthony's Daily Campus Routine",
       "confidence": 0.7
     },
     {
-      "start": 213.501,
+      "start": 220.369,
       "end": 329.6,
       "category": "core-content",
       "type": "chapter",
@@ -42,7 +42,7 @@
       "end": 361.1,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: computer screen displaying a campus building",
+      "title": "Ad: small screen displaying 'Daily Trojan' logo",
       "confidence": 0.85,
       "_orig_duration": 31.0
     },
@@ -59,8 +59,8 @@
       "end": 595.5,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: football-themed TV screen overlay with crowd",
-      "confidence": 0.95,
+      "title": "Ad: TV screen showing football game with crowd",
+      "confidence": 0.98,
       "_orig_duration": 48.9
     },
     {
@@ -68,7 +68,7 @@
       "end": 742.54,
       "category": "core-content",
       "type": "chapter",
-      "title": "USC vs UCLA Volleyball Game",
+      "title": "USC vs UCLA Volleyball",
       "confidence": 0.7
     }
   ]

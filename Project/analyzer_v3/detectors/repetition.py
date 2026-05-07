@@ -131,6 +131,15 @@ def find_repetitions(pack: FramePack, *,
             ref_end = float(pack.timestamps[e]) + 0.5 / fps
             copy_start = float(pack.timestamps[s + d]) - 0.5 / fps
             copy_end = float(pack.timestamps[e + d]) + 0.5 / fps
+            # Reject ref/copy windows that overlap in time. min_gap_s only
+            # guarantees a 30-frame START-to-START offset; for long matches
+            # (e.g. 6-min runs at 30 s offset) the COPY window starts well
+            # before the REF window ends, so they share most of the same
+            # audio samples — audio_correlation() then trivially clears 0.85
+            # purely from the overlap (auto-correlation), producing FPs on
+            # any long continuous audio. Require the segments to be disjoint.
+            if copy_start < ref_end:
+                continue
             repetitions.append({
                 "start": round(max(0.0, copy_start), 3),
                 "end": round(copy_end, 3),

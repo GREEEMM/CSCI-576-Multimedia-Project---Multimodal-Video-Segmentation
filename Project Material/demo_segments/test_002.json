@@ -2,22 +2,22 @@
   "video_id": "test_002",
   "duration": 1350.64,
   "analyzer_version": "v3.0",
-  "processingMs": 201450,
+  "processingMs": 192031,
   "segments": [
     {
       "start": 0.0,
-      "end": 180.603,
+      "end": 145.232,
       "category": "core-content",
       "type": "chapter",
-      "title": "Artemis II Rocket Liftoff",
+      "title": "Artemis II Moon Launch",
       "confidence": 0.7
     },
     {
-      "start": 180.603,
+      "start": 145.232,
       "end": 274.9,
       "category": "core-content",
       "type": "chapter",
-      "title": "Sleeping in Weightlessness",
+      "title": "Crew Sleeps in Weightlessness",
       "confidence": 0.7
     },
     {
@@ -25,7 +25,7 @@
       "end": 327.7,
       "type": "sponsorship",
       "category": "non-content",
-      "title": "Ad: Starbucks logo on wall",
+      "title": "Ad: Starbucks logo and coffee shop interior",
       "confidence": 0.95,
       "_orig_duration": 50.3
     },
@@ -34,7 +34,7 @@
       "end": 500.202,
       "category": "core-content",
       "type": "chapter",
-      "title": "Astronauts Reflect on Unity and Purpose",
+      "title": "Astronauts Reflect on Unity and Earth",
       "confidence": 0.7
     },
     {
@@ -59,7 +59,7 @@
       "end": 870.405,
       "category": "core-content",
       "type": "chapter",
-      "title": "Orion Crew Enters Atmosphere",
+      "title": "Crew Observes Lunar Eclipse",
       "confidence": 0.7
     },
     {

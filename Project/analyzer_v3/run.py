@@ -16,7 +16,9 @@ Each video produces:
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -24,6 +26,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 OUT_ROOT = Path(__file__).resolve().parent / "output"
 
+from analyzer_v3.asr import get_transcript
 from analyzer_v3.config import gt_path, video_path, set_video_path_override
 from analyzer_v3.detectors import silence_black as det_sb
 from analyzer_v3.detectors import repetition as det_rep
@@ -34,6 +37,13 @@ from analyzer_v3 import eval as eval_mod
 from analyzer_v3.pipeline import (
     PRIORITY, ffprobe_duration, fill_with_chapters, merge_with_priority,
 )
+
+# Parallelize Pass 1 (silence_black) + Pass 1 (repetition) + Pass 2's
+# Whisper transcription. The three are independent reads of the same mp4
+# (no shared mutable state), and Whisper-on-MLX releases the GIL during
+# inference so CPU-bound ffmpeg work runs concurrently. Set
+# `DISABLE_PARALLEL_PREPROCESS=1` env var to fall back to fully serial.
+PARALLEL_PREPROCESS = os.environ.get("DISABLE_PARALLEL_PREPROCESS", "") not in ("1", "true", "yes")
 
 
 def _filter_spurious_ads(ads: list[dict], non_content: list[dict]) -> list[dict]:
@@ -133,18 +143,55 @@ def run_one(video_id: str, *,
     duration = ffprobe_duration(video)
     non_content: list[dict] = []
 
+    # ─── Pass 1+2 parallel pre-process ────────────────────────────────
+    # silence_black / repetition / Whisper all read-only on the same mp4
+    # and don't interact, so we run them concurrently. Whisper writes its
+    # transcript to cache/transcripts/<id>.json so intro_outro's later
+    # get_transcript() call hits the cache and returns instantly.
+    sb_result: list[dict] = []
+    rep_result: list[dict] = []
+    if PARALLEL_PREPROCESS and not (skip_silence_black and skip_repetition and skip_intro_outro):
+        active = []
+        if not skip_silence_black: active.append("silence_black")
+        if not skip_repetition:    active.append("repetition")
+        if not skip_intro_outro:   active.append("whisper")
+        # Print the [parallel] prefix BEFORE submitting work so the frontend
+        # stage badge transitions before any inner detector prints arrive.
+        print(f"  [parallel] running {' + '.join(active)} concurrently",
+              flush=True)
+        t_par = time.time()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+            fut_sb = pool.submit(det_sb.detect, video) if not skip_silence_black else None
+            fut_rep = pool.submit(det_rep.detect, video) if not skip_repetition else None
+            fut_whisper = pool.submit(get_transcript, video_id, duration) if not skip_intro_outro else None
+            # Wait for all three. .result() re-raises any exception so a
+            # crash in one thread propagates up cleanly.
+            if fut_sb is not None:      sb_result = fut_sb.result()
+            if fut_rep is not None:     rep_result = fut_rep.result()
+            if fut_whisper is not None: fut_whisper.result()  # cached to disk
+        print(f"  [parallel] all done in {time.time()-t_par:.1f}s",
+              flush=True)
+    else:
+        # Serial fallback (DISABLE_PARALLEL_PREPROCESS=1).
+        if not skip_silence_black:
+            sb_result = det_sb.detect(video)
+        if not skip_repetition:
+            rep_result = det_rep.detect(video)
+        # Whisper runs lazily inside intro_outro.detect() below.
+
+    # Emit summary lines downstream consumers (frontend stage badge,
+    # eval table) expect AFTER the parallel block, so they appear
+    # in deterministic order regardless of which thread finished first.
     if not skip_silence_black:
-        sb = det_sb.detect(video)
-        print(f"  [silence_black] {len(sb)} segs: " +
-              ", ".join(f"[{s['start']:.1f},{s['end']:.1f}]" for s in sb))
-        non_content.extend(sb)
+        print(f"  [silence_black] {len(sb_result)} segs: " +
+              ", ".join(f"[{s['start']:.1f},{s['end']:.1f}]" for s in sb_result))
+        non_content.extend(sb_result)
 
     if not skip_repetition:
-        rep = det_rep.detect(video)
-        for r in rep:
+        for r in rep_result:
             print(f"  [repetition] [{r['start']:.1f},{r['end']:.1f}] "
                   f"⇐ ref [{r.get('ref_start','?')},{r.get('ref_end','?')}]")
-        non_content.extend(rep)
+        non_content.extend(rep_result)
 
     if not skip_intro_outro:
         io = det_io.detect(video, video_id, duration=duration)
