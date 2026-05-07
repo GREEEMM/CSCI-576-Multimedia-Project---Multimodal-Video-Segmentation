@@ -1,0 +1,67 @@
+{
+  "video_id": "upload_00001",
+  "duration": 1731.585,
+  "analyzer_version": "v3.0",
+  "processingMs": 282633,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 398.0,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Google Interview Coding Challenge",
+      "confidence": 0.7
+    },
+    {
+      "start": 398.0,
+      "end": 456.0,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Advertisement",
+      "confidence": 0.0,
+      "_orig_duration": 58.0
+    },
+    {
+      "start": 456.0,
+      "end": 852.9,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Substring Subsequence Algorithm",
+      "confidence": 0.7
+    },
+    {
+      "start": 852.9,
+      "end": 913.3,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: Clash of Clans game scene with characters",
+      "confidence": 0.95,
+      "_orig_duration": 60.4
+    },
+    {
+      "start": 913.3,
+      "end": 1312.1,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Implementing Word Validity Check",
+      "confidence": 0.7
+    },
+    {
+      "start": 1312.1,
+      "end": 1332.3,
+      "type": "sponsorship",
+      "category": "non-content",
+      "title": "Ad: Pav Bhaji Masala logo and product packaging",
+      "confidence": 0.85,
+      "_orig_duration": 20.2
+    },
+    {
+      "start": 1332.3,
+      "end": 1731.585,
+      "category": "core-content",
+      "type": "chapter",
+      "title": "Implementing Binary Search",
+      "confidence": 0.7
+    }
+  ]
+}
