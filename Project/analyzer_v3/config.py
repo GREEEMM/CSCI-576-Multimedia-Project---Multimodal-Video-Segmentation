@@ -61,7 +61,7 @@ for _d in (OUTPUT_DIR, SHOTS_CACHE_DIR, CLIP_EMB_CACHE_DIR, CLAP_EMB_CACHE_DIR,
 # "fast" option — sub-1% additional speedup vs 8B-4bit but loses 7 F1 points.
 VLM_MODEL = os.environ.get(
     "VLM_MODEL",
-    "mlx-community/Qwen3-VL-8B-Instruct-4bit",
+    "Qwen/Qwen3-VL-4B-Instruct",
 )
 CLIP_MODEL = "openai/clip-vit-base-patch32"
 

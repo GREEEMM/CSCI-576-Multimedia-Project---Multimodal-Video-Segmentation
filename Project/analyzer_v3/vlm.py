@@ -1,11 +1,5 @@
-"""Qwen3-VL load + generate wrapper for analyzer_v2.
-
-Single source of truth for VLM I/O. Handles:
-  - lazy model load (one global instance, cached)
-  - JSON parsing with code-fence strip + regex fallback
-  - both image-list and video-input call shapes
-"""
 from __future__ import annotations
+
 import json
 import logging
 import re
@@ -13,21 +7,74 @@ import time
 from functools import lru_cache
 from pathlib import Path
 
-import mlx.core as mx
-from mlx_vlm import generate as _mlx_generate, load as _mlx_load
-from mlx_vlm.video_generate import process_vision_info
+import torch
+from transformers import AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
+from qwen_vl_utils import process_vision_info
 
 from .config import VLM_MODEL
 
 logger = logging.getLogger(__name__)
 
+def _map_to_hf(model_id: str) -> str:
+    """Map MLX-community model IDs to upstream HuggingFace repos."""
+    if "Qwen3-VL-4B-Instruct" in model_id:
+        return "Qwen/Qwen3-VL-4B-Instruct"
+    if "Qwen3-VL-8B-Instruct" in model_id:
+        return "Qwen/Qwen3-VL-8B-Instruct"
+    return model_id
+
 
 @lru_cache(maxsize=1)
+
+
 def get_vlm(model_id: str = VLM_MODEL):
-    """Load the VLM once per process. Returns (model, processor)."""
+    """
+    Load the VLM once per process. Returns (model, processor).
+
+    Windows/CUDA port:
+    - Original code used mlx_vlm + mlx.core.
+    - This version uses Hugging Face Transformers + PyTorch CUDA.
+    """
+    hf_id = _map_to_hf(model_id)
+
     t0 = time.time()
-    logger.info(f"[vlm] loading {model_id}")
-    model, processor = _mlx_load(model_id)
+    logger.info(f"[vlm] loading {hf_id}")
+
+    processor = AutoProcessor.from_pretrained(
+        hf_id,
+        trust_remote_code=True,
+    )
+
+    quantization_config = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_compute_dtype=torch.float16,
+        bnb_4bit_use_double_quant=True,
+    )
+
+    try:
+        model = AutoModelForImageTextToText.from_pretrained(
+            hf_id,
+            torch_dtype=torch.float16,
+            device_map="auto",
+            quantization_config=quantization_config,
+            trust_remote_code=True,
+        )
+    except (TypeError, ValueError) as e:
+        logger.warning(
+            "[vlm] 4-bit load failed: %s; falling back to fp16. "
+            "This may OOM on 12GB VRAM.",
+            e,
+        )
+        model = AutoModelForImageTextToText.from_pretrained(
+            hf_id,
+            torch_dtype=torch.float16,
+            device_map="auto",
+            trust_remote_code=True,
+        )
+
+    model.eval()
+
     logger.info(f"[vlm] loaded in {time.time() - t0:.1f}s")
     return model, processor
 
@@ -36,14 +83,17 @@ def parse_json(text: str) -> dict | None:
     """Best-effort JSON extraction from VLM output."""
     if not text:
         return None
+
     s = text.strip()
     s = re.sub(r"^```(?:json)?\s*", "", s)
     s = re.sub(r"\s*```\s*$", "", s)
+
     try:
         v = json.loads(s)
         return v if isinstance(v, dict) else None
     except json.JSONDecodeError:
         pass
+
     m = re.search(r"\{[\s\S]*\}", s)
     if m:
         try:
@@ -51,34 +101,49 @@ def parse_json(text: str) -> dict | None:
             return v if isinstance(v, dict) else None
         except json.JSONDecodeError:
             pass
+
     return None
 
 
-def _build_kwargs(processor, messages: list[dict]):
-    """Run processor on chat messages with mixed image/video content."""
+def _build_inputs(processor, messages: list[dict]):
     text = processor.apply_chat_template(
-        messages, tokenize=False, add_generation_prompt=True
+        messages,
+        tokenize=False,
+        add_generation_prompt=True,
     )
-    image_inputs, video_inputs, _ = process_vision_info(
-        messages, return_video_kwargs=True
-    )
+
+    image_inputs, video_inputs = process_vision_info(messages)
+
+    if not video_inputs:
+        raise ValueError(
+            "process_vision_info returned empty video_inputs. "
+            "Check whether the video clip path exists and is readable."
+        )
+
     inputs = processor(
-        text=[text], images=image_inputs, videos=video_inputs,
-        padding=True, return_tensors="pt",
+        text=[text],
+        images=image_inputs if image_inputs else None,
+        videos=video_inputs,
+        padding=True,
+        return_tensors="pt",
     )
-    pv = inputs.get("pixel_values_videos", inputs.get("pixel_values"))
-    if pv is None:
-        raise ValueError("Processor returned no pixel values — corrupt input?")
-    kwargs = {
-        "input_ids": mx.array(inputs["input_ids"]),
-        "pixel_values": mx.array(pv),
-        "mask": mx.array(inputs["attention_mask"]),
-    }
-    if inputs.get("video_grid_thw") is not None:
-        kwargs["video_grid_thw"] = mx.array(inputs["video_grid_thw"])
-    if inputs.get("image_grid_thw") is not None:
-        kwargs["image_grid_thw"] = mx.array(inputs["image_grid_thw"])
-    return text, kwargs
+
+    return inputs
+
+
+def _inputs_to_device(inputs, model):
+    """
+    Move tensor inputs to the same device as the model.
+
+    With device_map='auto', model.device is usually available for single-GPU use.
+    If not, fall back to cuda:0.
+    """
+    try:
+        device = model.device
+    except Exception:
+        device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+
+    return inputs.to(device)
 
 
 def call_vlm_video(
@@ -91,6 +156,8 @@ def call_vlm_video(
 ) -> tuple[dict | None, str, float, int]:
     """Single VLM call with one video input. Returns (parsed, raw, secs, tin)."""
     model, processor = get_vlm()
+    
+
     messages = [
         {"role": "system", "content": [{"type": "text", "text": system_prompt}]},
         {
@@ -99,6 +166,7 @@ def call_vlm_video(
                 {
                     "type": "video",
                     "video": str(video_path),
+                    "min_pixels": 16 * 16,
                     "max_pixels": max_pixels,
                     "fps": fps,
                 },
@@ -106,22 +174,41 @@ def call_vlm_video(
             ],
         },
     ]
-    text, kwargs = _build_kwargs(processor, messages)
-    kwargs["video"] = [str(video_path)]
-    # Explicit determinism knobs. mlx-vlm's DEFAULT_TEMPERATURE is already 0.0
-    # (greedy / argmax sampling), but we set it here for intent + safety against
-    # future default changes. Reset MLX's PRNG too — protects any video-frame
-    # subsampling / dropout path that might pull from mx.random.
-    kwargs.setdefault("temperature", 0.0)
-    kwargs.setdefault("top_p", 1.0)
-    mx.random.seed(0)
+
+    inputs = _build_inputs(processor, messages)
+    inputs = _inputs_to_device(inputs, model)
+
+    tin = int(inputs["input_ids"].shape[1])
+
+    # Determinism knobs, PyTorch equivalent of the old MLX seed path.
+    torch.manual_seed(0)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(0)
+
     t0 = time.time()
-    result = _mlx_generate(
-        model, processor, prompt=text, max_tokens=max_tokens, verbose=False,
-        **kwargs,
-    )
+
+    with torch.inference_mode():
+        generated_ids = model.generate(
+            **inputs,
+            max_new_tokens=max_tokens,
+            do_sample=False,
+            temperature=None,
+            top_p=None,
+        )
+
     dt = time.time() - t0
-    raw = result.text if hasattr(result, "text") else str(result)
+
+    # Trim prompt tokens, matching the official Qwen3-VL Transformers pattern.
+    generated_ids_trimmed = [
+        out_ids[len(in_ids):]
+        for in_ids, out_ids in zip(inputs["input_ids"], generated_ids)
+    ]
+
+    raw = processor.batch_decode(
+        generated_ids_trimmed,
+        skip_special_tokens=True,
+        clean_up_tokenization_spaces=False,
+    )[0].strip()
+
     parsed = parse_json(raw)
-    tin = int(kwargs["input_ids"].shape[1])
     return parsed, raw, dt, tin

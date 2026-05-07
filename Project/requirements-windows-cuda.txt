@@ -1,0 +1,16 @@
+torch
+torchvision
+torchaudio
+transformers>=4.45
+accelerate>=0.30
+bitsandbytes>=0.43
+faster-whisper>=1.0
+opencv-python
+numpy
+scipy
+scikit-learn
+pillow
+moviepy
+tqdm
+imagehash
+sentence-transformers

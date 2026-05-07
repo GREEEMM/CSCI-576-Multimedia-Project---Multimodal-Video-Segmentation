@@ -140,8 +140,25 @@ public class SegmentsController {
      */
     @GetMapping("/transcript/{videoId}")
     public ResponseEntity<String> transcript(@PathVariable String videoId) {
-        return readJson(paths.transcriptPath(videoId));
+    Path p = paths.transcriptPath(videoId);
+
+    if (!Files.isRegularFile(p)) {
+        String empty = """
+        {
+          "text": "",
+          "language": "unknown",
+          "segments": [],
+          "asr_gaps": []
+        }
+        """;
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(empty);
     }
+
+    return readJson(p);
+}
 
     private static ResponseEntity<String> readJson(Path p) {
         if (!Files.isRegularFile(p)) {

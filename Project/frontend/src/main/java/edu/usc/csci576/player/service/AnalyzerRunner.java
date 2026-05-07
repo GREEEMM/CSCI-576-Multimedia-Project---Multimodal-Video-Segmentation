@@ -103,6 +103,8 @@ public class AnalyzerRunner {
         // Default ("standard") matches config.py's hardcoded default; we still
         // set it explicitly so logs show what was used.
         pb.environment().put("VLM_MODEL", vlmModelFor(job.getQuality()));
+        log.info("[job {}] quality={}, VLM_MODEL={}",
+        job.getId(), job.getQuality(), vlmModelFor(job.getQuality()));
 
         Process p = pb.start();
         // Stash on the Job so JobService.cancelAll() can destroyForcibly().
@@ -113,6 +115,9 @@ public class AnalyzerRunner {
             String line;
             String currentStage = job.getStage();
             while ((line = r.readLine()) != null) {
+
+                log.info("[job {}][analyzer] {}", job.getId(), line);
+
                 job.appendStdout(line);
                 String mapped = matchStage(line);
                 if (mapped != null && !mapped.equals(currentStage)) {
@@ -151,7 +156,7 @@ public class AnalyzerRunner {
         if ("high".equalsIgnoreCase(quality)) {
             return "lmstudio-community/Qwen3-VL-8B-Instruct-MLX-6bit";
         }
-        return "mlx-community/Qwen3-VL-8B-Instruct-4bit";
+        return "lmstudio-community/Qwen3-VL-4B-Instruct-MLX-4bit";  // default
     }
 
     /**

@@ -1154,7 +1154,8 @@ if __name__ == "__main__":
     parser.add_argument("--overview", default=None)
     parser.add_argument("--slice-dir", default="output/candidate_slices")
     parser.add_argument("--duration", type=float, required=True)
-    parser.add_argument("--model", default="mlx-community/Qwen3-VL-8B-Instruct-4bit")
+    #parser.add_argument("--model", default="mlx-community/Qwen3-VL-8B-Instruct-4bit")
+    parser.add_argument("--model", default="lmstudio-community/Qwen3-VL-4B-Instruct-MLX-4bit")
     parser.add_argument("--output", default="output/adjudications.json")
     args = parser.parse_args()
 
